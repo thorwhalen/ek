@@ -118,6 +118,19 @@ _CLEARED_FORBIDDEN: set[str] = {
     # is why it needs the strong override rather than the unknown-only one.
     # Audited 2026-07; cleared.
     "cuda-toolkit",
+    # The scientific-Python stack, pulled by the metric extras. Since their 2026 releases
+    # each inlines a bundled-notices file into the `License` metadata field after its own
+    # licence, and those notices name GPL/LGPL components (numpy: the libgfortran and
+    # libquadmath runtimes its wheels bundle; scipy: the same; pandas: its vendored
+    # third-party licences; matplotlib: its bundled fonts and colour tables). The packages
+    # themselves are BSD-3-Clause (numpy, scipy, pandas) and the matplotlib licence (PSF-
+    # based, permissive). The substring match reads the bundled notices, not the package's
+    # own terms (ek#49). Audited 2026-12 from the wheels' dist-info/licenses; cleared by
+    # name, so a real change of licence for one of them is a reviewed edit here.
+    "numpy",
+    "scipy",
+    "pandas",
+    "matplotlib",
 }
 
 # A blank/UNKNOWN license field is not "fine", it is *unaudited* -- the terms may live in a
