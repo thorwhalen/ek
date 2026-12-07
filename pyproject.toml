@@ -45,6 +45,9 @@ dependencies = [
     "jiwer",      # CER/WER (Apache-2.0; rapidfuzz C++ core)
     "rapidfuzz",  # MIT edit distance -- the permissive replacement for GPL Levenshtein
     "argcomplete",  # shell tab-completion for the CLI (Apache-2.0)
+    # Krippendorff's alpha lives once, in lacing (lacing#115); imported lazily by
+    # ek.harness.krippendorff_alpha. lacing brings pydantic, intervaltree, cw and dol.
+    "lacing>=0.0.131",  # lacing.testing.alpha_contract (the shared adapter contract)
 ]
 
 [project.urls]

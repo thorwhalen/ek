@@ -154,3 +154,35 @@ def test_regression_gate_direction_from_report_for_custom_metric(tmp_path):
     from ek.harness import _direction_from_report
 
     assert _direction_from_report(base, "cer") is False
+
+
+# -- krippendorff_alpha is an adapter over lacing (lacing#115) ---------------
+
+
+def test_krippendorff_alpha_meets_lacings_shared_adapter_contract():
+    from lacing.testing.alpha_contract import check_alpha_adapter
+
+    check_alpha_adapter(lambda rows, level: krippendorff_alpha(rows, level=level))
+    check_alpha_adapter(  # NaN is as good as None for a missing rating
+        lambda rows, level: krippendorff_alpha(rows, level=level), missing=float("nan")
+    )
+
+
+def test_ek_edge_conventions_differ_from_lacing_where_pinned():
+    """ek returns 1.0 where lacing raises: nothing to disagree about, no unit pairable."""
+    from lacing.quality import krippendorff_alpha as lacing_alpha
+
+    nothing_pairable = [[1, None, None], [None, 2, None]]
+    assert krippendorff_alpha(nothing_pairable) == 1.0
+    with pytest.raises(ValueError):
+        lacing_alpha(nothing_pairable)
+    assert krippendorff_alpha([]) == 1.0
+    assert krippendorff_alpha([[1, 2, 3]]) == 1.0  # one rater
+    assert krippendorff_alpha([[None, None], [None, None]]) == 1.0
+    # the default level is nominal (foley defaults to ordinal)
+    data = [[1, 2, 3, 3], [1, 3, 3, 1]]
+    assert krippendorff_alpha(data) == lacing_alpha(data, distance="nominal")
+    # ragged rows are padded with "no rating", where lacing refuses unequal lengths
+    assert krippendorff_alpha([[1, 2, 3], [1, 2]]) == krippendorff_alpha(
+        [[1, 2, 3], [1, 2, None]]
+    )
