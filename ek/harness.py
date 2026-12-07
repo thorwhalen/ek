@@ -319,7 +319,9 @@ def krippendorff_alpha(
 
     raters = [list(row) for row in reliability_data]
     n_units = max((len(r) for r in raters), default=0)
-    raters = [r + [None] * (n_units - len(r)) for r in raters]  # lacing wants rectangles
+    raters = [
+        r + [None] * (n_units - len(r)) for r in raters
+    ]  # lacing wants rectangles
     pairable = any(
         sum(not _is_missing(r[u]) for r in raters) >= 2 for u in range(n_units)
     )
