@@ -151,3 +151,16 @@ def test_the_gate_scripts_doctests_run():
     results = doctest.testmod(cl, verbose=False)
     assert results.attempted > 0, "no doctests found in check_licenses.py"
     assert results.failed == 0
+
+
+def test_scientific_stack_with_bundled_notices_is_cleared_by_name(tmp_path):
+    """numpy, scipy, pandas and matplotlib inline bundled third-party notices (which name
+    the GPL) after their own BSD/PSF licence in the `License` field (ek#49)."""
+    notices = "BSD License; Copyright (c) NumPy Developers. ... GNU General Public License ... LGPL"
+    path = _csv(tmp_path, [(n, notices) for n in ("numpy", "scipy", "pandas", "matplotlib")])
+    assert cl.main(path) == 0
+
+
+def test_the_same_text_on_another_package_still_fails(tmp_path):
+    notices = "BSD License ... GNU General Public License"
+    assert cl.main(_csv(tmp_path, [("somepkg", notices)])) == 1
