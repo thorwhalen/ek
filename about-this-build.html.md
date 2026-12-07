@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-11-23 22:43 UTC** from commit <a href="https://github.com/thorwhalen/ek/commit/837101e6a06d9ea5ea3a4156924f1f802d186215"><code>837101e</code></a> on branch <code>main</code>, for **ek 0.1.19** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 06:16 UTC** from commit <a href="https://github.com/thorwhalen/ek/commit/74b7a50b854daf5f7cb02a323a9432d515c79b05"><code>74b7a50</code></a> on branch <code>main</code>, for **ek 0.1.19** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,7 +11,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ek/commit/837101e6a06d9ea5ea3a4156924f1f802d186215"><code>837101e6a06d9ea5ea3a4156924f1f802d186215</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ek/commit/74b7a50b854daf5f7cb02a323a9432d515c79b05"><code>74b7a50b854daf5f7cb02a323a9432d515c79b05</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -22,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ek</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ek/actions/runs/45282056180">45282056180</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ek/actions/runs/47762286590">47762286590</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>837101e6a06d9ea5ea3a4156924f1f802d186215</code> (in the history of the built commit) |
+| Event commit | <code>74b7a50b854daf5f7cb02a323a9432d515c79b05</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -55,8 +55,8 @@ Latest release: <a href="https://pypi.org/project/ek/0.1.19/">0.1.19</a>, the sa
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 837101e6a06d9ea5ea3a4156924f1f802d186215
-pip install "epythet==0.2.25"
+git checkout 74b7a50b854daf5f7cb02a323a9432d515c79b05
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
