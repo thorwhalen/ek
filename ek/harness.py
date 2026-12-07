@@ -293,97 +293,36 @@ def _is_missing(x: Any) -> bool:
     return x is None or (isinstance(x, float) and math.isnan(x))
 
 
-def _difference_metric(
-    level: str, values: Sequence, n_v: Mapping
-) -> Callable[[Any, Any], float]:
-    """The squared difference function ``delta^2(c, k)`` for a measurement level.
-
-    ``nominal`` (categorical), ``interval`` (numeric distance), ``ratio`` (relative
-    distance with a true zero), and ``ordinal`` (rank distance via the cumulative
-    marginal counts ``n_v``, Krippendorff's ordinal metric).
-    """
-    if level == "nominal":
-        return lambda c, k: 1.0
-    if level == "interval":
-        return lambda c, k: (float(c) - float(k)) ** 2
-    if level == "ratio":
-
-        def ratio(c, k):
-            s = float(c) + float(k)
-            return 0.0 if s == 0 else ((float(c) - float(k)) / s) ** 2
-
-        return ratio
-    if level == "ordinal":
-        ordered = sorted(values)
-
-        def ordinal(c, k):
-            lo, hi = (c, k) if c <= k else (k, c)
-            between = sum(n_v[g] for g in ordered if lo <= g <= hi)
-            return (between - (n_v[c] + n_v[k]) / 2.0) ** 2
-
-        return ordinal
-    raise ValueError(f"unknown level {level!r}; use nominal/ordinal/interval/ratio")
-
-
 def krippendorff_alpha(
     reliability_data: Sequence[Sequence], *, level: str = "nominal"
 ) -> float:
     """Krippendorff's alpha -- the general inter-annotator agreement coefficient.
 
-    Pure-Python (no dependency, permissive core): any number of raters, any
-    measurement ``level`` (``"nominal"``, ``"ordinal"``, ``"interval"``, ``"ratio"``),
-    and missing data (use ``None`` or ``float('nan')`` for an unlabelled cell).
-    ``reliability_data`` is one row per rater, one column per item. Alpha is ``1.0``
-    for perfect agreement, ``0.0`` at chance, and goes negative for systematic
-    disagreement. Computed via the coincidence-matrix method (Krippendorff 2011):
-    observed vs expected disagreement under the level-specific difference metric.
+    An adapter over :func:`lacing.quality.krippendorff_alpha`, the fleet's one
+    implementation (lacing#115): any number of raters, any measurement ``level``
+    (``"nominal"``, ``"ordinal"``, ``"interval"``, ``"ratio"``), and missing data (use
+    ``None`` or ``float('nan')`` for an unlabelled cell). ``reliability_data`` is one row
+    per rater, one column per item; rows may differ in length (a short row has no rating
+    for the missing columns). Alpha is ``1.0`` for perfect agreement, ``0.0`` at chance,
+    and negative for systematic disagreement.
+
+    ek's own edge convention: where no item has two ratings (no raters, one rater,
+    everything unlabelled) there is nothing to disagree about and the result is ``1.0``,
+    where lacing raises ``ValueError``.
 
     Example:
         >>> data = [[1, 1, 1, 1], [1, 1, 1, 1]]   # two raters, perfect agreement
         >>> krippendorff_alpha(data)
         1.0
     """
+    from lacing.quality import krippendorff_alpha as lacing_alpha
+
     raters = [list(row) for row in reliability_data]
     n_units = max((len(r) for r in raters), default=0)
-
-    # Per-unit value lists; only units rated by >= 2 raters are "pairable".
-    units = []
-    for u in range(n_units):
-        vals = [r[u] for r in raters if u < len(r) and not _is_missing(r[u])]
-        if len(vals) >= 2:
-            units.append(vals)
-    if not units:
+    raters = [r + [None] * (n_units - len(r)) for r in raters]  # lacing wants rectangles
+    pairable = any(
+        sum(not _is_missing(r[u]) for r in raters) >= 2 for u in range(n_units)
+    )
+    if not pairable:
         return 1.0
-
-    # Coincidence matrix: o[(c, k)] over ordered value pairs within each unit,
-    # each contribution weighted by 1 / (m_u - 1) for a unit with m_u ratings.
-    coincidence: dict = {}
-    for vals in units:
-        m = len(vals)
-        counts: dict = {}
-        for v in vals:
-            counts[v] = counts.get(v, 0) + 1
-        for c, cc in counts.items():
-            for k, kc in counts.items():
-                pairs = cc * (cc - 1) if c == k else cc * kc
-                if pairs:
-                    coincidence[(c, k)] = coincidence.get((c, k), 0.0) + pairs / (m - 1)
-
-    values = list({v for vals in units for v in vals})
-    n_v = {v: sum(coincidence.get((v, w), 0.0) for w in values) for v in values}
-    n = sum(n_v.values())
-    if n == 0:
-        return 1.0
-
-    delta2 = _difference_metric(level, values, n_v)
-    observed = expected = 0.0
-    for c in values:
-        for k in values:
-            if c == k:
-                continue
-            d2 = delta2(c, k)
-            observed += coincidence.get((c, k), 0.0) * d2
-            expected += n_v[c] * n_v[k] * d2
-    if expected == 0:
-        return 1.0  # no expected disagreement -> perfect agreement by convention
-    return 1.0 - (n - 1) * observed / expected
+    return lacing_alpha(raters, distance=level)
