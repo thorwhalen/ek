@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-07T06:16:43Z",
+  "built_at": "2026-12-07T06:20:40Z",
   "package": {
     "name": "ek",
-    "version": "0.1.19",
+    "version": "0.1.20",
     "display_name": "ek",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "74b7a50b854daf5f7cb02a323a9432d515c79b05",
-    "short_commit": "74b7a50",
+    "commit": "9c6af2127016bf35499d3e3ef614ca8009352c9d",
+    "short_commit": "9c6af21",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ek",
-    "commit_url": "https://github.com/thorwhalen/ek/commit/74b7a50b854daf5f7cb02a323a9432d515c79b05",
+    "commit_url": "https://github.com/thorwhalen/ek/commit/9c6af2127016bf35499d3e3ef614ca8009352c9d",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ek",
-    "sha": "74b7a50b854daf5f7cb02a323a9432d515c79b05",
+    "sha": "9c6af2127016bf35499d3e3ef614ca8009352c9d",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47762286590",
-    "run_url": "https://github.com/thorwhalen/ek/actions/runs/47762286590",
+    "run_id": "47762745373",
+    "run_url": "https://github.com/thorwhalen/ek/actions/runs/47762745373",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.19",
+    "latest": "0.1.20",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ek && cd ek\ngit checkout 74b7a50b854daf5f7cb02a323a9432d515c79b05\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ek && cd ek\ngit checkout 9c6af2127016bf35499d3e3ef614ca8009352c9d\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

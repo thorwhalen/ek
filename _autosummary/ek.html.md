@@ -1790,13 +1790,17 @@ Keys are plain names (no extension); values are JSON-serializable objects.
 
 Krippendorff’s alpha – the general inter-annotator agreement coefficient.
 
-Pure-Python (no dependency, permissive core): any number of raters, any
-measurement `level` (`"nominal"`, `"ordinal"`, `"interval"`, `"ratio"`),
-and missing data (use `None` or `float('nan')` for an unlabelled cell).
-`reliability_data` is one row per rater, one column per item. Alpha is `1.0`
-for perfect agreement, `0.0` at chance, and goes negative for systematic
-disagreement. Computed via the coincidence-matrix method (Krippendorff 2011):
-observed vs expected disagreement under the level-specific difference metric.
+An adapter over `lacing.quality.krippendorff_alpha()`, the fleet’s one
+implementation (lacing#115): any number of raters, any measurement `level`
+(`"nominal"`, `"ordinal"`, `"interval"`, `"ratio"`), and missing data (use
+`None` or `float('nan')` for an unlabelled cell). `reliability_data` is one row
+per rater, one column per item; rows may differ in length (a short row has no rating
+for the missing columns). Alpha is `1.0` for perfect agreement, `0.0` at chance,
+and negative for systematic disagreement.
+
+ek’s own edge convention: where no item has two ratings (no raters, one rater,
+everything unlabelled) there is nothing to disagree about and the result is `1.0`,
+where lacing raises `ValueError`.
 
 ### Example
 

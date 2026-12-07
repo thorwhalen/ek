@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
 
-    <script src="../_static/documentation_options.js?v=3d116926"></script>
+    <script src="../_static/documentation_options.js?v=17aaaefc"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.19" />
+  <meta name="docsearch:version" content="0.1.20" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -534,13 +534,16 @@ prediction, reference, slice, and score.</p>
 <dt class="sig sig-object py" id="ek.harness.krippendorff_alpha">
 <span class="sig-prename descclassname"><span class="pre">ek.harness.</span></span><span class="sig-name descname"><span class="pre">krippendorff_alpha</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reliability_data</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'nominal'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/harness.html#krippendorff_alpha"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.harness.krippendorff_alpha" title="Link to this definition">#</a></dt>
 <dd><p>Krippendorff’s alpha – the general inter-annotator agreement coefficient.</p>
-<p>Pure-Python (no dependency, permissive core): any number of raters, any
-measurement <code class="docutils literal notranslate"><span class="pre">level</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;nominal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ordinal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;interval&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ratio&quot;</span></code>),
-and missing data (use <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> for an unlabelled cell).
-<code class="docutils literal notranslate"><span class="pre">reliability_data</span></code> is one row per rater, one column per item. Alpha is <code class="docutils literal notranslate"><span class="pre">1.0</span></code>
-for perfect agreement, <code class="docutils literal notranslate"><span class="pre">0.0</span></code> at chance, and goes negative for systematic
-disagreement. Computed via the coincidence-matrix method (Krippendorff 2011):
-observed vs expected disagreement under the level-specific difference metric.</p>
+<p>An adapter over <code class="xref py py-func docutils literal notranslate"><span class="pre">lacing.quality.krippendorff_alpha()</span></code>, the fleet’s one
+implementation (lacing#115): any number of raters, any measurement <code class="docutils literal notranslate"><span class="pre">level</span></code>
+(<code class="docutils literal notranslate"><span class="pre">&quot;nominal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ordinal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;interval&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ratio&quot;</span></code>), and missing data (use
+<code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">float('nan')</span></code> for an unlabelled cell). <code class="docutils literal notranslate"><span class="pre">reliability_data</span></code> is one row
+per rater, one column per item; rows may differ in length (a short row has no rating
+for the missing columns). Alpha is <code class="docutils literal notranslate"><span class="pre">1.0</span></code> for perfect agreement, <code class="docutils literal notranslate"><span class="pre">0.0</span></code> at chance,
+and negative for systematic disagreement.</p>
+<p>ek’s own edge convention: where no item has two ratings (no raters, one rater,
+everything unlabelled) there is nothing to disagree about and the result is <code class="docutils literal notranslate"><span class="pre">1.0</span></code>,
+where lacing raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]</span>   <span class="c1"># two raters, perfect agreement</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">krippendorff_alpha</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>

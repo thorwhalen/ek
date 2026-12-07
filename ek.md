@@ -1,4 +1,4 @@
-> built 2026-12-07 06:16 UTC from 74b7a50 (main) · ek 0.1.19. Details: build_info.json
+> built 2026-12-07 06:20 UTC from 9c6af21 (main) · ek 0.1.20. Details: build_info.json
 
 # index.html.md
 
@@ -3733,13 +3733,17 @@ Run `predict` over a gold store and score it per slice.
 
 Krippendorff’s alpha – the general inter-annotator agreement coefficient.
 
-Pure-Python (no dependency, permissive core): any number of raters, any
-measurement `level` (`"nominal"`, `"ordinal"`, `"interval"`, `"ratio"`),
-and missing data (use `None` or `float('nan')` for an unlabelled cell).
-`reliability_data` is one row per rater, one column per item. Alpha is `1.0`
-for perfect agreement, `0.0` at chance, and goes negative for systematic
-disagreement. Computed via the coincidence-matrix method (Krippendorff 2011):
-observed vs expected disagreement under the level-specific difference metric.
+An adapter over `lacing.quality.krippendorff_alpha()`, the fleet’s one
+implementation (lacing#115): any number of raters, any measurement `level`
+(`"nominal"`, `"ordinal"`, `"interval"`, `"ratio"`), and missing data (use
+`None` or `float('nan')` for an unlabelled cell). `reliability_data` is one row
+per rater, one column per item; rows may differ in length (a short row has no rating
+for the missing columns). Alpha is `1.0` for perfect agreement, `0.0` at chance,
+and negative for systematic disagreement.
+
+ek’s own edge convention: where no item has two ratings (no raters, one rater,
+everything unlabelled) there is nothing to disagree about and the result is `1.0`,
+where lacing raises `ValueError`.
 
 ### Example
 
@@ -5585,13 +5589,17 @@ Keys are plain names (no extension); values are JSON-serializable objects.
 
 Krippendorff’s alpha – the general inter-annotator agreement coefficient.
 
-Pure-Python (no dependency, permissive core): any number of raters, any
-measurement `level` (`"nominal"`, `"ordinal"`, `"interval"`, `"ratio"`),
-and missing data (use `None` or `float('nan')` for an unlabelled cell).
-`reliability_data` is one row per rater, one column per item. Alpha is `1.0`
-for perfect agreement, `0.0` at chance, and goes negative for systematic
-disagreement. Computed via the coincidence-matrix method (Krippendorff 2011):
-observed vs expected disagreement under the level-specific difference metric.
+An adapter over `lacing.quality.krippendorff_alpha()`, the fleet’s one
+implementation (lacing#115): any number of raters, any measurement `level`
+(`"nominal"`, `"ordinal"`, `"interval"`, `"ratio"`), and missing data (use
+`None` or `float('nan')` for an unlabelled cell). `reliability_data` is one row
+per rater, one column per item; rows may differ in length (a short row has no rating
+for the missing columns). Alpha is `1.0` for perfect agreement, `0.0` at chance,
+and negative for systematic disagreement.
+
+ek’s own edge convention: where no item has two ratings (no raters, one rater,
+everything unlabelled) there is nothing to disagree about and the result is `1.0`,
+where lacing raises `ValueError`.
 
 ### Example
 
@@ -9936,7 +9944,7 @@ caught; a *truly* constant column (no spread at all) yields no findings. For
 
 # About this build
 
-This documentation was built on **2026-12-07 06:16 UTC** from commit <a href="https://github.com/thorwhalen/ek/commit/74b7a50b854daf5f7cb02a323a9432d515c79b05"><code>74b7a50</code></a> on branch <code>main</code>, for **ek 0.1.19** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-07 06:20 UTC** from commit <a href="https://github.com/thorwhalen/ek/commit/9c6af2127016bf35499d3e3ef614ca8009352c9d"><code>9c6af21</code></a> on branch <code>main</code>, for **ek 0.1.20** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9945,7 +9953,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                      |
 |---------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/thorwhalen/ek/commit/74b7a50b854daf5f7cb02a323a9432d515c79b05"><code>74b7a50b854daf5f7cb02a323a9432d515c79b05</code></a> |
+| Commit              | <a href="https://github.com/thorwhalen/ek/commit/9c6af2127016bf35499d3e3ef614ca8009352c9d"><code>9c6af2127016bf35499d3e3ef614ca8009352c9d</code></a> |
 | Branch              | <code>main</code>                                                                                                                                    |
 | Tags at this commit | none                                                                                                                                                 |
 | Working tree        | clean                                                                                                                                                |
@@ -9956,9 +9964,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>thorwhalen/ek</code>                                                                 |
-| Run          | <a href="https://github.com/thorwhalen/ek/actions/runs/47762286590">47762286590</a>        |
+| Run          | <a href="https://github.com/thorwhalen/ek/actions/runs/47762745373">47762745373</a>        |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>74b7a50b854daf5f7cb02a323a9432d515c79b05</code> (in the history of the built commit) |
+| Event commit | <code>9c6af2127016bf35499d3e3ef614ca8009352c9d</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -9983,13 +9991,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ek/0.1.19/">0.1.19</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/ek/0.1.20/">0.1.20</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 74b7a50b854daf5f7cb02a323a9432d515c79b05
+git checkout 9c6af2127016bf35499d3e3ef614ca8009352c9d
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
