@@ -12,7 +12,7 @@ the generic engine (`score`, `estimate_quality`, the two-layer data model) wired
 to real OCR engines via **ocracy**. OCR is the noisiest special case of
 information extraction — the proving ground for the whole framework.
 
-ocracy source (read on demand): the locally-installed `ocracy` package (`python -c "import ocracy, os; print(os.path.dirname(ocracy.__file__))"`), or https://github.com/thorwhalen/ocracy
+ocracy source (read on demand): the locally-installed `ocracy` package (`python -c "import ocracy, os; print(os.path.dirname(ocracy.__file__))"`), or https://github.com/addaix/ocracy
 Capability profiles (cite by relative path): `misc/docs/ek_01 --  ocr-systems-capability-inventory.md`
 
 ---
