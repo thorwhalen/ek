@@ -78,7 +78,7 @@ Progressive disclosure: the trivial agent should not have to learn the Episode t
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
 
-### ek.agents.bridge.cost_from_usage(usage, , latency_s=None)
+### ek.agents.bridge.cost_from_usage(usage, `*`, latency_s=None)
 
 Build a [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) from a provider `usage` object or dict.
 
@@ -96,7 +96,7 @@ Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
 * **Return type:**
   [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)
 
-### ek.agents.bridge.episode_from_messages(messages, , task_id='', usage=None, output=None, final_state=None, latency_s=None)
+### ek.agents.bridge.episode_from_messages(messages, `*`, task_id='', usage=None, output=None, final_state=None, latency_s=None)
 
 Build a full [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode) from a transcript (+ optional usage/state).
 
@@ -105,7 +105,7 @@ Build a full [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode) from a t
 * **Return type:**
   [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode)
 
-### ek.agents.bridge.episodes_from_inspect_log(log, , scorer=None, success_threshold=1.0, task_prefix='')
+### ek.agents.bridge.episodes_from_inspect_log(log, `*`, scorer=None, success_threshold=1.0, task_prefix='')
 
 Yield one graded `Episode` per sample *per epoch* of an Inspect `EvalLog`.
 
@@ -138,7 +138,7 @@ Example (a log-shaped stand-in; a real `EvalLog` has the same attributes):
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/typing.html#typing.Iterator)[[`Episode`](ek.agents.base.html.md#ek.agents.base.Episode)]
 
-### ek.agents.bridge.from_deepeval_test_case(case, , task_id='')
+### ek.agents.bridge.from_deepeval_test_case(case, `*`, task_id='')
 
 Adapt a DeepEval `LLMTestCase`-shaped object into an `Episode` (duck-typed).
 
@@ -149,7 +149,7 @@ enables it.
 * **Return type:**
   [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode)
 
-### ek.agents.bridge.from_inspect_sample(sample, , task_id='')
+### ek.agents.bridge.from_inspect_sample(sample, `*`, task_id='')
 
 Adapt an Inspect AI `EvalSample`-shaped object into an `Episode` (duck-typed).
 

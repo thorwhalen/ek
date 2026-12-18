@@ -57,7 +57,7 @@ The success oracle: did this episode leave the world in the required state?
 Injected, never owned by `ek` – a real suite plugs in a database-state comparison, a
 hidden-test runner, or a programmatic predicate. It must run **isolated** from the agent.
 
-### *class* ek.agents.metrics.CostPerSuccessMetric(check=None, , price=None, prices=None)
+### *class* ek.agents.metrics.CostPerSuccessMetric(check=None, `*`, price=None, prices=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

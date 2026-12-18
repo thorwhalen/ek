@@ -18,7 +18,7 @@ correctly rather than averaging per-record F1s.
 | [`FieldMetric`](#ek.metrics.fields.FieldMetric)(\*[, canonicalizer])   | Per-field precision/recall/F1 for two dict records.   |
 |-------------------------------------------------------------------------------------|-------------------------------------------------------|
 
-### *class* ek.metrics.fields.FieldMetric(, canonicalizer=None)
+### *class* ek.metrics.fields.FieldMetric(`*`, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

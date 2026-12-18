@@ -52,7 +52,7 @@ Tests and ephemeral use can redirect the root via the `rootdir` argument or the
 
 The kinds of artifact `ek` persists; each becomes a subfolder + a store.
 
-### *class* ek.stores.Mall(, kinds=('gold', 'results', 'calibrators', 'corrections', 'runs', 'baselines'), rootdir=None)
+### *class* ek.stores.Mall(`*`, kinds=('gold', 'results', 'calibrators', 'corrections', 'runs', 'baselines'), rootdir=None)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)
 
@@ -68,19 +68,19 @@ The root `ek` data folder (e.g. `~/.local/share/ek`).
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ek.stores.cache_this(func=None, , cache=None, key=None, pre_cache=False, as_property=None, ignore=None, serialize=None, deserialize=None)
+### ek.stores.cache_this(func=None, `*`, cache=None, key=None, pre_cache=False, as_property=None, ignore=None, serialize=None, deserialize=None)
 
 Re-export for the idiomatic class-property persisted cache, e.g.
 `@cache_this(cache=lambda self: json_store("runs"), key=...)` on a method.
 
-### ek.stores.data_dir(kind, , rootdir=None)
+### ek.stores.data_dir(kind, `*`, rootdir=None)
 
 Filesystem directory backing `kind` (under the data root or `rootdir`).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ek.stores.json_store(kind, , rootdir=None)
+### ek.stores.json_store(kind, `*`, rootdir=None)
 
 A JSON `MutableMapping` for one `kind` of artifact.
 
@@ -89,14 +89,14 @@ Keys are plain names (no extension); values are JSON-serializable objects.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
-### ek.stores.mall(, rootdir=None)
+### ek.stores.mall(`*`, rootdir=None)
 
 The full stores-of-stores mall (one JSON store per [`KINDS`](#ek.stores.KINDS)).
 
 * **Return type:**
   [`Mall`](#ek.stores.Mall)
 
-### ek.stores.persistent_cache(func=None, , kind='runs', key=None, rootdir=None)
+### ek.stores.persistent_cache(func=None, `*`, kind='runs', key=None, rootdir=None)
 
 Memoize a plain function’s result in a `kind` JSON store, across sessions.
 

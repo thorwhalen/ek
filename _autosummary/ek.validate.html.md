@@ -159,7 +159,7 @@ Whether any correction changed the value.
 
 Whether any layer raised a FLAG (something a human should look at).
 
-### ek.validate.benford_findings(numbers, , field='', tol=0.15, min_n=30, layer='anomaly')
+### ek.validate.benford_findings(numbers, `*`, field='', tol=0.15, min_n=30, layer='anomaly')
 
 FLAG a numeric field whose first-digit distribution deviates from Benford’s law.
 
@@ -174,7 +174,7 @@ since the law is asymptotic.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### ek.validate.canonicalize_corrector(normalize, , field_name='', layer='canonicalize')
+### ek.validate.canonicalize_corrector(normalize, `*`, field_name='', layer='canonicalize')
 
 L0: fold a value to canonical form, emitting a CORRECT finding when it changes.
 
@@ -185,7 +185,7 @@ run it first so later layers compare canonical forms.
 * **Return type:**
   [`Corrector`](#ek.validate.Corrector)
 
-### ek.validate.cross_field_validator(predicate, , message, fields=(), layer='cross_field')
+### ek.validate.cross_field_validator(predicate, `*`, message, fields=(), layer='cross_field')
 
 FLAG a record when `predicate(record)` is False (a general cross-field check).
 
@@ -195,7 +195,7 @@ not itself a cross-field violation).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.validate.lexicon_corrector(vocabulary, , threshold=0.8, scorer=None, field_name='', layer='lexicon', flag_unmatched=True)
+### ek.validate.lexicon_corrector(vocabulary, `*`, threshold=0.8, scorer=None, field_name='', layer='lexicon', flag_unmatched=True)
 
 L2: resolve a value against a **closed** vocabulary by fuzzy match (`rapidfuzz`).
 
@@ -213,7 +213,7 @@ vocabulary, set `flag_unmatched=False` and treat matches as suggestions only.
 * **Return type:**
   [`Corrector`](#ek.validate.Corrector)
 
-### ek.validate.llm_corrector(correct_fn, , only_flagged=True, field_name='', layer='llm_correct')
+### ek.validate.llm_corrector(correct_fn, `*`, only_flagged=True, field_name='', layer='llm_correct')
 
 L5: a **gated** neural/LLM corrector – the only layer that invents content.
 
@@ -234,7 +234,7 @@ audit trail.
 * **Return type:**
   [`Corrector`](#ek.validate.Corrector)
 
-### ek.validate.lm_surprisal_validator(scorer, , threshold, higher_is_worse=True, field_name='', layer='lm_prior')
+### ek.validate.lm_surprisal_validator(scorer, `*`, threshold, higher_is_worse=True, field_name='', layer='lm_prior')
 
 L3: FLAG a value whose language-model surprisal crosses `threshold`.
 
@@ -253,7 +253,7 @@ PLL). `minicons` is MIT; install your own LM backend (it pulls torch).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.validate.ordering_validator(keys, , strict=True, layer='cross_field')
+### ek.validate.ordering_validator(keys, `*`, strict=True, layer='cross_field')
 
 FLAG a record whose comparable values at `keys` are not ascending.
 
@@ -305,7 +305,7 @@ early-exit policy over the findings accumulated so far (see
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`ValidationResult`](#ek.validate.ValidationResult)]
 
-### ek.validate.zscore_anomaly_findings(numbers, , field='', threshold=3.5, min_n=30, layer='anomaly')
+### ek.validate.zscore_anomaly_findings(numbers, `*`, field='', threshold=3.5, min_n=30, layer='anomaly')
 
 FLAG numeric values that are robust-z-score outliers (median + MAD based).
 

@@ -65,7 +65,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Outcome of a variance-aware agent regression check.
 
-### ek.agents.harness.agent_regression_gate(report, baseline, , tolerance=0.0, cost_tolerance=0.0, rootdir=None)
+### ek.agents.harness.agent_regression_gate(report, baseline, `*`, tolerance=0.0, cost_tolerance=0.0, rootdir=None)
 
 Fail only when the evidence says the agent **really** got worse – not on noise.
 
@@ -95,14 +95,14 @@ an underpowered experiment, and the result says so (`underpowered`, plus a warni
 * **Return type:**
   [`AgentGateResult`](#ek.agents.harness.AgentGateResult)
 
-### ek.agents.harness.load_agent_baseline(name, , rootdir=None)
+### ek.agents.harness.load_agent_baseline(name, `*`, rootdir=None)
 
 Load a named agent baseline (or `None`).
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.agents.harness.run_suite(agent, tasks, , k=1, check=None, metrics=None, price=None, prices=None, run=None, seed=None, persist=False, run_id=None, rootdir=None)
+### ek.agents.harness.run_suite(agent, tasks, `*`, k=1, check=None, metrics=None, price=None, prices=None, run=None, seed=None, persist=False, run_id=None, rootdir=None)
 
 Run `agent` over a task suite, `k` trials per task, and report reliability + cost.
 
@@ -134,7 +134,7 @@ Run `agent` over a task suite, `k` trials per task, and report reliability + cos
   a bootstrap CI), the success rate (with a Wilson CI), the per-slice cuts, and the cost
   report – because reliability without cost is only half the answer.
 
-### ek.agents.harness.save_agent_baseline(report, name, , rootdir=None)
+### ek.agents.harness.save_agent_baseline(report, name, `*`, rootdir=None)
 
 Freeze a run as a named baseline (including its provenance, so the gate can guard it).
 

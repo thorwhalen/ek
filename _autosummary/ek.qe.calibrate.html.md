@@ -96,7 +96,7 @@ by group key, falling back to a pooled calibrator for unseen groups.
 
 alias of [`PlattCalibrator`](#ek.qe.calibrate.PlattCalibrator)
 
-#### fit(scores, correct, , groups)
+#### fit(scores, correct, `*`, groups)
 
 Fit one calibrator per distinct group key, plus a pooled fallback.
 
@@ -202,7 +202,7 @@ A field’s own upstream `confidence` is just one more family here, named
 True
 ```
 
-#### calibrate_signals(raw_signals, , group=None)
+#### calibrate_signals(raw_signals, `*`, group=None)
 
 `{name: calibrated probability}` for each raw signal (before fusion).
 
@@ -277,7 +277,7 @@ Fit `T` by minimising NLL with a bounded 1-D search.
 
 Golden-section search bounds and iteration count (config, not magic numbers).
 
-### ek.qe.calibrate.expected_calibration_error(probs, correct, , n_bins=10)
+### ek.qe.calibrate.expected_calibration_error(probs, correct, `*`, n_bins=10)
 
 Expected Calibration Error: weighted mean gap between confidence and accuracy.
 
@@ -288,7 +288,7 @@ Non-finite probs are skipped; out-of-range probs are clamped into `[0, 1]`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.calibrate.load_calibrator(name, , rootdir=None)
+### ek.qe.calibrate.load_calibrator(name, `*`, rootdir=None)
 
 Reconstruct a persisted calibrator by name (dispatched on its `kind`).
 
@@ -327,21 +327,21 @@ Use when any one family flagging a problem should be enough to lower the gate.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.calibrate.netcal_ece(probs, correct, , bins=10)
+### ek.qe.calibrate.netcal_ece(probs, correct, `*`, bins=10)
 
 ECE via `netcal` (behind `ek[calibration]`); D-ECE for localized outputs lives there too.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.calibrate.reliability_curve(probs, correct, , n_bins=10)
+### ek.qe.calibrate.reliability_curve(probs, correct, `*`, n_bins=10)
 
 Per-bin `{confidence, accuracy, count}` for a reliability diagram.
 
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.qe.calibrate.save_calibrator(calibrator, name, , rootdir=None)
+### ek.qe.calibrate.save_calibrator(calibrator, name, `*`, rootdir=None)
 
 Persist a fitted calibrator’s parameters to the `calibrators` store.
 

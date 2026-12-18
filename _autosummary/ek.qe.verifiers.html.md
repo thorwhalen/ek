@@ -90,21 +90,21 @@ a probability, so a [`Calibrator`](ek.base.html.md#ek.base.Calibrator) still run
 0.0
 ```
 
-#### findings(value, , spec=None)
+#### findings(value, `*`, spec=None)
 
 All findings the validators produce for `value` (empty == all clear).
 
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Finding`](ek.base.html.md#ek.base.Finding)]
 
-### ek.qe.verifiers.checksum_validator(kind='luhn', , field_name='', layer='checksum')
+### ek.qe.verifiers.checksum_validator(kind='luhn', `*`, field_name='', layer='checksum')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value failing a named checksum.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.verifiers.enum_validator(members, , field_name='', layer='enum')
+### ek.qe.verifiers.enum_validator(members, `*`, field_name='', layer='enum')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value not in an allowed set.
 
@@ -146,21 +146,21 @@ Luhn (mod-10) checksum: credit cards, IMEIs, some national IDs.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.qe.verifiers.range_validator(lo, hi, , field_name='', layer='range')
+### ek.qe.verifiers.range_validator(lo, hi, `*`, field_name='', layer='range')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a number outside `[lo, hi]`.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.verifiers.regex_validator(pattern, , field_name='', layer='format')
+### ek.qe.verifiers.regex_validator(pattern, `*`, field_name='', layer='format')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value not fully matching `pattern`.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.verifiers.schema_validator(value, , spec=None)
+### ek.qe.verifiers.schema_validator(value, `*`, spec=None)
 
 A spec-driven [`Validator`](ek.base.html.md#ek.base.Validator): type and `domain` checks from a FieldSpec.
 
@@ -171,7 +171,7 @@ check. With no spec it is a no-op, so it composes safely in any validator list.
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]
 
-### ek.qe.verifiers.totals_consistent(record, , total_key, item_keys, tol=0.01, layer='cross_field')
+### ek.qe.verifiers.totals_consistent(record, `*`, total_key, item_keys, tol=0.01, layer='cross_field')
 
 Flag when `record[total_key]` does not equal the sum of `item_keys` (±tol).
 

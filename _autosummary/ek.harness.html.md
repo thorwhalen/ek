@@ -53,7 +53,7 @@ level).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.harness.evaluate_store(predict, gold, , metric=None, grammar=None, normalize=None, weights=None, input_key='input', reference_key='reference', slice_key='slice', persist=False, run_id=None, rootdir=None)
+### ek.harness.evaluate_store(predict, gold, `*`, metric=None, grammar=None, normalize=None, weights=None, input_key='input', reference_key='reference', slice_key='slice', persist=False, run_id=None, rootdir=None)
 
 Run `predict` over a gold store and score it per slice.
 
@@ -69,7 +69,7 @@ Run `predict` over a gold store and score it per slice.
   A [`Report`](ek.base.html.md#ek.base.Report); `detail['per_item']` maps each key to its
   prediction, reference, slice, and score.
 
-### ek.harness.krippendorff_alpha(reliability_data, , level='nominal')
+### ek.harness.krippendorff_alpha(reliability_data, `*`, level='nominal')
 
 Krippendorff’s alpha – the general inter-annotator agreement coefficient.
 
@@ -96,7 +96,7 @@ where lacing raises `ValueError`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.harness.load_baseline(name, , rootdir=None)
+### ek.harness.load_baseline(name, `*`, rootdir=None)
 
 Load a named baseline (or `None` if it does not exist).
 
@@ -110,7 +110,7 @@ Raw fraction of items two raters labelled identically.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.harness.regression_gate(report, baseline, , tolerance=0.0, higher_is_better=None, rootdir=None)
+### ek.harness.regression_gate(report, baseline, `*`, tolerance=0.0, higher_is_better=None, rootdir=None)
 
 Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 
@@ -127,7 +127,7 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Returns:**
   A [`GateResult`](#ek.harness.GateResult) (falsy if any regression was found).
 
-### ek.harness.save_baseline(report, name, , rootdir=None)
+### ek.harness.save_baseline(report, name, `*`, rootdir=None)
 
 Freeze a report’s aggregate + per-slice scores as a named baseline.
 

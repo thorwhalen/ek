@@ -50,7 +50,7 @@ Bases: [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#Import
 
 Raised when an optional feature is used without its extra installed.
 
-### ek.registry.check_requirements(, engine=None, extra=None)
+### ek.registry.check_requirements(`*`, engine=None, extra=None)
 
 Report what an OCR engine or feature extra needs, without raising.
 
@@ -93,7 +93,7 @@ Register `obj` under `namespace`/`name` (usable as a decorator).
 * **Returns:**
   `obj` (so it can be used as a decorator).
 
-### ek.registry.requires_extra(extra, , packages=None)
+### ek.registry.requires_extra(extra, `*`, packages=None)
 
 Decorator: fail with an actionable install hint if an extra is missing.
 
@@ -119,7 +119,7 @@ common case (everything installed) adds a single cheap import check.
 True
 ```
 
-### ek.registry.resolve(namespace, ref, , default=None)
+### ek.registry.resolve(namespace, ref, `*`, default=None)
 
 Coerce a strategy reference to a callable.
 

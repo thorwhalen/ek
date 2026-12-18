@@ -76,7 +76,7 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
-### *class* ek.metrics.graphs.TypedGraphMetric(grammar=None, weights=None, , canonicalizer=None, timeout=10.0, max_nodes=60)
+### *class* ek.metrics.graphs.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

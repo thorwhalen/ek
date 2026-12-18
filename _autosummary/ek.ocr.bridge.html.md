@@ -34,7 +34,7 @@ Return an `image -> OcrResult` callable bound to one `ocracy` backend.
 * **Returns:**
   A callable suitable for [`ek.ocr.evaluate_ocr()`](ek.ocr.html.md#ek.ocr.evaluate_ocr).
 
-### ek.ocr.bridge.read_text(image, , backend=None, \*\*kwargs)
+### ek.ocr.bridge.read_text(image, `*`, backend=None, \*\*kwargs)
 
 Convenience: OCR an image and return just the recognized text string.
 

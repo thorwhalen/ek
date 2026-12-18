@@ -43,7 +43,7 @@ tool is not one unit of error. No off-the-shelf tool-call metric models that.
 | [`ToolCallMetric`](#ek.agents.toolcalls.ToolCallMetric)([level, canonicalizer, grammar])   | Tool-call correctness (BFCL AST match) as a cost-weighted [`Metric`](ek.base.html.md#ek.base.Metric).   |
 |----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
 
-### *class* ek.agents.toolcalls.ToolCallMetric(level='call', , canonicalizer=None, grammar=None)
+### *class* ek.agents.toolcalls.ToolCallMetric(level='call', `*`, canonicalizer=None, grammar=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -67,7 +67,7 @@ Micro-averaged F1 over the corpus (sum TP/FP/FN, then divide) – never a mean.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.toolcalls.match_calls(pred, gold, , canon=None)
+### ek.agents.toolcalls.match_calls(pred, gold, `*`, canon=None)
 
 Assign predicted calls to gold calls – the layer `FieldMetric` does not provide.
 

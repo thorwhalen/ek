@@ -88,7 +88,7 @@ table scoring for engines that cannot emit cells in the first place.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.ocr.tables.has_table_structure(ocr_result, , parser=None)
+### ek.ocr.tables.has_table_structure(ocr_result, `*`, parser=None)
 
 Whether [`table_from_ocr()`](#ek.ocr.tables.table_from_ocr) recovers a non-empty table from `ocr_result`.
 
@@ -110,7 +110,7 @@ namespace; an already-callable parser is returned unchanged.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### ek.ocr.tables.table_from_ocr(ocr_result, , parser=None)
+### ek.ocr.tables.table_from_ocr(ocr_result, `*`, parser=None)
 
 Extract a normalized [`Table`](ek.metrics.tables.html.md#ek.metrics.tables.Table) from an `OcrResult`.
 

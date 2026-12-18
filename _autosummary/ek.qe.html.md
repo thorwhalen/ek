@@ -169,7 +169,7 @@ by group key, falling back to a pooled calibrator for unseen groups.
 
 alias of [`PlattCalibrator`](ek.qe.calibrate.html.md#ek.qe.calibrate.PlattCalibrator)
 
-#### fit(scores, correct, , groups)
+#### fit(scores, correct, `*`, groups)
 
 Fit one calibrator per distinct group key, plus a pooled fallback.
 
@@ -374,7 +374,7 @@ A field’s own upstream `confidence` is just one more family here, named
 True
 ```
 
-#### calibrate_signals(raw_signals, , group=None)
+#### calibrate_signals(raw_signals, `*`, group=None)
 
 `{name: calibrated probability}` for each raw signal (before fusion).
 
@@ -473,28 +473,28 @@ a probability, so a [`Calibrator`](ek.base.html.md#ek.base.Calibrator) still run
 0.0
 ```
 
-#### findings(value, , spec=None)
+#### findings(value, `*`, spec=None)
 
 All findings the validators produce for `value` (empty == all clear).
 
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Finding`](ek.base.html.md#ek.base.Finding)]
 
-### ek.qe.checksum_validator(kind='luhn', , field_name='', layer='checksum')
+### ek.qe.checksum_validator(kind='luhn', `*`, field_name='', layer='checksum')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value failing a named checksum.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.enum_validator(members, , field_name='', layer='enum')
+### ek.qe.enum_validator(members, `*`, field_name='', layer='enum')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value not in an allowed set.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.expected_calibration_error(probs, correct, , n_bins=10)
+### ek.qe.expected_calibration_error(probs, correct, `*`, n_bins=10)
 
 Expected Calibration Error: weighted mean gap between confidence and accuracy.
 
@@ -526,14 +526,14 @@ Validate an ISBN-10 or ISBN-13 by length (digits/hyphens/spaces ignored).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.qe.length_normalized(logps, , alpha=0.6)
+### ek.qe.length_normalized(logps, `*`, alpha=0.6)
 
 Length-normalised score `exp(Σ log p / T**alpha)` (tunable length penalty).
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.load_calibrator(name, , rootdir=None)
+### ek.qe.load_calibrator(name, `*`, rootdir=None)
 
 Reconstruct a persisted calibrator by name (dispatched on its `kind`).
 
@@ -593,28 +593,28 @@ Use when any one family flagging a problem should be enough to lower the gate.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.range_validator(lo, hi, , field_name='', layer='range')
+### ek.qe.range_validator(lo, hi, `*`, field_name='', layer='range')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a number outside `[lo, hi]`.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.regex_validator(pattern, , field_name='', layer='format')
+### ek.qe.regex_validator(pattern, `*`, field_name='', layer='format')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value not fully matching `pattern`.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.qe.reliability_curve(probs, correct, , n_bins=10)
+### ek.qe.reliability_curve(probs, correct, `*`, n_bins=10)
 
 Per-bin `{confidence, accuracy, count}` for a reliability diagram.
 
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.qe.risk_coverage_curve(probs, correct, , thresholds=None)
+### ek.qe.risk_coverage_curve(probs, correct, `*`, thresholds=None)
 
 The risk-coverage trade-off: `{threshold, coverage, selective_risk}` per point.
 
@@ -625,7 +625,7 @@ against a target risk or coverage.
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.qe.rover(hypotheses, , use_confidence=True, conf_weight=0.5, null_conf=0.7, tokenize=None, max_tokens=5000)
+### ek.qe.rover(hypotheses, `*`, use_confidence=True, conf_weight=0.5, null_conf=0.7, tokenize=None, max_tokens=5000)
 
 Align N hypotheses, vote per slot, and emit consensus + per-position agreement.
 
@@ -651,14 +651,14 @@ Align N hypotheses, vote per slot, and emit consensus + per-position agreement.
   A [`RoverConsensus`](#ek.qe.RoverConsensus) with the consensus `tokens`/`text`, the per-slot
   breakdown, and the per-consensus-token `agreement` usable as a raw signal.
 
-### ek.qe.save_calibrator(calibrator, name, , rootdir=None)
+### ek.qe.save_calibrator(calibrator, name, `*`, rootdir=None)
 
 Persist a fitted calibrator’s parameters to the `calibrators` store.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.qe.schema_validator(value, , spec=None)
+### ek.qe.schema_validator(value, `*`, spec=None)
 
 A spec-driven [`Validator`](ek.base.html.md#ek.base.Validator): type and `domain` checks from a FieldSpec.
 
@@ -690,7 +690,7 @@ flagged – the honest behaviour at that sample size), and `-inf` at the
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.totals_consistent(record, , total_key, item_keys, tol=0.01, layer='cross_field')
+### ek.qe.totals_consistent(record, `*`, total_key, item_keys, tol=0.01, layer='cross_field')
 
 Flag when `record[total_key]` does not equal the sum of `item_keys` (±tol).
 

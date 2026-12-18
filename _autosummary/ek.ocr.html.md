@@ -39,7 +39,7 @@ are checked at call time via [`ek.registry.check_requirements()`](ek.registry.ht
 | [`resolve_table_parser`](#ek.ocr.resolve_table_parser)(ref)                     | Resolve a table parser reference (a registered name or a callable) to a callable.                                        |
 | [`engine_yields_tables`](#ek.ocr.engine_yields_tables)(engine)                  | Whether `engine`'s capability profile claims scoreable table structure.                                                  |
 
-### ek.ocr.add_gold_item(key, image, reference_text, , slice=None, rootdir=None, \*\*extra)
+### ek.ocr.add_gold_item(key, image, reference_text, `*`, slice=None, rootdir=None, \*\*extra)
 
 Add one gold example to the `gold` store.
 
@@ -67,7 +67,7 @@ table scoring for engines that cannot emit cells in the first place.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.ocr.evaluate_ocr(engine, gold, , metric='cer', normalize=None, grammar=None, image_key='image', reference_key='reference_text', slice_key='slice', persist=False, run_id=None, rootdir=None)
+### ek.ocr.evaluate_ocr(engine, gold, `*`, metric='cer', normalize=None, grammar=None, image_key='image', reference_key='reference_text', slice_key='slice', persist=False, run_id=None, rootdir=None)
 
 Benchmark an OCR engine against a gold corpus.
 
@@ -89,7 +89,7 @@ Benchmark an OCR engine against a gold corpus.
   A [`Report`](ek.base.html.md#ek.base.Report) whose `detail['per_item']` maps each gold key to
   its prediction, reference, slice, score, and engine confidence/backend.
 
-### ek.ocr.has_table_structure(ocr_result, , parser=None)
+### ek.ocr.has_table_structure(ocr_result, `*`, parser=None)
 
 Whether [`table_from_ocr()`](#ek.ocr.table_from_ocr) recovers a non-empty table from `ocr_result`.
 
@@ -123,7 +123,7 @@ Accepts `ocracy`’s canonical hyphenated ids and their underscore variants.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.ocr.read_text(image, , backend=None, \*\*kwargs)
+### ek.ocr.read_text(image, `*`, backend=None, \*\*kwargs)
 
 Convenience: OCR an image and return just the recognized text string.
 
@@ -141,7 +141,7 @@ namespace; an already-callable parser is returned unchanged.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### ek.ocr.table_from_ocr(ocr_result, , parser=None)
+### ek.ocr.table_from_ocr(ocr_result, `*`, parser=None)
 
 Extract a normalized [`Table`](ek.metrics.tables.html.md#ek.metrics.tables.Table) from an `OcrResult`.
 

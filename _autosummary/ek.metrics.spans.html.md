@@ -103,7 +103,7 @@ correct type with at least some span overlap.
 * **Type:**
   nervaluate type
 
-### *class* ek.metrics.spans.SpanF1Metric(scheme=None, , tagging_scheme='IOB2')
+### *class* ek.metrics.spans.SpanF1Metric(scheme=None, `*`, tagging_scheme='IOB2')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

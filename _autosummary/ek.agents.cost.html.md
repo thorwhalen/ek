@@ -129,7 +129,7 @@ inf
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.cost.cost_report(episodes, , prices=None, price=None)
+### ek.agents.cost.cost_report(episodes, `*`, prices=None, price=None)
 
 The quality x cost x latency triple, reported **together**.
 
@@ -158,7 +158,7 @@ True
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.agents.cost.dollars(cost, price, , prices=None, batch=False)
+### ek.agents.cost.dollars(cost, price, `*`, prices=None, batch=False)
 
 Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.
 
@@ -172,7 +172,7 @@ Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally,
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.cost.episode_dollars(episode, , prices=None, price=None, batch=False)
+### ek.agents.cost.episode_dollars(episode, `*`, prices=None, price=None, batch=False)
 
 Monetary cost of one episode (0.0 if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)).
 
@@ -203,7 +203,7 @@ Entries lacking token rates (embeddings, unpriced models) are skipped.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.agents.cost.per_million(input, output, , cached_input=None, reasoning=None)
+### ek.agents.cost.per_million(input, output, `*`, cached_input=None, reasoning=None)
 
 Build a [`ModelPrice`](#ek.agents.cost.ModelPrice) from the human-facing **USD per 1M tokens** figures.
 
@@ -218,7 +218,7 @@ Build a [`ModelPrice`](#ek.agents.cost.ModelPrice) from the human-facing **USD p
 * **Return type:**
   [`ModelPrice`](#ek.agents.cost.ModelPrice)
 
-### ek.agents.cost.price_of(model, , prices=None)
+### ek.agents.cost.price_of(model, `*`, prices=None)
 
 Resolve a model’s rates from an injected catalog, or fail *actionably*.
 

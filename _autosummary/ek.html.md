@@ -175,7 +175,7 @@ free intrinsic confidence first. Called on a collection of hypotheses, it runs
 0.778
 ```
 
-### *class* ek.AnlsMetric(, threshold=0.5)
+### *class* ek.AnlsMetric(`*`, threshold=0.5)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -221,7 +221,7 @@ Bases: [`Protocol`](https://docs.python.org/3/library/typing.html#typing.Protoco
 
 Maps a raw scalar signal to a probability after being `fit` on labels.
 
-### *class* ek.Canonicalizer(steps=(), , version='', audit_marks=False)
+### *class* ek.Canonicalizer(steps=(), `*`, version='', audit_marks=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -380,7 +380,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One extracted value plus all of its reference-free verification metadata.
 
-### *class* ek.FieldMetric(, canonicalizer=None)
+### *class* ek.FieldMetric(`*`, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -468,7 +468,7 @@ Importance weight of a node type (`1.0` if undeclared).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### *class* ek.GritsMetric(, structure_only=False)
+### *class* ek.GritsMetric(`*`, structure_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -521,7 +521,7 @@ by group key, falling back to a pooled calibrator for unseen groups.
 
 alias of [`PlattCalibrator`](ek.qe.calibrate.html.md#ek.qe.calibrate.PlattCalibrator)
 
-#### fit(scores, correct, , groups)
+#### fit(scores, correct, `*`, groups)
 
 Fit one calibrator per distinct group key, plus a pooled fallback.
 
@@ -846,7 +846,7 @@ A field’s own upstream `confidence` is just one more family here, named
 True
 ```
 
-#### calibrate_signals(raw_signals, , group=None)
+#### calibrate_signals(raw_signals, `*`, group=None)
 
 `{name: calibrated probability}` for each raw signal (before fusion).
 
@@ -901,7 +901,7 @@ Serialize every family’s calibrator and the (registered) combiner’s name.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### *class* ek.SpanF1Metric(scheme=None, , tagging_scheme='IOB2')
+### *class* ek.SpanF1Metric(scheme=None, `*`, tagging_scheme='IOB2')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -929,7 +929,7 @@ a corpus mixing them is rejected rather than silently dropping one.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### *class* ek.StringMetric(mode='cer', , canonicalizer=None)
+### *class* ek.StringMetric(mode='cer', `*`, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1014,7 +1014,7 @@ The Layer-A grammar for this task’s tool set.
 * **Return type:**
   [`GraphGrammar`](ek.base.html.md#ek.base.GraphGrammar)
 
-### *class* ek.TedsMetric(, structure_only=False)
+### *class* ek.TedsMetric(`*`, structure_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1108,7 +1108,7 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
-### *class* ek.TypedGraphMetric(grammar=None, weights=None, , canonicalizer=None, timeout=10.0, max_nodes=60)
+### *class* ek.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1188,7 +1188,7 @@ a probability, so a [`Calibrator`](ek.base.html.md#ek.base.Calibrator) still run
 0.0
 ```
 
-#### findings(value, , spec=None)
+#### findings(value, `*`, spec=None)
 
 All findings the validators produce for `value` (empty == all clear).
 
@@ -1202,7 +1202,7 @@ The root `ek` data folder (e.g. `~/.local/share/ek`).
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ek.benford_findings(numbers, , field='', tol=0.15, min_n=30, layer='anomaly')
+### ek.benford_findings(numbers, `*`, field='', tol=0.15, min_n=30, layer='anomaly')
 
 FLAG a numeric field whose first-digit distribution deviates from Benford’s law.
 
@@ -1217,7 +1217,7 @@ since the law is asymptotic.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### ek.cache_this(func=None, , cache=None, key=None, pre_cache=False, as_property=None, ignore=None, serialize=None, deserialize=None)
+### ek.cache_this(func=None, `*`, cache=None, key=None, pre_cache=False, as_property=None, ignore=None, serialize=None, deserialize=None)
 
 Unified caching decorator for properties and methods with persistent storage support.
 
@@ -1569,7 +1569,7 @@ b'\x80\x04K*.'
 >>> # == b'\x80\x04K*.'
 ```
 
-### ek.canonicalize_corrector(normalize, , field_name='', layer='canonicalize')
+### ek.canonicalize_corrector(normalize, `*`, field_name='', layer='canonicalize')
 
 L0: fold a value to canonical form, emitting a CORRECT finding when it changes.
 
@@ -1580,7 +1580,7 @@ run it first so later layers compare canonical forms.
 * **Return type:**
   [`Corrector`](ek.validate.html.md#ek.validate.Corrector)
 
-### ek.check_requirements(, engine=None, extra=None)
+### ek.check_requirements(`*`, engine=None, extra=None)
 
 Report what an OCR engine or feature extra needs, without raising.
 
@@ -1593,7 +1593,7 @@ credentials). Otherwise returns a generic hint.
 * **Returns:**
   A dict with at least `{"ok": bool, "hint": str}`.
 
-### ek.checksum_validator(kind='luhn', , field_name='', layer='checksum')
+### ek.checksum_validator(kind='luhn', `*`, field_name='', layer='checksum')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value failing a named checksum.
 
@@ -1611,7 +1611,7 @@ level).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.cross_field_validator(predicate, , message, fields=(), layer='cross_field')
+### ek.cross_field_validator(predicate, `*`, message, fields=(), layer='cross_field')
 
 FLAG a record when `predicate(record)` is False (a general cross-field check).
 
@@ -1648,14 +1648,14 @@ table scoring for engines that cannot emit cells in the first place.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.enum_validator(members, , field_name='', layer='enum')
+### ek.enum_validator(members, `*`, field_name='', layer='enum')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value not in an allowed set.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.estimate_quality(extraction, , sources=(), signals=(), calibrator=None, validators=(), policy=None, agreement=True, assume_calibrated=False)
+### ek.estimate_quality(extraction, `*`, sources=(), signals=(), calibrator=None, validators=(), policy=None, agreement=True, assume_calibrated=False)
 
 Estimate the quality of an extraction with no gold reference.
 
@@ -1701,7 +1701,7 @@ simple call `estimate_quality(value)` Just Works; every stage is injectable.
 * **Return type:**
   [`QualityReport`](ek.base.html.md#ek.base.QualityReport)
 
-### ek.evaluate(cases, , metric=None, grammar=None, normalize=None, weights=None)
+### ek.evaluate(cases, `*`, metric=None, grammar=None, normalize=None, weights=None)
 
 Aggregate many comparisons into a [`Report`](ek.base.html.md#ek.base.Report) (corpus level).
 
@@ -1716,7 +1716,7 @@ Aggregate many comparisons into a [`Report`](ek.base.html.md#ek.base.Report) (co
   A Report whose `aggregate` is computed by the metric’s own aggregator
   (e.g. globally accumulated CER/WER, micro-F1) – never a naive mean.
 
-### ek.evaluate_store(predict, gold, , metric=None, grammar=None, normalize=None, weights=None, input_key='input', reference_key='reference', slice_key='slice', persist=False, run_id=None, rootdir=None)
+### ek.evaluate_store(predict, gold, `*`, metric=None, grammar=None, normalize=None, weights=None, input_key='input', reference_key='reference', slice_key='slice', persist=False, run_id=None, rootdir=None)
 
 Run `predict` over a gold store and score it per slice.
 
@@ -1732,7 +1732,7 @@ Run `predict` over a gold store and score it per slice.
   A [`Report`](ek.base.html.md#ek.base.Report); `detail['per_item']` maps each key to its
   prediction, reference, slice, and score.
 
-### ek.expected_calibration_error(probs, correct, , n_bins=10)
+### ek.expected_calibration_error(probs, correct, `*`, n_bins=10)
 
 Expected Calibration Error: weighted mean gap between confidence and accuracy.
 
@@ -1752,7 +1752,7 @@ Resolve a registered strategy by name (discovering entry points first).
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### ek.has_table_structure(ocr_result, , parser=None)
+### ek.has_table_structure(ocr_result, `*`, parser=None)
 
 Whether [`table_from_ocr()`](#ek.table_from_ocr) recovers a non-empty table from `ocr_result`.
 
@@ -1777,7 +1777,7 @@ Validate an ISBN-10 or ISBN-13 by length (digits/hyphens/spaces ignored).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.json_store(kind, , rootdir=None)
+### ek.json_store(kind, `*`, rootdir=None)
 
 A JSON `MutableMapping` for one `kind` of artifact.
 
@@ -1786,7 +1786,7 @@ Keys are plain names (no extension); values are JSON-serializable objects.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)
 
-### ek.krippendorff_alpha(reliability_data, , level='nominal')
+### ek.krippendorff_alpha(reliability_data, `*`, level='nominal')
 
 Krippendorff’s alpha – the general inter-annotator agreement coefficient.
 
@@ -1813,7 +1813,7 @@ where lacing raises `ValueError`.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.lexicon_corrector(vocabulary, , threshold=0.8, scorer=None, field_name='', layer='lexicon', flag_unmatched=True)
+### ek.lexicon_corrector(vocabulary, `*`, threshold=0.8, scorer=None, field_name='', layer='lexicon', flag_unmatched=True)
 
 L2: resolve a value against a **closed** vocabulary by fuzzy match (`rapidfuzz`).
 
@@ -1831,7 +1831,7 @@ vocabulary, set `flag_unmatched=False` and treat matches as suggestions only.
 * **Return type:**
   [`Corrector`](ek.validate.html.md#ek.validate.Corrector)
 
-### ek.llm_corrector(correct_fn, , only_flagged=True, field_name='', layer='llm_correct')
+### ek.llm_corrector(correct_fn, `*`, only_flagged=True, field_name='', layer='llm_correct')
 
 L5: a **gated** neural/LLM corrector – the only layer that invents content.
 
@@ -1852,7 +1852,7 @@ audit trail.
 * **Return type:**
   [`Corrector`](ek.validate.html.md#ek.validate.Corrector)
 
-### ek.lm_surprisal_validator(scorer, , threshold, higher_is_worse=True, field_name='', layer='lm_prior')
+### ek.lm_surprisal_validator(scorer, `*`, threshold, higher_is_worse=True, field_name='', layer='lm_prior')
 
 L3: FLAG a value whose language-model surprisal crosses `threshold`.
 
@@ -1871,14 +1871,14 @@ PLL). `minicons` is MIT; install your own LM backend (it pulls torch).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.load_baseline(name, , rootdir=None)
+### ek.load_baseline(name, `*`, rootdir=None)
 
 Load a named baseline (or `None` if it does not exist).
 
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.load_calibrator(name, , rootdir=None)
+### ek.load_calibrator(name, `*`, rootdir=None)
 
 Reconstruct a persisted calibrator by name (dispatched on its `kind`).
 
@@ -1895,7 +1895,7 @@ Luhn (mod-10) checksum: credit cards, IMEIs, some national IDs.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.mall(, rootdir=None)
+### ek.mall(`*`, rootdir=None)
 
 The full stores-of-stores mall (one JSON store per `KINDS`).
 
@@ -1938,7 +1938,7 @@ All registered names in a namespace (after entry-point discovery).
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### ek.ordering_validator(keys, , strict=True, layer='cross_field')
+### ek.ordering_validator(keys, `*`, strict=True, layer='cross_field')
 
 FLAG a record whose comparable values at `keys` are not ascending.
 
@@ -1949,7 +1949,7 @@ partial records.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.pass_at_k(, n, c, k)
+### ek.pass_at_k(`*`, n, c, k)
 
 Unbiased `pass@k`: probability that **at least one** of k samples succeeds.
 
@@ -1969,7 +1969,7 @@ successes. This is the **capability** metric – right when a single success is 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.pass_hat_k(, n, c, k)
+### ek.pass_hat_k(`*`, n, c, k)
 
 Unbiased `pass^k`: probability that **all k** independent trials succeed.
 
@@ -1996,7 +1996,7 @@ Raw fraction of items two raters labelled identically.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.persistent_cache(func=None, , kind='runs', key=None, rootdir=None)
+### ek.persistent_cache(func=None, `*`, kind='runs', key=None, rootdir=None)
 
 Memoize a plain function’s result in a `kind` JSON store, across sessions.
 
@@ -2019,14 +2019,14 @@ prefer [`cache_this`](#ek.cache_this) (dol’s descriptor) instead.
 ({'answer': 42}, {'answer': 42}, 1)
 ```
 
-### ek.range_validator(lo, hi, , field_name='', layer='range')
+### ek.range_validator(lo, hi, `*`, field_name='', layer='range')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a number outside `[lo, hi]`.
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]]
 
-### ek.regex_validator(pattern, , field_name='', layer='format')
+### ek.regex_validator(pattern, `*`, field_name='', layer='format')
 
 A [`Validator`](ek.base.html.md#ek.base.Validator) that flags a value not fully matching `pattern`.
 
@@ -2047,7 +2047,7 @@ Register `obj` under `namespace`/`name` (usable as a decorator).
 * **Returns:**
   `obj` (so it can be used as a decorator).
 
-### ek.regression_gate(report, baseline, , tolerance=0.0, higher_is_better=None, rootdir=None)
+### ek.regression_gate(report, baseline, `*`, tolerance=0.0, higher_is_better=None, rootdir=None)
 
 Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 
@@ -2064,14 +2064,14 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Returns:**
   A [`GateResult`](#ek.GateResult) (falsy if any regression was found).
 
-### ek.reliability_curve(probs, correct, , n_bins=10)
+### ek.reliability_curve(probs, correct, `*`, n_bins=10)
 
 Per-bin `{confidence, accuracy, count}` for a reliability diagram.
 
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.requires_extra(extra, , packages=None)
+### ek.requires_extra(extra, `*`, packages=None)
 
 Decorator: fail with an actionable install hint if an extra is missing.
 
@@ -2097,7 +2097,7 @@ common case (everything installed) adds a single cheap import check.
 True
 ```
 
-### ek.resolve(namespace, ref, , default=None)
+### ek.resolve(namespace, ref, `*`, default=None)
 
 Coerce a strategy reference to a callable.
 
@@ -2118,7 +2118,7 @@ namespace; an already-callable parser is returned unchanged.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### ek.risk_coverage_curve(probs, correct, , thresholds=None)
+### ek.risk_coverage_curve(probs, correct, `*`, thresholds=None)
 
 The risk-coverage trade-off: `{threshold, coverage, selective_risk}` per point.
 
@@ -2129,7 +2129,7 @@ against a target risk or coverage.
 * **Return type:**
   [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### ek.rover(hypotheses, , use_confidence=True, conf_weight=0.5, null_conf=0.7, tokenize=None, max_tokens=5000)
+### ek.rover(hypotheses, `*`, use_confidence=True, conf_weight=0.5, null_conf=0.7, tokenize=None, max_tokens=5000)
 
 Align N hypotheses, vote per slot, and emit consensus + per-position agreement.
 
@@ -2155,7 +2155,7 @@ Align N hypotheses, vote per slot, and emit consensus + per-position agreement.
   A [`RoverConsensus`](#ek.RoverConsensus) with the consensus `tokens`/`text`, the per-slot
   breakdown, and the per-consensus-token `agreement` usable as a raw signal.
 
-### ek.run_suite(agent, tasks, , k=1, check=None, metrics=None, price=None, prices=None, run=None, seed=None, persist=False, run_id=None, rootdir=None)
+### ek.run_suite(agent, tasks, `*`, k=1, check=None, metrics=None, price=None, prices=None, run=None, seed=None, persist=False, run_id=None, rootdir=None)
 
 Run `agent` over a task suite, `k` trials per task, and report reliability + cost.
 
@@ -2187,21 +2187,21 @@ Run `agent` over a task suite, `k` trials per task, and report reliability + cos
   a bootstrap CI), the success rate (with a Wilson CI), the per-slice cuts, and the cost
   report – because reliability without cost is only half the answer.
 
-### ek.save_baseline(report, name, , rootdir=None)
+### ek.save_baseline(report, name, `*`, rootdir=None)
 
 Freeze a report’s aggregate + per-slice scores as a named baseline.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.save_calibrator(calibrator, name, , rootdir=None)
+### ek.save_calibrator(calibrator, name, `*`, rootdir=None)
 
 Persist a fitted calibrator’s parameters to the `calibrators` store.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.schema_validator(value, , spec=None)
+### ek.schema_validator(value, `*`, spec=None)
 
 A spec-driven [`Validator`](ek.base.html.md#ek.base.Validator): type and `domain` checks from a FieldSpec.
 
@@ -2212,7 +2212,7 @@ check. With no spec it is a no-op, so it composes safely in any validator list.
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`Finding`](ek.base.html.md#ek.base.Finding)]
 
-### ek.score(pred, gold, , grammar=None, metric=None, normalize=None, weights=None)
+### ek.score(pred, gold, `*`, grammar=None, metric=None, normalize=None, weights=None)
 
 Score one prediction against one gold reference (reference-based).
 
@@ -2257,7 +2257,7 @@ Stop policy: end the pass at the first FLAG (fail fast).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.table_from_ocr(ocr_result, , parser=None)
+### ek.table_from_ocr(ocr_result, `*`, parser=None)
 
 Extract a normalized [`Table`](ek.metrics.tables.html.md#ek.metrics.tables.Table) from an `OcrResult`.
 
@@ -2302,7 +2302,7 @@ recoverable table structure.
   `None` so the predicate [`has_table_structure()`](#ek.has_table_structure) and downstream metrics
   see “no table”, not a degenerate one.
 
-### ek.totals_consistent(record, , total_key, item_keys, tol=0.01, layer='cross_field')
+### ek.totals_consistent(record, `*`, total_key, item_keys, tol=0.01, layer='cross_field')
 
 Flag when `record[total_key]` does not equal the sum of `item_keys` (±tol).
 
@@ -2328,7 +2328,7 @@ early-exit policy over the findings accumulated so far (see
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`ValidationResult`](ek.validate.html.md#ek.validate.ValidationResult)]
 
-### ek.zscore_anomaly_findings(numbers, , field='', threshold=3.5, min_n=30, layer='anomaly')
+### ek.zscore_anomaly_findings(numbers, `*`, field='', threshold=3.5, min_n=30, layer='anomaly')
 
 FLAG numeric values that are robust-z-score outliers (median + MAD based).
 

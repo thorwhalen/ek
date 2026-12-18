@@ -157,7 +157,7 @@ task and never a raw token count (`misc/docs/ek_11`). Pricing lives in
 
 All billed tokens (a rough size proxy – *not* a cost; see `dollars()`).
 
-### *class* ek.agents.CostPerSuccessMetric(check=None, , price=None, prices=None)
+### *class* ek.agents.CostPerSuccessMetric(check=None, `*`, price=None, prices=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -181,7 +181,7 @@ for an agent that never succeeds is actively misleading).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### *class* ek.agents.DeepEvalMetric(kind='tool_correctness', , metric=None, \*\*metric_kwargs)
+### *class* ek.agents.DeepEvalMetric(kind='tool_correctness', `*`, metric=None, \*\*metric_kwargs)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -315,7 +315,7 @@ The cached-input rate (explicit, else the discounted input rate).
 
 The reasoning-token rate (explicit, else the output rate).
 
-### *class* ek.agents.RagasSignal(metric=None, , name='faithfulness', llm=None, cost_tier=3, \*\*metric_kwargs)
+### *class* ek.agents.RagasSignal(metric=None, `*`, name='faithfulness', llm=None, cost_tier=3, \*\*metric_kwargs)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -357,7 +357,7 @@ Corpus-level reliability over a k-trial run, with per-task and per-slice cuts.
 `success_rate` is micro (over all trials); `pass_at_k`/`pass_hat_k` are averaged
 over *tasks* (each task’s own unbiased estimator), never over trials.
 
-#### pass_hat_k_se(, z=1.96)
+#### pass_hat_k_se(`*`, z=1.96)
 
 SE of `pass_hat_k`: `sd / sqrt(n_tasks)` with the boundary floor
 ([`mean_standard_error()`](#ek.agents.mean_standard_error)); `None` if `pass^k` could not be measured.
@@ -452,7 +452,7 @@ The success **rate** over the corpus.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### *class* ek.agents.ToolCallMetric(level='call', , canonicalizer=None, grammar=None)
+### *class* ek.agents.ToolCallMetric(level='call', `*`, canonicalizer=None, grammar=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -528,7 +528,7 @@ The `(tool, args)` pairs in call order.
 
 The tool names in call order.
 
-### *class* ek.agents.TrajectoryMetric(scheme='in_order', , grammar=None, canonicalizer=None)
+### *class* ek.agents.TrajectoryMetric(scheme='in_order', `*`, grammar=None, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -557,7 +557,7 @@ Bases: [`KeyError`](https://docs.python.org/3/builtins/exceptions.html#KeyError)
 
 Raised when a model’s rates are not in the injected price catalog.
 
-### *class* ek.agents.UqlmConsistencySignal(scorer=None, , llm=None, scorer_name='noncontradiction', num_responses=5, cost_tier=3)
+### *class* ek.agents.UqlmConsistencySignal(scorer=None, `*`, llm=None, scorer_name='noncontradiction', num_responses=5, cost_tier=3)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -586,7 +586,7 @@ calibrate before gating (Hard Rule 1).
 1.0
 ```
 
-### ek.agents.agent_regression_gate(report, baseline, , tolerance=0.0, cost_tolerance=0.0, rootdir=None)
+### ek.agents.agent_regression_gate(report, baseline, `*`, tolerance=0.0, cost_tolerance=0.0, rootdir=None)
 
 Fail only when the evidence says the agent **really** got worse – not on noise.
 
@@ -658,7 +658,7 @@ simple literal works, the rich object works.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
-### ek.agents.bootstrap_ci(values, statistic, , resamples=2000, alpha=0.05, seed=0)
+### ek.agents.bootstrap_ci(values, statistic, `*`, resamples=2000, alpha=0.05, seed=0)
 
 Percentile bootstrap CI for any `statistic` over `values` (deterministic by seed).
 
@@ -683,7 +683,7 @@ Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapsho
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### ek.agents.cost_from_usage(usage, , latency_s=None)
+### ek.agents.cost_from_usage(usage, `*`, latency_s=None)
 
 Build a [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) from a provider `usage` object or dict.
 
@@ -720,7 +720,7 @@ inf
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.cost_report(episodes, , prices=None, price=None)
+### ek.agents.cost_report(episodes, `*`, prices=None, price=None)
 
 The quality x cost x latency triple, reported **together**.
 
@@ -749,7 +749,7 @@ True
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.agents.difference_upper_bound(value_a, ci_a, value_b, ci_b, , z=1.96)
+### ek.agents.difference_upper_bound(value_a, ci_a, value_b, ci_b, `*`, z=1.96)
 
 Upper bound of `a - b` for two statistics known only through their CIs.
 
@@ -765,7 +765,7 @@ prefer [`mean_standard_error()`](#ek.agents.mean_standard_error) (the regression
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### ek.agents.dollars(cost, price, , prices=None, batch=False)
+### ek.agents.dollars(cost, price, `*`, prices=None, batch=False)
 
 Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.
 
@@ -779,14 +779,14 @@ Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally,
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.episode_dollars(episode, , prices=None, price=None, batch=False)
+### ek.agents.episode_dollars(episode, `*`, prices=None, price=None, batch=False)
 
 Monetary cost of one episode (0.0 if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)).
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.episode_from_messages(messages, , task_id='', usage=None, output=None, final_state=None, latency_s=None)
+### ek.agents.episode_from_messages(messages, `*`, task_id='', usage=None, output=None, final_state=None, latency_s=None)
 
 Build a full [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode) from a transcript (+ optional usage/state).
 
@@ -795,7 +795,7 @@ Build a full [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode) from a t
 * **Return type:**
   [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode)
 
-### ek.agents.episodes_from_inspect_log(log, , scorer=None, success_threshold=1.0, task_prefix='')
+### ek.agents.episodes_from_inspect_log(log, `*`, scorer=None, success_threshold=1.0, task_prefix='')
 
 Yield one graded [`Episode`](#ek.agents.Episode) per sample *per epoch* of an Inspect `EvalLog`.
 
@@ -835,7 +835,7 @@ Compare the episode’s **final state** with the goal state (the tau-bench oracl
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.agents.from_deepeval_test_case(case, , task_id='')
+### ek.agents.from_deepeval_test_case(case, `*`, task_id='')
 
 Adapt a DeepEval `LLMTestCase`-shaped object into an [`Episode`](#ek.agents.Episode) (duck-typed).
 
@@ -846,7 +846,7 @@ enables it.
 * **Return type:**
   [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode)
 
-### ek.agents.from_inspect_sample(sample, , task_id='')
+### ek.agents.from_inspect_sample(sample, `*`, task_id='')
 
 Adapt an Inspect AI `EvalSample`-shaped object into an [`Episode`](#ek.agents.Episode) (duck-typed).
 
@@ -879,7 +879,7 @@ Duck-typed episode check (core never imports this module – it checks the *shap
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.agents.judge_validation(judge_labels, human_labels, , level='nominal')
+### ek.agents.judge_validation(judge_labels, human_labels, `*`, level='nominal')
 
 Certify a judge against human labels **before** trusting it. No new code – reuse the IAA.
 
@@ -903,7 +903,7 @@ data. This reproduces the MT-Bench judge-vs-human protocol.
 (1.0, 'good')
 ```
 
-### ek.agents.load_agent_baseline(name, , rootdir=None)
+### ek.agents.load_agent_baseline(name, `*`, rootdir=None)
 
 Load a named agent baseline (or `None`).
 
@@ -934,7 +934,7 @@ Entries lacking token rates (embeddings, unpriced models) are skipped.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.agents.match_calls(pred, gold, , canon=None)
+### ek.agents.match_calls(pred, gold, `*`, canon=None)
 
 Assign predicted calls to gold calls – the layer `FieldMetric` does not provide.
 
@@ -963,7 +963,7 @@ Returns `(pairs, unmatched_pred, unmatched_gold)`, `pairs` being `(pred_call, go
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
-### ek.agents.mean_standard_error(mean, sd, n, , z=1.96, bounds=(0.0, 1.0))
+### ek.agents.mean_standard_error(mean, sd, n, `*`, z=1.96, bounds=(0.0, 1.0))
 
 Standard error of a mean of `n` per-unit values in `bounds`, floored near the bounds.
 
@@ -997,7 +997,7 @@ True
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### ek.agents.newcombe_difference(successes_a, n_a, successes_b, n_b, , z=1.96)
+### ek.agents.newcombe_difference(successes_a, n_a, successes_b, n_b, `*`, z=1.96)
 
 Newcombe score interval for the **difference** of two proportions `p_a - p_b`.
 
@@ -1039,7 +1039,7 @@ state-based or executable checker whenever the task has one.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.agents.pairwise_judge(judge, a, b, , criteria='', swap=True)
+### ek.agents.pairwise_judge(judge, a, b, `*`, criteria='', swap=True)
 
 Pairwise preference for `a` over `b`, **corrected for position bias**.
 
@@ -1064,7 +1064,7 @@ why this cannot be a plain `Signal` (it needs two outputs).
 0.5
 ```
 
-### ek.agents.pass_at_k(, n, c, k)
+### ek.agents.pass_at_k(`*`, n, c, k)
 
 Unbiased `pass@k`: probability that **at least one** of k samples succeeds.
 
@@ -1084,7 +1084,7 @@ successes. This is the **capability** metric – right when a single success is 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.pass_hat_k(, n, c, k)
+### ek.agents.pass_hat_k(`*`, n, c, k)
 
 Unbiased `pass^k`: probability that **all k** independent trials succeed.
 
@@ -1104,7 +1104,7 @@ consistency *is* the product.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.agents.per_million(input, output, , cached_input=None, reasoning=None)
+### ek.agents.per_million(input, output, `*`, cached_input=None, reasoning=None)
 
 Build a [`ModelPrice`](#ek.agents.ModelPrice) from the human-facing **USD per 1M tokens** figures.
 
@@ -1119,7 +1119,7 @@ Build a [`ModelPrice`](#ek.agents.ModelPrice) from the human-facing **USD per 1M
 * **Return type:**
   [`ModelPrice`](ek.agents.cost.html.md#ek.agents.cost.ModelPrice)
 
-### ek.agents.price_of(model, , prices=None)
+### ek.agents.price_of(model, `*`, prices=None)
 
 Resolve a model’s rates from an injected catalog, or fail *actionably*.
 
@@ -1136,7 +1136,7 @@ Trust a `success` already recorded on the episode (e.g. by an external harness).
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### ek.agents.reliability(source, , k=1, slices=None, cost=None, warn_deterministic=True)
+### ek.agents.reliability(source, `*`, k=1, slices=None, cost=None, warn_deterministic=True)
 
 Compute `pass@k` / `pass^k` / success-rate over a k-trial run.
 
@@ -1163,7 +1163,7 @@ Compute `pass@k` / `pass^k` / success-rate over a k-trial run.
 0.667
 ```
 
-### ek.agents.run_inspect(tasks, , model=None, epochs=None, scorer=None, success_threshold=1.0, log_dir=None, \*\*eval_kwargs)
+### ek.agents.run_inspect(tasks, `*`, model=None, epochs=None, scorer=None, success_threshold=1.0, log_dir=None, \*\*eval_kwargs)
 
 Run an Inspect AI eval and return its samples as graded [`Episode`](#ek.agents.Episode) s.
 
@@ -1195,7 +1195,7 @@ hand it to [`reliability()`](#ek.agents.reliability) for `pass^k`, or to
 `inspect_ai.eval` is synchronous and refuses to run inside an event loop; from async
 code, call `inspect_ai.eval_async` and pass each log to `episodes_from_inspect_log`.
 
-### ek.agents.run_suite(agent, tasks, , k=1, check=None, metrics=None, price=None, prices=None, run=None, seed=None, persist=False, run_id=None, rootdir=None)
+### ek.agents.run_suite(agent, tasks, `*`, k=1, check=None, metrics=None, price=None, prices=None, run=None, seed=None, persist=False, run_id=None, rootdir=None)
 
 Run `agent` over a task suite, `k` trials per task, and report reliability + cost.
 
@@ -1227,7 +1227,7 @@ Run `agent` over a task suite, `k` trials per task, and report reliability + cos
   a bootstrap CI), the success rate (with a Wilson CI), the per-slice cuts, and the cost
   report – because reliability without cost is only half the answer.
 
-### ek.agents.save_agent_baseline(report, name, , rootdir=None)
+### ek.agents.save_agent_baseline(report, name, `*`, rootdir=None)
 
 Freeze a run as a named baseline (including its provenance, so the gate can guard it).
 
@@ -1276,7 +1276,7 @@ as errored – error *recovery* across later steps is itself an evaluable signal
 * **Return type:**
   [`Trajectory`](ek.agents.base.html.md#ek.agents.base.Trajectory)
 
-### ek.agents.wilson_interval(successes, n, , z=1.96)
+### ek.agents.wilson_interval(successes, n, `*`, z=1.96)
 
 Wilson score interval for a proportion – correct in the tails, unlike Wald/CLT.
 

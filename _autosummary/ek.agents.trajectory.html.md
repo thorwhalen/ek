@@ -59,7 +59,7 @@ True
 
 The trajectory-match schemes. They disagree; choose deliberately.
 
-### *class* ek.agents.trajectory.TrajectoryMetric(scheme='in_order', , grammar=None, canonicalizer=None)
+### *class* ek.agents.trajectory.TrajectoryMetric(scheme='in_order', `*`, grammar=None, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

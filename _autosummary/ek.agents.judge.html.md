@@ -117,7 +117,7 @@ A judge’s reasoning is auditable evidence; a bare number throws it away.
 * **Return type:**
   [`Finding`](ek.base.html.md#ek.base.Finding)
 
-### ek.agents.judge.judge_validation(judge_labels, human_labels, , level='nominal')
+### ek.agents.judge.judge_validation(judge_labels, human_labels, `*`, level='nominal')
 
 Certify a judge against human labels **before** trusting it. No new code – reuse the IAA.
 
@@ -141,7 +141,7 @@ data. This reproduces the MT-Bench judge-vs-human protocol.
 (1.0, 'good')
 ```
 
-### ek.agents.judge.pairwise_judge(judge, a, b, , criteria='', swap=True)
+### ek.agents.judge.pairwise_judge(judge, a, b, `*`, criteria='', swap=True)
 
 Pairwise preference for `a` over `b`, **corrected for position bias**.
 

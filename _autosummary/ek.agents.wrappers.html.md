@@ -80,7 +80,7 @@ Ragas metric used when none is named.
 
 uqlm black-box scorer used when none is named.
 
-### *class* ek.agents.wrappers.DeepEvalMetric(kind='tool_correctness', , metric=None, \*\*metric_kwargs)
+### *class* ek.agents.wrappers.DeepEvalMetric(kind='tool_correctness', `*`, metric=None, \*\*metric_kwargs)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -122,7 +122,7 @@ that survives 1.0) – metrics take an `InstructorBaseRagasLLM` (`llm_factory`) 
 ek’s metric name -> Ragas class name in the legacy `ragas.metrics` API (deprecated since
 Ragas 0.4) – metrics take a `BaseRagasLLM` and expose `single_turn_ascore(sample)`.
 
-### *class* ek.agents.wrappers.RagasSignal(metric=None, , name='faithfulness', llm=None, cost_tier=3, \*\*metric_kwargs)
+### *class* ek.agents.wrappers.RagasSignal(metric=None, `*`, name='faithfulness', llm=None, cost_tier=3, \*\*metric_kwargs)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -155,7 +155,7 @@ legacy one (`single_turn_ascore(SingleTurnSample)`; deprecated since Ragas 0.4).
 0.5
 ```
 
-### *class* ek.agents.wrappers.UqlmConsistencySignal(scorer=None, , llm=None, scorer_name='noncontradiction', num_responses=5, cost_tier=3)
+### *class* ek.agents.wrappers.UqlmConsistencySignal(scorer=None, `*`, llm=None, scorer_name='noncontradiction', num_responses=5, cost_tier=3)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -191,7 +191,7 @@ Opt out of Confident-AI telemetry (idempotent; never overrides an explicit choic
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### ek.agents.wrappers.run_inspect(tasks, , model=None, epochs=None, scorer=None, success_threshold=1.0, log_dir=None, \*\*eval_kwargs)
+### ek.agents.wrappers.run_inspect(tasks, `*`, model=None, epochs=None, scorer=None, success_threshold=1.0, log_dir=None, \*\*eval_kwargs)
 
 Run an Inspect AI eval and return its samples as graded [`Episode`](ek.agents.html.md#ek.agents.Episode) s.
 

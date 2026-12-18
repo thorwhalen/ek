@@ -107,7 +107,7 @@ Geometric mean of token probabilities, `exp(mean log p)` (perplexity-inverse).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### ek.qe.signals.length_normalized(logps, , alpha=0.6)
+### ek.qe.signals.length_normalized(logps, `*`, alpha=0.6)
 
 Length-normalised score `exp(Σ log p / T**alpha)` (tunable length penalty).
 

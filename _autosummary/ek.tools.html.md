@@ -28,7 +28,7 @@ python -m ek check tesseract
 | [`wer`](#ek.tools.wer)(prediction, gold, \*[, normalize])         | Word Error Rate between a prediction and a gold string (lower is better).          |
 | [`where`](#ek.tools.where)()                                        | Print the local data folder where `ek` persists gold/results/runs.                 |
 
-### ek.tools.cer(prediction, gold, , normalize=None)
+### ek.tools.cer(prediction, gold, `*`, normalize=None)
 
 Character Error Rate between a prediction and a gold string (lower is better).
 
@@ -42,7 +42,7 @@ Report what an OCR engine needs to run (delegates to ocracy when installed).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### ek.tools.cost_per_success(total_dollars, successes, , attempts=None)
+### ek.tools.cost_per_success(total_dollars, successes, `*`, attempts=None)
 
 Cost-of-Pass: dollars per *successfully completed* task (`inf` if none succeeded).
 
@@ -100,7 +100,7 @@ Print the installed `ek` version.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### ek.tools.wer(prediction, gold, , normalize=None)
+### ek.tools.wer(prediction, gold, `*`, normalize=None)
 
 Word Error Rate between a prediction and a gold string (lower is better).
 

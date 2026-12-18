@@ -40,7 +40,7 @@ the average of per-item similarities, unlike CER/WER which accumulate edit count
 | [`AnlsMetric`](#ek.metrics.anls.AnlsMetric)(\*[, threshold])   | ANLS / ANLS\* (nested-JSON) similarity as a [`Metric`](ek.base.html.md#ek.base.Metric).   |
 |--------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
 
-### *class* ek.metrics.anls.AnlsMetric(, threshold=0.5)
+### *class* ek.metrics.anls.AnlsMetric(`*`, threshold=0.5)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

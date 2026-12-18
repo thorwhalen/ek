@@ -42,7 +42,7 @@ See `misc/docs/ek_02` (the reference-based decision table and gotchas).
 | [`Table`](#ek.metrics.Table)([rows])                             | A table as an ordered list of rows of [`Cell`](#ek.metrics.Cell) s (the logical cells).               |
 | [`Cell`](#ek.metrics.Cell)([text, rowspan, colspan])            | One logical table cell: its text plus its row/column span (>=1 each).                                                            |
 
-### *class* ek.metrics.AnlsMetric(, threshold=0.5)
+### *class* ek.metrics.AnlsMetric(`*`, threshold=0.5)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -79,7 +79,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One logical table cell: its text plus its row/column span (>=1 each).
 
-### *class* ek.metrics.FieldMetric(, canonicalizer=None)
+### *class* ek.metrics.FieldMetric(`*`, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -96,7 +96,7 @@ Micro-averaged F1 over the corpus (sum TP/FP/FN, then divide).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### *class* ek.metrics.GritsMetric(, structure_only=False)
+### *class* ek.metrics.GritsMetric(`*`, structure_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -180,7 +180,7 @@ correct type with at least some span overlap.
 * **Type:**
   nervaluate type
 
-### *class* ek.metrics.SpanF1Metric(scheme=None, , tagging_scheme='IOB2')
+### *class* ek.metrics.SpanF1Metric(scheme=None, `*`, tagging_scheme='IOB2')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -208,7 +208,7 @@ a corpus mixing them is rejected rather than silently dropping one.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### *class* ek.metrics.StringMetric(mode='cer', , canonicalizer=None)
+### *class* ek.metrics.StringMetric(mode='cer', `*`, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -268,7 +268,7 @@ Parse an HTML `<table>` (with `colspan`/`rowspan`) into a Table.
 * **Return type:**
   [`Table`](ek.metrics.tables.html.md#ek.metrics.tables.Table)
 
-### *class* ek.metrics.TedsMetric(, structure_only=False)
+### *class* ek.metrics.TedsMetric(`*`, structure_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -306,7 +306,7 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
-### *class* ek.metrics.TypedGraphMetric(grammar=None, weights=None, , canonicalizer=None, timeout=10.0, max_nodes=60)
+### *class* ek.metrics.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

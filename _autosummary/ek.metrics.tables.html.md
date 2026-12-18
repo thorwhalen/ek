@@ -60,7 +60,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One logical table cell: its text plus its row/column span (>=1 each).
 
-### *class* ek.metrics.tables.GritsMetric(, structure_only=False)
+### *class* ek.metrics.tables.GritsMetric(`*`, structure_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -136,7 +136,7 @@ Parse an HTML `<table>` (with `colspan`/`rowspan`) into a Table.
 * **Return type:**
   [`Table`](#ek.metrics.tables.Table)
 
-### *class* ek.metrics.tables.TedsMetric(, structure_only=False)
+### *class* ek.metrics.tables.TedsMetric(`*`, structure_only=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

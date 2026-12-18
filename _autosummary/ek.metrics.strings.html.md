@@ -26,7 +26,7 @@ metric works even in a bare environment.
 | [`StringMetric`](#ek.metrics.strings.StringMetric)([mode, canonicalizer])   | CER (`mode='cer'`) or WER (`mode='wer'`) as a [`Metric`](ek.base.html.md#ek.base.Metric).   |
 |----------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
 
-### *class* ek.metrics.strings.StringMetric(mode='cer', , canonicalizer=None)
+### *class* ek.metrics.strings.StringMetric(mode='cer', `*`, canonicalizer=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

@@ -36,7 +36,7 @@ credentials.
 |--------------------------------------------------------------------------------------------------|------------------------------------------------|
 | [`evaluate_ocr`](#ek.ocr.benchmark.evaluate_ocr)(engine, gold, \*[, metric, ...])   | Benchmark an OCR engine against a gold corpus. |
 
-### ek.ocr.benchmark.add_gold_item(key, image, reference_text, , slice=None, rootdir=None, \*\*extra)
+### ek.ocr.benchmark.add_gold_item(key, image, reference_text, `*`, slice=None, rootdir=None, \*\*extra)
 
 Add one gold example to the `gold` store.
 
@@ -51,7 +51,7 @@ Add one gold example to the `gold` store.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### ek.ocr.benchmark.evaluate_ocr(engine, gold, , metric='cer', normalize=None, grammar=None, image_key='image', reference_key='reference_text', slice_key='slice', persist=False, run_id=None, rootdir=None)
+### ek.ocr.benchmark.evaluate_ocr(engine, gold, `*`, metric='cer', normalize=None, grammar=None, image_key='image', reference_key='reference_text', slice_key='slice', persist=False, run_id=None, rootdir=None)
 
 Benchmark an OCR engine against a gold corpus.
 

@@ -171,7 +171,7 @@ The pure-Python [`GroupConformalGate`](#ek.qe.decide.GroupConformalGate) is the 
 this for parity with a crepes/sklearn conformal stack (full CDFs, normalised
 variants). Raises an actionable install hint if `crepes` is absent.
 
-### ek.qe.decide.risk_coverage_curve(probs, correct, , thresholds=None)
+### ek.qe.decide.risk_coverage_curve(probs, correct, `*`, thresholds=None)
 
 The risk-coverage trade-off: `{threshold, coverage, selective_risk}` per point.
 

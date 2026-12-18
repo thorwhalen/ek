@@ -50,7 +50,7 @@ would destroy meaning:
 | [`Canonicalizer`](#ek.canonicalize.Canonicalizer)([steps, version, audit_marks])   | An ordered, named, versioned pipeline of `str -> str` steps.   |
 |-------------------------------------------------------------------------------------------------|----------------------------------------------------------------|
 
-### *class* ek.canonicalize.Canonicalizer(steps=(), , version='', audit_marks=False)
+### *class* ek.canonicalize.Canonicalizer(steps=(), `*`, version='', audit_marks=False)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

@@ -35,7 +35,7 @@ simple call Just Works, every strategy is replaceable by keyword:
 | [`evaluate`](#ek.facade.evaluate)(cases, \*[, metric, grammar, ...])        | Aggregate many comparisons into a [`Report`](ek.base.html.md#ek.base.Report) (corpus level). |
 | [`score`](#ek.facade.score)(pred, gold, \*[, grammar, metric, ...])      | Score one prediction against one gold reference (reference-based).                                                       |
 
-### ek.facade.estimate_quality(extraction, , sources=(), signals=(), calibrator=None, validators=(), policy=None, agreement=True, assume_calibrated=False)
+### ek.facade.estimate_quality(extraction, `*`, sources=(), signals=(), calibrator=None, validators=(), policy=None, agreement=True, assume_calibrated=False)
 
 Estimate the quality of an extraction with no gold reference.
 
@@ -81,7 +81,7 @@ simple call `estimate_quality(value)` Just Works; every stage is injectable.
 * **Return type:**
   [`QualityReport`](ek.base.html.md#ek.base.QualityReport)
 
-### ek.facade.evaluate(cases, , metric=None, grammar=None, normalize=None, weights=None)
+### ek.facade.evaluate(cases, `*`, metric=None, grammar=None, normalize=None, weights=None)
 
 Aggregate many comparisons into a [`Report`](ek.base.html.md#ek.base.Report) (corpus level).
 
@@ -96,7 +96,7 @@ Aggregate many comparisons into a [`Report`](ek.base.html.md#ek.base.Report) (co
   A Report whose `aggregate` is computed by the metric’s own aggregator
   (e.g. globally accumulated CER/WER, micro-F1) – never a naive mean.
 
-### ek.facade.score(pred, gold, , grammar=None, metric=None, normalize=None, weights=None)
+### ek.facade.score(pred, gold, `*`, grammar=None, metric=None, normalize=None, weights=None)
 
 Score one prediction against one gold reference (reference-based).
 
