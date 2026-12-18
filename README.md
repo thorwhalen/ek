@@ -33,7 +33,7 @@ works out of the box and every layer stays replaceable.
 ## Evaluate an OCR engine
 
 The first concrete instance: measure OCR accuracy over a gold corpus. `ek` consumes
-[`ocracy`](https://github.com/thorwhalen/ocracy)'s normalized `OcrResult`, so it can
+[`ocracy`](https://github.com/addaix/ocracy)'s normalized `OcrResult`, so it can
 benchmark any of its ~16 engines — or any `image -> OcrResult` callable of your own.
 
 ```python
