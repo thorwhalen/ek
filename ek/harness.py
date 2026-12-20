@@ -22,6 +22,7 @@ IAA conventions, golden-set CI).
 from __future__ import annotations
 
 import math
+import numbers
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional, Sequence
@@ -289,8 +290,16 @@ def cohen_kappa(rater_a: Sequence, rater_b: Sequence) -> float:
 
 
 def _is_missing(x: Any) -> bool:
-    """Whether a cell is unlabelled (``None`` or a float ``NaN``)."""
-    return x is None or (isinstance(x, float) and math.isnan(x))
+    """Whether a cell is unlabelled: ``None`` or a ``NaN`` of any numeric type.
+
+    The rule of ``lacing.quality`` (which ek adapts), so the two never disagree about
+    which cells count: a NaN is the only value unequal to itself, which also catches
+    numpy's ``float32`` and ``float16`` NaN (not ``float`` instances).
+
+    >>> _is_missing(None), _is_missing(float("nan")), _is_missing(0), _is_missing("a")
+    (True, True, False, False)
+    """
+    return x is None or (isinstance(x, numbers.Number) and x != x)
 
 
 def krippendorff_alpha(

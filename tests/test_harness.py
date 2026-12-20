@@ -186,3 +186,12 @@ def test_ek_edge_conventions_differ_from_lacing_where_pinned():
     assert krippendorff_alpha([[1, 2, 3], [1, 2]]) == krippendorff_alpha(
         [[1, 2, 3], [1, 2, None]]
     )
+
+
+def test_krippendorff_alpha_reads_a_numpy_float32_nan_as_missing():
+    """No unit rated twice is 1.0 whatever type the NaN is (it used to raise for float32)."""
+    np = pytest.importorskip("numpy")
+    for nan in (np.float32("nan"), np.float16("nan"), np.float64("nan"), float("nan")):
+        assert krippendorff_alpha([[nan, 1], [nan, None]]) == 1.0
+    f32 = np.float32("nan")
+    assert krippendorff_alpha([[1, 1, f32], [1, 1, 2]]) == krippendorff_alpha([[1, 1], [1, 1]])
