@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-18 15:09 UTC** from commit 6495770 on branch main, for **ek 0.1.21** (from pyproject.toml).
+This documentation was built on **2026-12-20 09:00 UTC** from commit 22f3203 on branch main, for **ek 0.1.22** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.22) is behind the latest release on PyPI (0.1.23): `pip install ek` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6495770ce88243c9bc06fc3081e71ca4480ea8e5 |
+| Commit              | 22f320352a71f1ca2d9564066ee16cffa53f80eb |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ek                                                                 |
-| Run          | 50322774469                                                                   |
+| Run          | 50604673856                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6495770ce88243c9bc06fc3081e71ca4480ea8e5 (in the history of the built commit) |
+| Event commit | 22f320352a71f1ca2d9564066ee16cffa53f80eb (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.21, the same as the documented version.
+Latest release: 0.1.23, newer than the documented version (0.1.22).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 6495770ce88243c9bc06fc3081e71ca4480ea8e5
+git checkout 22f320352a71f1ca2d9564066ee16cffa53f80eb
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
