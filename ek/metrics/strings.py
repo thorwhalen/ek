@@ -86,8 +86,10 @@ def _edit_counts(ref: str, hyp: str, *, level: str) -> tuple[int, int, dict]:
         return len(hyp_units), 0, {}
 
     if _BACKEND == "jiwer":
-        proc = _jiwer.process_words if level == "wer" else _jiwer.process_characters
-        out = proc(ref, hyp)
+        if level == "wer":  # jiwer splits on the space only: give it the same words
+            out = _jiwer.process_words(" ".join(ref_units), " ".join(hyp_units))
+        else:
+            out = _jiwer.process_characters(ref, hyp)
         edits = out.substitutions + out.deletions + out.insertions
         extra = {
             "substitutions": out.substitutions,

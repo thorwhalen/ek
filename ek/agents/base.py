@@ -251,6 +251,10 @@ class Cost:
     task and never a raw token count (``misc/docs/ek_11``). Pricing lives in
     :mod:`ek.agents.cost`; this dataclass is the provider-neutral tally.
 
+    Each token is in **one** kind: ``input_tokens`` leaves out the cached ones and
+    ``output_tokens`` the reasoning ones, even where a provider's own totals include them
+    (:func:`~ek.agents.bridge.cost_from_usage` takes them out).
+
     Example:
         >>> a = Cost(input_tokens=100, output_tokens=50)
         >>> b = Cost(input_tokens=10, output_tokens=5, retries=1)
