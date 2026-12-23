@@ -234,8 +234,7 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     )
     counted = input_tokens + cached + output_total
     is_beside_output = reasoning > output_total or (
-        total != counted
-        and total - reasoning in (counted, input_total + output_total)
+        total != counted and total - reasoning in (counted, input_total + output_total)
     )
     return Cost(
         input_tokens=input_tokens,
