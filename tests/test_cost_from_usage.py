@@ -171,7 +171,7 @@ def test_a_priced_suite_over_bare_answers_has_no_cost(tmp_path):
     assert not gate.passed and gate.cost_per_success is None
     assert gate.reasons == [
         "cost per success could not be compared: 6 episode(s) carry no Cost "
-        "(baseline 0.001)"
+        "(baseline 0.001); if the baseline had none either, save it again"
     ]
     # a run that was not to be priced is compared on the rest
     tasks = [TaskSpec(task_id=str(i), input=i, gold=i) for i in range(3)]

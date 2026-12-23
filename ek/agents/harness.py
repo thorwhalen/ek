@@ -549,7 +549,8 @@ def agent_regression_gate(
     if base_cost is not None and cur_cost is None and n_unknown:
         reasons.append(
             f"cost per success could not be compared: {n_unknown} episode(s) carry no "
-            f"Cost (baseline {base_cost:.4g})"
+            f"Cost (baseline {base_cost:.4g}); if the baseline had none either, "
+            f"save it again"
         )
     # Cost: fail only if we are CONFIDENT it rose (our low above the baseline's high).
     cost_ceiling = _upper(base, "cost_ci", base_cost)
