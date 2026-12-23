@@ -21,6 +21,7 @@ IAA conventions, golden-set CI).
 
 from __future__ import annotations
 
+import math
 import numbers
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -168,6 +169,8 @@ def _is_regression(
 ) -> bool:
     if current is None or baseline is None:
         return False
+    if math.isnan(current):  # an unknown score is not known to be as good as before
+        return not math.isnan(baseline)
     return (
         (baseline - current) > tol if higher_is_better else (current - baseline) > tol
     )
@@ -193,7 +196,8 @@ def regression_gate(
         rootdir: data root (when ``baseline`` is a name).
 
     Returns:
-        A :class:`GateResult` (falsy if any regression was found).
+        A :class:`GateResult` (falsy if any regression was found). A current score that is
+        ``nan`` where the baseline has a number counts as a regression.
     """
     base = (
         load_baseline(baseline, rootdir=rootdir)

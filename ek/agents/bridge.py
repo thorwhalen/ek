@@ -171,33 +171,77 @@ def trajectory_from_messages(messages: Sequence[Mapping]) -> Trajectory:
 def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     """Build a :class:`~ek.agents.base.Cost` from a provider ``usage`` object or dict.
 
-    Understands the OpenAI (``prompt_tokens`` / ``completion_tokens``) and Anthropic
-    (``input_tokens`` / ``output_tokens`` / ``cache_read_input_tokens``) spellings.
+    Understands the OpenAI (``prompt_tokens`` / ``completion_tokens``, or ``input_tokens``
+    / ``output_tokens``, with nested ``*_details``), Anthropic (``input_tokens`` /
+    ``output_tokens`` / ``cache_read_input_tokens`` / ``cache_creation_input_tokens``) and
+    Inspect (``input_tokens_cache_read`` / ``input_tokens_cache_write``) spellings.
+
+    A :class:`~ek.agents.base.Cost` prices each kind of token on its own, so every token is
+    put in one kind only: cached and reasoning tokens that the provider counts in its input
+    and output totals are taken out of them. Tokens written to a cache count as input
+    tokens; what a provider charges for them above its input rate is not included.
 
     Example:
         >>> c = cost_from_usage({"prompt_tokens": 100, "completion_tokens": 20})
         >>> c.input_tokens, c.output_tokens
         (100, 20)
+        >>> c = cost_from_usage({
+        ...     "prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": 80},
+        ...     "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 15},
+        ... })
+        >>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
+        (20, 80, 5, 15)
     """
 
-    def get(*names, default=0):
+    def read(record, *names):
+        """The first of ``names`` that ``record`` has a value for, or ``None``."""
         for name in names:
-            if isinstance(usage, Mapping):
-                if name in usage and usage[name] is not None:
-                    return usage[name]
+            if isinstance(record, Mapping):
+                got = record.get(name)
             else:
-                got = getattr(usage, name, None)
-                if got is not None:
-                    return got
-        return default
+                got = getattr(record, name, None)
+            if got is not None:
+                return got
+        return None
 
+    def count(record, *names):
+        return int(read(record, *names) or 0)
+
+    input_total = count(usage, "input_tokens", "prompt_tokens")
+    output_total = count(usage, "output_tokens", "completion_tokens")
+    total = count(usage, "total_tokens")
+
+    # Input: OpenAI's totals include the cached tokens (and so does whoever answers with
+    # `prompt_tokens`); Anthropic's and Inspect's `input_tokens` leave them out.
+    input_details = read(usage, "input_tokens_details", "prompt_tokens_details")
+    cached = count(input_details, "cached_tokens") or count(usage, "cached_tokens")
+    is_in_input = bool(cached) or read(usage, "prompt_tokens") is not None
+    cached = cached or count(
+        usage, "cache_read_input_tokens", "cache_read_tokens", "input_tokens_cache_read"
+    )
+    if not is_in_input:
+        input_tokens = input_total + count(
+            usage, "cache_creation_input_tokens", "input_tokens_cache_write"
+        )
+    else:
+        input_tokens = input_total - cached if cached <= input_total else input_total
+
+    # Output: every provider bills reasoning as output, and counts it in the output, but
+    # for the few that report it beside the output, which their total then shows.
+    output_details = read(usage, "output_tokens_details", "completion_tokens_details")
+    reasoning = count(output_details, "reasoning_tokens", "thinking_tokens") or count(
+        usage, "reasoning_tokens"
+    )
+    counted = input_tokens + cached + output_total
+    is_beside_output = reasoning > output_total or (
+        total != counted
+        and total - reasoning in (counted, input_total + output_total)
+    )
     return Cost(
-        input_tokens=int(get("input_tokens", "prompt_tokens")),
-        output_tokens=int(get("output_tokens", "completion_tokens")),
-        cached_input_tokens=int(
-            get("cache_read_input_tokens", "cached_tokens", "cache_read_tokens")
-        ),
-        reasoning_tokens=int(get("reasoning_tokens")),
+        input_tokens=input_tokens,
+        output_tokens=output_total if is_beside_output else output_total - reasoning,
+        cached_input_tokens=cached,
+        reasoning_tokens=reasoning,
         latency_s=latency_s,
     )
 

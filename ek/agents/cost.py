@@ -233,9 +233,13 @@ def episode_dollars(
     price: Optional[ModelPrice] = None,
     batch: bool = False,
 ) -> float:
-    """Monetary cost of one episode (0.0 if it carries no :class:`~ek.agents.base.Cost`)."""
+    """Monetary cost of one episode.
+
+    ``nan`` if it carries no :class:`~ek.agents.base.Cost`: what it cost is not known, and
+    zero would make a costly agent look free.
+    """
     if episode.cost is None:
-        return 0.0
+        return math.nan
     resolved = price
     if resolved is None:
         model = (episode.run.model if episode.run else "") or ""
@@ -256,8 +260,9 @@ def cost_report(
     ``total_dollars``, ``cost_per_success`` (Cost-of-Pass), ``mean_latency_s`` and ``total_tokens``.
 
     With **no** ``price``/``prices``, dollar figures are ``None`` rather than a fabricated zero:
-    ``ek`` will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens
-    and latency are still reported.
+    ``ek`` will not invent rates, and a silent 0.0 would make a costly agent look free. The same
+    goes when an episode carries no :class:`~ek.agents.base.Cost`. Tokens and latency are still
+    reported, over the episodes that have them.
 
     Example:
         >>> from ek.agents.base import Cost, Episode
@@ -283,7 +288,9 @@ def cost_report(
         )
     n = len(episodes)
     n_success = sum(1 for e in episodes if e.success)
-    priced = price is not None or prices is not None
+    priced = (price is not None or prices is not None) and all(
+        e.cost is not None for e in episodes
+    )
     total = (
         sum(episode_dollars(e, prices=prices, price=price) for e in episodes)
         if priced

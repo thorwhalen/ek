@@ -168,6 +168,8 @@ def run_suite(
 
     report = reliability(episodes, k=k, slices=slices or None, cost=costs)
     report.detail["episodes"] = len(episodes)
+    if price is not None or prices is not None:
+        report.detail["episodes_without_cost"] = sum(e.cost is None for e in episodes)
     report.detail["provenance"] = _provenance_dict(base_run)
     report.detail["value_weighted_success"] = _value_weighted_success(
         task_list, by_task
@@ -248,9 +250,10 @@ def _score_metrics(
 def _bootstrap_cost_ci(episodes: Sequence[Episode], *, prices, price) -> tuple:
     """Bootstrap CI on the cost-per-success **ratio** (skewed: a normal interval is meaningless).
 
-    ``(None, None)`` when no rates were supplied -- ek does not invent prices.
+    ``(None, None)`` when no rates were supplied, or an episode has no cost record -- ek does
+    not invent prices.
     """
-    if price is None and prices is None:
+    if (price is None and prices is None) or any(e.cost is None for e in episodes):
         return (None, None)
     pairs = [
         (episode_dollars(e, prices=prices, price=price), 1 if e.success else 0)
@@ -410,10 +413,10 @@ def agent_regression_gate(
 
     Raises:
         ValueError: if the baseline was produced with a different **user simulator**, suite
-            version, or scaffold -- those runs are not comparable, and silently comparing them
-            would be a category error (the same reason the offline gate refuses to compare two
-            different metrics); if the baseline recorded zero trials (a permanent free pass); or
-            if it is malformed.
+            version, scaffold or ``k`` -- those runs are not comparable, and silently comparing
+            them would be a category error (the same reason the offline gate refuses to compare
+            two different metrics); if the baseline recorded zero trials (a permanent free
+            pass); or if it is malformed.
     """
     if isinstance(baseline, str):
         base = load_agent_baseline(baseline, rootdir=rootdir)
@@ -452,6 +455,13 @@ def agent_regression_gate(
             f"conditions -- baseline (simulator, suite_version, scaffold)={base_key!r} vs "
             f"current={current_key!r}. A changed user-simulator or suite version moves the "
             "score on its own; re-baseline instead of comparing across them."
+        )
+    base_k = base.get("k")
+    if base_k is not None and base_k != report.k:
+        raise ValueError(
+            f"agent_regression_gate: refusing to compare pass^k with k={report.k} to a "
+            f"baseline with k={base_k}: pass^k falls as k grows, so the two say nothing about "
+            "each other; re-baseline with the same k."
         )
 
     reasons: list = []
@@ -534,6 +544,14 @@ def agent_regression_gate(
                     f"{base_hat:.3f}; the interval for the change tops out at {hi:+.3f} "
                     f"(tolerance {tolerance})"
                 )
+    # A run that was to be priced and could not be is not known to be as cheap as before.
+    n_unknown = report.detail.get("episodes_without_cost")
+    if base_cost is not None and cur_cost is None and n_unknown:
+        reasons.append(
+            f"cost per success could not be compared: {n_unknown} episode(s) carry no "
+            f"Cost (baseline {base_cost:.4g}); if the baseline had none either, "
+            f"save it again"
+        )
     # Cost: fail only if we are CONFIDENT it rose (our low above the baseline's high).
     cost_ceiling = _upper(base, "cost_ci", base_cost)
     if (
@@ -635,11 +653,15 @@ def _lower(base: Mapping, ci_key: str, point: Any) -> Any:
 
 
 def _upper(base: Mapping, ci_key: str, point: Any) -> Any:
-    """The baseline's upper confidence bound (falling back to its point estimate)."""
+    """The baseline's upper confidence bound (falling back to its point estimate).
+
+    A bound that is null beside a lower one was infinite when it was saved
+    (:func:`_json_num`): there is no upper bound.
+    """
     ci = base.get(ci_key)
-    if ci and len(ci) > 1 and ci[1] is not None:
-        return ci[1]
-    return point
+    if not ci or len(ci) < 2 or (ci[0] is None and ci[1] is None):
+        return point
+    return math.inf if ci[1] is None else ci[1]
 
 
 def _fmt_ci(ci: Sequence) -> str:
