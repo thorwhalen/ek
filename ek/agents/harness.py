@@ -168,6 +168,8 @@ def run_suite(
 
     report = reliability(episodes, k=k, slices=slices or None, cost=costs)
     report.detail["episodes"] = len(episodes)
+    if price is not None or prices is not None:
+        report.detail["episodes_without_cost"] = sum(e.cost is None for e in episodes)
     report.detail["provenance"] = _provenance_dict(base_run)
     report.detail["value_weighted_success"] = _value_weighted_success(
         task_list, by_task
@@ -542,6 +544,13 @@ def agent_regression_gate(
                     f"{base_hat:.3f}; the interval for the change tops out at {hi:+.3f} "
                     f"(tolerance {tolerance})"
                 )
+    # A run that was to be priced and could not be is not known to be as cheap as before.
+    n_unknown = report.detail.get("episodes_without_cost")
+    if base_cost is not None and cur_cost is None and n_unknown:
+        reasons.append(
+            f"cost per success could not be compared: {n_unknown} episode(s) carry no "
+            f"Cost (baseline {base_cost:.4g})"
+        )
     # Cost: fail only if we are CONFIDENT it rose (our low above the baseline's high).
     cost_ceiling = _upper(base, "cost_ci", base_cost)
     if (

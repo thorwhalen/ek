@@ -19,6 +19,7 @@ from ek.agents import (
     save_agent_baseline,
 )
 from ek.agents.base import Cost, Episode
+from ek.harness import regression_gate
 
 PRICE = per_million(1.0, 10.0)
 
@@ -67,6 +68,13 @@ INSPECT = {
 }
 
 
+CACHE_BESIDE = {
+    "input_tokens": 50,
+    "input_tokens_cache_read": 200,
+    "output_tokens": 300,
+}
+
+
 @pytest.mark.parametrize("shape", [dict, _as_object])
 @pytest.mark.parametrize(
     "usage", [OPENAI_CHAT, OPENAI_RESPONSES, ANTHROPIC, INSPECT], ids=str
@@ -106,6 +114,14 @@ def test_every_token_is_in_one_kind(usage, shape):
             (10, 0, 30, 20),
         ),
         ({"output_tokens": 5, "reasoning_tokens": 20}, (0, 0, 5, 20)),
+        # the total tells also where the cache is beside the input: 50 + 200 + 300
+        ({**CACHE_BESIDE, "reasoning_tokens": 200, "total_tokens": 550}, (50, 200, 100, 200)),
+        ({**CACHE_BESIDE, "reasoning_tokens": 100, "total_tokens": 650}, (50, 200, 300, 100)),
+        ({**CACHE_BESIDE, "reasoning_tokens": 100, "total_tokens": 450}, (50, 200, 300, 100)),
+        # `prompt_tokens` holds what was read from the cache, whatever that is called
+        ({"prompt_tokens": 100, "cache_read_input_tokens": 60}, (40, 60, 0, 0)),
+        # more was read from the cache than came in: the two cannot overlap
+        ({"prompt_tokens": 10, "cached_tokens": 60}, (10, 60, 0, 0)),
         ({}, (0, 0, 0, 0)),
     ],
 )
@@ -152,4 +168,47 @@ def test_a_priced_suite_over_bare_answers_has_no_cost(tmp_path):
     assert priced.cost["cost_per_success"] == pytest.approx(1e-3)
     save_agent_baseline(priced, "priced", rootdir=str(tmp_path))
     gate = agent_regression_gate(bare, "priced", rootdir=str(tmp_path))
-    assert gate.passed and gate.cost_per_success is None
+    assert not gate.passed and gate.cost_per_success is None
+    assert gate.reasons == [
+        "cost per success could not be compared: 6 episode(s) carry no Cost "
+        "(baseline 0.001)"
+    ]
+    # a run that was not to be priced is compared on the rest
+    tasks = [TaskSpec(task_id=str(i), input=i, gold=i) for i in range(3)]
+    unpriced = run_suite(with_cost, tasks, check="output", k=2)
+    assert agent_regression_gate(unpriced, "priced", rootdir=str(tmp_path)).passed
+
+
+def test_one_episode_without_a_cost_does_not_open_the_gate(tmp_path):
+    def agent(tokens, *, without=()):
+        def run(task):
+            cost = None if task.input in without else Cost(input_tokens=tokens)
+            return Episode(task_id=task.task_id, output=task.gold, cost=cost)
+
+        return run
+
+    save_agent_baseline(_suite(agent(1000), n=20), "cheap", rootdir=str(tmp_path))
+    dearer = _suite(agent(10_000, without=[3]), n=20)
+    gate = agent_regression_gate(dearer, "cheap", rootdir=str(tmp_path))
+    assert not gate.passed and "2 episode(s) carry no Cost" in gate.reasons[0]
+
+
+def test_an_unknown_score_is_a_regression_from_a_known_one():
+    def report(aggregate, **per_slice):
+        return SimpleNamespace(metric="f1", aggregate=aggregate, per_slice=per_slice)
+
+    def gate(current, baseline):
+        base = {
+            "metric": "f1",
+            "aggregate": baseline.aggregate,
+            "per_slice": baseline.per_slice,
+        }
+        return regression_gate(current, base, higher_is_better=True)
+
+    nan = math.nan
+    assert set(gate(report(nan, a=nan), report(0.9, a=0.9)).regressions) == {
+        "__aggregate__",
+        "a",
+    }
+    assert gate(report(nan, a=0.9), report(nan, a=0.9)).passed
+    assert gate(report(0.9), report(nan)).passed
