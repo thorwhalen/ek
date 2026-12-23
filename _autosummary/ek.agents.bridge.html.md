@@ -82,8 +82,15 @@ Progressive disclosure: the trivial agent should not have to learn the Episode t
 
 Build a [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) from a provider `usage` object or dict.
 
-Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
-(`input_tokens` / `output_tokens` / `cache_read_input_tokens`) spellings.
+Understands the OpenAI (`prompt_tokens` / `completion_tokens`, or `input_tokens`
+/ `output_tokens`, with nested `*_details`), Anthropic (`input_tokens` /
+`output_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens`) and
+Inspect (`input_tokens_cache_read` / `input_tokens_cache_write`) spellings.
+
+A [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) prices each kind of token on its own, so every token is
+put in one kind only: cached and reasoning tokens that the provider counts in its input
+and output totals are taken out of them. Tokens written to a cache count as input
+tokens; what a provider charges for them above its input rate is not included.
 
 ### Example
 
@@ -91,6 +98,12 @@ Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
 >>> c = cost_from_usage({"prompt_tokens": 100, "completion_tokens": 20})
 >>> c.input_tokens, c.output_tokens
 (100, 20)
+>>> c = cost_from_usage({
+...     "prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": 80},
+...     "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 15},
+... })
+>>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
+(20, 80, 5, 15)
 ```
 
 * **Return type:**

@@ -42,15 +42,15 @@ error rather than silently guessing.
 
 ### Functions
 
-| [`bundled_prices_path`](#ek.agents.cost.bundled_prices_path)()                              | Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapshot).                                            |
-|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| [`cost_of_pass`](#ek.agents.cost.cost_of_pass)(total_cost, n_success)                | Expected monetary cost of one *successful* task: `total_cost / n_success`.                                                     |
-| [`cost_report`](#ek.agents.cost.cost_report)(episodes, \*[, prices, price])         | The quality x cost x latency triple, reported **together**.                                                                    |
-| [`dollars`](#ek.agents.cost.dollars)(cost, price, \*[, prices, batch])          | Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.                  |
-| [`episode_dollars`](#ek.agents.cost.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode (0.0 if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)). |
-| [`load_prices`](#ek.agents.cost.load_prices)([source])                              | Parse a LiteLLM-format price catalog into a `{model: ModelPrice}` table.                                                       |
-| [`per_million`](#ek.agents.cost.per_million)(input, output, \*[, ...])              | Build a [`ModelPrice`](#ek.agents.cost.ModelPrice) from the human-facing **USD per 1M tokens** figures.       |
-| [`price_of`](#ek.agents.cost.price_of)(model, \*[, prices])                      | Resolve a model's rates from an injected catalog, or fail *actionably*.                                                        |
+| [`bundled_prices_path`](#ek.agents.cost.bundled_prices_path)()                              | Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapshot).                                      |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| [`cost_of_pass`](#ek.agents.cost.cost_of_pass)(total_cost, n_success)                | Expected monetary cost of one *successful* task: `total_cost / n_success`.                                               |
+| [`cost_report`](#ek.agents.cost.cost_report)(episodes, \*[, prices, price])         | The quality x cost x latency triple, reported **together**.                                                              |
+| [`dollars`](#ek.agents.cost.dollars)(cost, price, \*[, prices, batch])          | Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.            |
+| [`episode_dollars`](#ek.agents.cost.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode.                                                                                            |
+| [`load_prices`](#ek.agents.cost.load_prices)([source])                              | Parse a LiteLLM-format price catalog into a `{model: ModelPrice}` table.                                                 |
+| [`per_million`](#ek.agents.cost.per_million)(input, output, \*[, ...])              | Build a [`ModelPrice`](#ek.agents.cost.ModelPrice) from the human-facing **USD per 1M tokens** figures. |
+| [`price_of`](#ek.agents.cost.price_of)(model, \*[, prices])                      | Resolve a model's rates from an injected catalog, or fail *actionably*.                                                  |
 
 ### Classes
 
@@ -138,8 +138,9 @@ a report that omits cost is not a report. Returns `n`, `n_success`, `success_rat
 `total_dollars`, `cost_per_success` (Cost-of-Pass), `mean_latency_s` and `total_tokens`.
 
 With **no** `price`/`prices`, dollar figures are `None` rather than a fabricated zero:
-`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens
-and latency are still reported.
+`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. The same
+goes when an episode carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost). Tokens and latency are still
+reported, over the episodes that have them.
 
 ### Example
 
@@ -174,7 +175,10 @@ Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally,
 
 ### ek.agents.cost.episode_dollars(episode, `*`, prices=None, price=None, batch=False)
 
-Monetary cost of one episode (0.0 if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)).
+Monetary cost of one episode.
+
+`nan` if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost): what it cost is not known, and
+zero would make a costly agent look free.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)

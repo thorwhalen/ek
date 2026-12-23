@@ -5,8 +5,8 @@ Selective prediction: turn a calibrated probability into accept / flag / block.
 Calibration makes a score *mean* something; a **decision policy** turns it into an
 action with a guarantee (`misc/docs/ek_03` §3-4). This is the formal home of
 “accept / flag / block” – a selective predictor that abstains (routes to a human)
-rather than emit a low-confidence answer. Every policy here reads \*\*only calibrated
-probabilities\*\* (Hard Rule 1): a raw score must already have passed through a
+rather than emit a low-confidence answer. Every policy here reads **only calibrated
+probabilities** (Hard Rule 1): a raw score must already have passed through a
 [`Calibrator`](ek.base.html.md#ek.base.Calibrator).
 
 Three policies, by what you want to guarantee:

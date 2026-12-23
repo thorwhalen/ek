@@ -88,10 +88,10 @@ an underpowered experiment, and the result says so (`underpowered`, plus a warni
 
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if the baseline was produced with a different **user simulator**, suite
-      version, or scaffold – those runs are not comparable, and silently comparing them
-      would be a category error (the same reason the offline gate refuses to compare two
-      different metrics); if the baseline recorded zero trials (a permanent free pass); or
-      if it is malformed.
+      version, scaffold or `k` – those runs are not comparable, and silently comparing
+      them would be a category error (the same reason the offline gate refuses to compare
+      two different metrics); if the baseline recorded zero trials (a permanent free
+      pass); or if it is malformed.
 * **Return type:**
   [`AgentGateResult`](#ek.agents.harness.AgentGateResult)
 

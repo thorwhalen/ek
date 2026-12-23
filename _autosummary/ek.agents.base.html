@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -539,6 +539,9 @@ output typically costs ~5x input, cached input bills at a fraction, and reasonin
 tokens are billed. This is precisely why the objective is <em>dollars</em> per successful
 task and never a raw token count (<code class="docutils literal notranslate"><span class="pre">misc/docs/ek_11</span></code>). Pricing lives in
 <a class="reference internal" href="ek.agents.cost.html#module-ek.agents.cost" title="ek.agents.cost"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ek.agents.cost</span></code></a>; this dataclass is the provider-neutral tally.</p>
+<p>Each token is in <strong>one</strong> kind: <code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> leaves out the cached ones and
+<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> the reasoning ones, even where a provider’s own totals include them
+(<a class="reference internal" href="ek.agents.bridge.html#ek.agents.bridge.cost_from_usage" title="ek.agents.bridge.cost_from_usage"><code class="xref py py-func docutils literal notranslate"><span class="pre">cost_from_usage()</span></code></a> takes them out).</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">Cost</span><span class="p">(</span><span class="n">input_tokens</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">output_tokens</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">Cost</span><span class="p">(</span><span class="n">input_tokens</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">output_tokens</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">retries</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>

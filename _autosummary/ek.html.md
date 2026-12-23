@@ -1838,8 +1838,8 @@ L5: a **gated** neural/LLM corrector – the only layer that invents content.
 `correct_fn` is an **injected** `(value) -> Optional[str]` (bring your own
 LLM/seq2seq call; return a corrected string, or `None` to leave the value
 unchanged). It is the most expensive and stochastic layer, so by default
-(`only_flagged`) it fires \*\*only on a value that a cheaper layer already
-FLAGged\*\* – gate it to the residual, never let it silently rewrite clean fields
+(`only_flagged`) it fires **only on a value that a cheaper layer already
+FLAGged** – gate it to the residual, never let it silently rewrite clean fields
 (this layer reads the pipeline’s accumulated findings via `wants_findings`).
 Emits a CORRECT finding; the pipeline applies the rewrite and keeps the original
 for audit. Always verify its output downstream – it can make text worse.
@@ -2062,7 +2062,8 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](ek.harness.html.md#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](#ek.GateResult) (falsy if any regression was found).
+  A [`GateResult`](#ek.GateResult) (falsy if any regression was found). A current score that is
+  `nan` where the baseline has a number counts as a regression.
 
 ### ek.reliability_curve(probs, correct, `*`, n_bins=10)
 

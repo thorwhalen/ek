@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -599,7 +599,8 @@ lower-is-better; F1/similarity are higher-is-better).</p></li>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#ek.harness.GateResult" title="ek.harness.GateResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">GateResult</span></code></a></span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>A <a class="reference internal" href="#ek.harness.GateResult" title="ek.harness.GateResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">GateResult</span></code></a> (falsy if any regression was found).</p>
+<dd class="field-odd"><p>A <a class="reference internal" href="#ek.harness.GateResult" title="ek.harness.GateResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">GateResult</span></code></a> (falsy if any regression was found). A current score that is
+<code class="docutils literal notranslate"><span class="pre">nan</span></code> where the baseline has a number counts as a regression.</p>
 </dd>
 </dl>
 </dd></dl>

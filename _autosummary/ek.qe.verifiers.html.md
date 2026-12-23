@@ -2,8 +2,8 @@
 
 Deterministic verifier signals – the cheapest, first-to-run QE layer.
 
-Reference-free quality estimation should try the \*\*free, label-free, deterministic
-checks first\*\* (`misc/docs/ek_03` §1d, §5; `ek_04` Layers 0-3): they cost
+Reference-free quality estimation should try the **free, label-free, deterministic
+checks first** (`misc/docs/ek_03` §1d, §5; `ek_04` Layers 0-3): they cost
 nothing, need no training data, and catch exactly the errors a confidence signal
 misses – a value the extractor was *confident* about but that is structurally
 impossible (a checksum that does not validate, a total that does not reconcile, an

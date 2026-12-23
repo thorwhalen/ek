@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../../../_static/documentation_options.js?v=20522496"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -884,6 +884,8 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">report</span> <span class="o">=</span> <span class="n">reliability</span><span class="p">(</span><span class="n">episodes</span><span class="p">,</span> <span class="n">k</span><span class="o">=</span><span class="n">k</span><span class="p">,</span> <span class="n">slices</span><span class="o">=</span><span class="n">slices</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">costs</span><span class="p">)</span>
     <span class="n">report</span><span class="o">.</span><span class="n">detail</span><span class="p">[</span><span class="s2">"episodes"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">episodes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">price</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">prices</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">detail</span><span class="p">[</span><span class="s2">"episodes_without_cost"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">cost</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">episodes</span><span class="p">)</span>
     <span class="n">report</span><span class="o">.</span><span class="n">detail</span><span class="p">[</span><span class="s2">"provenance"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_provenance_dict</span><span class="p">(</span><span class="n">base_run</span><span class="p">)</span>
     <span class="n">report</span><span class="o">.</span><span class="n">detail</span><span class="p">[</span><span class="s2">"value_weighted_success"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_value_weighted_success</span><span class="p">(</span>
         <span class="n">task_list</span><span class="p">,</span> <span class="n">by_task</span>
@@ -965,9 +967,10 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_bootstrap_cost_ci</span><span class="p">(</span><span class="n">episodes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Episode</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">prices</span><span class="p">,</span> <span class="n">price</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Bootstrap CI on the cost-per-success **ratio** (skewed: a normal interval is meaningless).</span>
 
-<span class="sd">    ``(None, None)`` when no rates were supplied -- ek does not invent prices.</span>
+<span class="sd">    ``(None, None)`` when no rates were supplied, or an episode has no cost record -- ek does</span>
+<span class="sd">    not invent prices.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">price</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">prices</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="p">(</span><span class="n">price</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">prices</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">cost</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">episodes</span><span class="p">):</span>
         <span class="k">return</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
     <span class="n">pairs</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">(</span><span class="n">episode_dollars</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">prices</span><span class="o">=</span><span class="n">prices</span><span class="p">,</span> <span class="n">price</span><span class="o">=</span><span class="n">price</span><span class="p">),</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">success</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
@@ -1138,10 +1141,10 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    Raises:</span>
 <span class="sd">        ValueError: if the baseline was produced with a different **user simulator**, suite</span>
-<span class="sd">            version, or scaffold -- those runs are not comparable, and silently comparing them</span>
-<span class="sd">            would be a category error (the same reason the offline gate refuses to compare two</span>
-<span class="sd">            different metrics); if the baseline recorded zero trials (a permanent free pass); or</span>
-<span class="sd">            if it is malformed.</span>
+<span class="sd">            version, scaffold or ``k`` -- those runs are not comparable, and silently comparing</span>
+<span class="sd">            them would be a category error (the same reason the offline gate refuses to compare</span>
+<span class="sd">            two different metrics); if the baseline recorded zero trials (a permanent free</span>
+<span class="sd">            pass); or if it is malformed.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">base</span> <span class="o">=</span> <span class="n">load_agent_baseline</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">rootdir</span><span class="o">=</span><span class="n">rootdir</span><span class="p">)</span>
@@ -1180,6 +1183,13 @@ window.runMermaid = runMermaid;</script>
             <span class="sa">f</span><span class="s2">"conditions -- baseline (simulator, suite_version, scaffold)=</span><span class="si">{</span><span class="n">base_key</span><span class="si">!r}</span><span class="s2"> vs "</span>
             <span class="sa">f</span><span class="s2">"current=</span><span class="si">{</span><span class="n">current_key</span><span class="si">!r}</span><span class="s2">. A changed user-simulator or suite version moves the "</span>
             <span class="s2">"score on its own; re-baseline instead of comparing across them."</span>
+        <span class="p">)</span>
+    <span class="n">base_k</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"k"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">base_k</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">base_k</span> <span class="o">!=</span> <span class="n">report</span><span class="o">.</span><span class="n">k</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"agent_regression_gate: refusing to compare pass^k with k=</span><span class="si">{</span><span class="n">report</span><span class="o">.</span><span class="n">k</span><span class="si">}</span><span class="s2"> to a "</span>
+            <span class="sa">f</span><span class="s2">"baseline with k=</span><span class="si">{</span><span class="n">base_k</span><span class="si">}</span><span class="s2">: pass^k falls as k grows, so the two say nothing about "</span>
+            <span class="s2">"each other; re-baseline with the same k."</span>
         <span class="p">)</span>
 
     <span class="n">reasons</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1262,6 +1272,14 @@ window.runMermaid = runMermaid;</script>
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">base_hat</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">; the interval for the change tops out at </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">+.3f</span><span class="si">}</span><span class="s2"> "</span>
                     <span class="sa">f</span><span class="s2">"(tolerance </span><span class="si">{</span><span class="n">tolerance</span><span class="si">}</span><span class="s2">)"</span>
                 <span class="p">)</span>
+    <span class="c1"># A run that was to be priced and could not be is not known to be as cheap as before.</span>
+    <span class="n">n_unknown</span> <span class="o">=</span> <span class="n">report</span><span class="o">.</span><span class="n">detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"episodes_without_cost"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">base_cost</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">cur_cost</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">n_unknown</span><span class="p">:</span>
+        <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"cost per success could not be compared: </span><span class="si">{</span><span class="n">n_unknown</span><span class="si">}</span><span class="s2"> episode(s) carry no "</span>
+            <span class="sa">f</span><span class="s2">"Cost (baseline </span><span class="si">{</span><span class="n">base_cost</span><span class="si">:</span><span class="s2">.4g</span><span class="si">}</span><span class="s2">); if the baseline had none either, "</span>
+            <span class="sa">f</span><span class="s2">"save it again"</span>
+        <span class="p">)</span>
     <span class="c1"># Cost: fail only if we are CONFIDENT it rose (our low above the baseline's high).</span>
     <span class="n">cost_ceiling</span> <span class="o">=</span> <span class="n">_upper</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="s2">"cost_ci"</span><span class="p">,</span> <span class="n">base_cost</span><span class="p">)</span>
     <span class="k">if</span> <span class="p">(</span>
@@ -1364,11 +1382,15 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_upper</span><span class="p">(</span><span class="n">base</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">ci_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">point</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""The baseline's upper confidence bound (falling back to its point estimate)."""</span>
+<span class="w">    </span><span class="sd">"""The baseline's upper confidence bound (falling back to its point estimate).</span>
+
+<span class="sd">    A bound that is null beside a lower one was infinite when it was saved</span>
+<span class="sd">    (:func:`_json_num`): there is no upper bound.</span>
+<span class="sd">    """</span>
     <span class="n">ci</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ci_key</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">ci</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">ci</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-    <span class="k">return</span> <span class="n">point</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">ci</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">ci</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="p">(</span><span class="n">ci</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">point</span>
+    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">ci</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_fmt_ci</span><span class="p">(</span><span class="n">ci</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>

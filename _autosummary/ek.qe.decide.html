@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -437,8 +437,8 @@
 <p>Calibration makes a score <em>mean</em> something; a <strong>decision policy</strong> turns it into an
 action with a guarantee (<code class="docutils literal notranslate"><span class="pre">misc/docs/ek_03</span></code> §3-4). This is the formal home of
 “accept / flag / block” – a selective predictor that abstains (routes to a human)
-rather than emit a low-confidence answer. Every policy here reads **only calibrated
-probabilities** (Hard Rule 1): a raw score must already have passed through a
+rather than emit a low-confidence answer. Every policy here reads <strong>only calibrated
+probabilities</strong> (Hard Rule 1): a raw score must already have passed through a
 <a class="reference internal" href="ek.base.html#ek.base.Calibrator" title="ek.base.Calibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibrator</span></code></a>.</p>
 <p>Three policies, by what you want to guarantee:</p>
 <ul class="simple">

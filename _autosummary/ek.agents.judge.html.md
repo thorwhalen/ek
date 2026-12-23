@@ -3,8 +3,8 @@
 LLM-as-judge: a reference-free [`Signal`](ek.base.html.md#ek.base.Signal), a reference-based
 [`Metric`](ek.base.html.md#ek.base.Metric), and the validation that must precede either.
 
-When a task has no checkable outcome, an LLM judge is the fallback. It is also a \*\*liability
-unless validated and calibrated\*\*, because its known failure modes have double-digit effect
+When a task has no checkable outcome, an LLM judge is the fallback. It is also a **liability
+unless validated and calibrated**, because its known failure modes have double-digit effect
 sizes: *position* bias (which answer came first), *verbosity* bias (longer looks better),
 *self-preference* (a model prefers its own text). `misc/docs/ek_09` has the numbers.
 

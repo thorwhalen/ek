@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -442,8 +442,8 @@ object is an <strong>episode</strong> (tool calls + observations ending in a fin
 | reference-based, one item | grade an episode against a gold outcome/trajectory | <a class="reference internal" href="ek.html#ek.score" title="ek.score"><code class="xref py py-func docutils literal notranslate"><span class="pre">ek.score()</span></code></a> |
 | reference-based, corpus | task-suite benchmark: <code class="docutils literal notranslate"><span class="pre">pass^k</span></code> + cost, per slice | <a class="reference internal" href="#ek.agents.run_suite" title="ek.agents.run_suite"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_suite()</span></code></a> |
 | reference-free, one item | judge / verifier / the cascade’s confidence gate | <a class="reference internal" href="ek.html#ek.estimate_quality" title="ek.estimate_quality"><code class="xref py py-func docutils literal notranslate"><span class="pre">ek.estimate_quality()</span></code></a> |</p>
-<p>What it reuses (rather than rebuilds): the Layer-A <code class="docutils literal notranslate"><span class="pre">GraphGrammar</span></code> becomes the **task/tool
-grammar** (<code class="docutils literal notranslate"><span class="pre">FieldSpec.importance</span></code> = the cost of a wrong argument, so a wrong argument to a
+<p>What it reuses (rather than rebuilds): the Layer-A <code class="docutils literal notranslate"><span class="pre">GraphGrammar</span></code> becomes the <strong>task/tool
+grammar</strong> (<code class="docutils literal notranslate"><span class="pre">FieldSpec.importance</span></code> = the cost of a wrong argument, so a wrong argument to a
 <em>destructive</em> tool is not one unit of error); <code class="docutils literal notranslate"><span class="pre">FieldMetric</span></code>’s TP/FP/FN accounting powers
 tool-call scoring; the ROVER agreement seam is self-consistency; the IAA helpers validate a
 judge; and the whole <code class="docutils literal notranslate"><span class="pre">signal</span> <span class="pre">-&gt;</span> <span class="pre">calibrate</span> <span class="pre">-&gt;</span> <span class="pre">validate</span> <span class="pre">-&gt;</span> <span class="pre">decide</span></code> cascade is the confidence gate.</p>
@@ -515,7 +515,7 @@ judge; and the whole <code class="docutils literal notranslate"><span class="pre
 <td><p>Monetary cost of one <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> tally, in USD.</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ek.agents.episode_dollars" title="ek.agents.episode_dollars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">episode_dollars</span></code></a>(episode, *[, prices, price, ...])</p></td>
-<td><p>Monetary cost of one episode (0.0 if it carries no <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a>).</p></td>
+<td><p>Monetary cost of one episode.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ek.agents.cost_of_pass" title="ek.agents.cost_of_pass"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cost_of_pass</span></code></a>(total_cost, n_success)</p></td>
 <td><p>Expected monetary cost of one <em>successful</em> task: <code class="docutils literal notranslate"><span class="pre">total_cost</span> <span class="pre">/</span> <span class="pre">n_success</span></code>.</p></td>
@@ -683,6 +683,9 @@ output typically costs ~5x input, cached input bills at a fraction, and reasonin
 tokens are billed. This is precisely why the objective is <em>dollars</em> per successful
 task and never a raw token count (<code class="docutils literal notranslate"><span class="pre">misc/docs/ek_11</span></code>). Pricing lives in
 <a class="reference internal" href="ek.agents.cost.html#module-ek.agents.cost" title="ek.agents.cost"><code class="xref py py-mod docutils literal notranslate"><span class="pre">ek.agents.cost</span></code></a>; this dataclass is the provider-neutral tally.</p>
+<p>Each token is in <strong>one</strong> kind: <code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> leaves out the cached ones and
+<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> the reasoning ones, even where a provider’s own totals include them
+(<a class="reference internal" href="ek.agents.bridge.html#ek.agents.bridge.cost_from_usage" title="ek.agents.bridge.cost_from_usage"><code class="xref py py-func docutils literal notranslate"><span class="pre">cost_from_usage()</span></code></a> takes them out).</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">Cost</span><span class="p">(</span><span class="n">input_tokens</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">output_tokens</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">Cost</span><span class="p">(</span><span class="n">input_tokens</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">output_tokens</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">retries</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -1270,10 +1273,10 @@ an underpowered experiment, and the result says so (<code class="docutils litera
 <dl class="field-list simple">
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if the baseline was produced with a different <strong>user simulator</strong>, suite
-    version, or scaffold – those runs are not comparable, and silently comparing them
-    would be a category error (the same reason the offline gate refuses to compare two
-    different metrics); if the baseline recorded zero trials (a permanent free pass); or
-    if it is malformed.</p>
+    version, scaffold or <code class="docutils literal notranslate"><span class="pre">k</span></code> – those runs are not comparable, and silently comparing
+    them would be a category error (the same reason the offline gate refuses to compare
+    two different metrics); if the baseline recorded zero trials (a permanent free
+    pass); or if it is malformed.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="ek.agents.harness.html#ek.agents.harness.AgentGateResult" title="ek.agents.harness.AgentGateResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">AgentGateResult</span></code></a></span></p>
@@ -1359,12 +1362,24 @@ simple literal works, the rich object works.</p>
 <dt class="sig sig-object py" id="ek.agents.cost_from_usage">
 <span class="sig-prename descclassname"><span class="pre">ek.agents.</span></span><span class="sig-name descname"><span class="pre">cost_from_usage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usage</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">latency_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/agents/bridge.html#cost_from_usage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.agents.cost_from_usage" title="Link to this definition">#</a></dt>
 <dd><p>Build a <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> from a provider <code class="docutils literal notranslate"><span class="pre">usage</span></code> object or dict.</p>
-<p>Understands the OpenAI (<code class="docutils literal notranslate"><span class="pre">prompt_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">completion_tokens</span></code>) and Anthropic
-(<code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_read_input_tokens</span></code>) spellings.</p>
+<p>Understands the OpenAI (<code class="docutils literal notranslate"><span class="pre">prompt_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">completion_tokens</span></code>, or <code class="docutils literal notranslate"><span class="pre">input_tokens</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">output_tokens</span></code>, with nested <code class="docutils literal notranslate"><span class="pre">*_details</span></code>), Anthropic (<code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> /
+<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_read_input_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_creation_input_tokens</span></code>) and
+Inspect (<code class="docutils literal notranslate"><span class="pre">input_tokens_cache_read</span></code> / <code class="docutils literal notranslate"><span class="pre">input_tokens_cache_write</span></code>) spellings.</p>
+<p>A <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> prices each kind of token on its own, so every token is
+put in one kind only: cached and reasoning tokens that the provider counts in its input
+and output totals are taken out of them. Tokens written to a cache count as input
+tokens; what a provider charges for them above its input rate is not included.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">cost_from_usage</span><span class="p">({</span><span class="s2">"prompt_tokens"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"completion_tokens"</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">output_tokens</span>
 <span class="go">(100, 20)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">cost_from_usage</span><span class="p">({</span>
+<span class="gp">... </span>    <span class="s2">"prompt_tokens"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"prompt_tokens_details"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cached_tokens"</span><span class="p">:</span> <span class="mi">80</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="s2">"completion_tokens"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"completion_tokens_details"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"reasoning_tokens"</span><span class="p">:</span> <span class="mi">15</span><span class="p">},</span>
+<span class="gp">... </span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">cached_input_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">output_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">reasoning_tokens</span>
+<span class="go">(20, 80, 5, 15)</span>
 </pre></div>
 </div>
 <dl class="field-list simple">
@@ -1402,8 +1417,9 @@ cheap-looking zero (this divergence is the point of the metric).</p>
 a report that omits cost is not a report. Returns <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">n_success</span></code>, <code class="docutils literal notranslate"><span class="pre">success_rate</span></code>,
 <code class="docutils literal notranslate"><span class="pre">total_dollars</span></code>, <code class="docutils literal notranslate"><span class="pre">cost_per_success</span></code> (Cost-of-Pass), <code class="docutils literal notranslate"><span class="pre">mean_latency_s</span></code> and <code class="docutils literal notranslate"><span class="pre">total_tokens</span></code>.</p>
 <p>With <strong>no</strong> <code class="docutils literal notranslate"><span class="pre">price</span></code>/<code class="docutils literal notranslate"><span class="pre">prices</span></code>, dollar figures are <code class="docutils literal notranslate"><span class="pre">None</span></code> rather than a fabricated zero:
-<code class="docutils literal notranslate"><span class="pre">ek</span></code> will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens
-and latency are still reported.</p>
+<code class="docutils literal notranslate"><span class="pre">ek</span></code> will not invent rates, and a silent 0.0 would make a costly agent look free. The same
+goes when an episode carries no <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a>. Tokens and latency are still
+reported, over the episodes that have them.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">ek.agents.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Cost</span><span class="p">,</span> <span class="n">Episode</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">p</span> <span class="o">=</span> <span class="n">per_million</span><span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
@@ -1466,7 +1482,9 @@ prefer <a class="reference internal" href="#ek.agents.mean_standard_error" title
 <dl class="py function">
 <dt class="sig sig-object py" id="ek.agents.episode_dollars">
 <span class="sig-prename descclassname"><span class="pre">ek.agents.</span></span><span class="sig-name descname"><span class="pre">episode_dollars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">episode</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">prices</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">price</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/agents/cost.html#episode_dollars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.agents.episode_dollars" title="Link to this definition">#</a></dt>
-<dd><p>Monetary cost of one episode (0.0 if it carries no <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a>).</p>
+<dd><p>Monetary cost of one episode.</p>
+<p><code class="docutils literal notranslate"><span class="pre">nan</span></code> if it carries no <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a>: what it cost is not known, and
+zero would make a costly agent look free.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>

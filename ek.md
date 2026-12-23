@@ -1,4 +1,4 @@
-> built 2026-12-20 09:00 UTC from 22f3203 (main) · ek 0.1.22. Details: build_info.json
+> built 2026-12-23 19:38 UTC from 5685919 (main) · ek 0.1.23. Details: build_info.json
 
 # index.html.md
 
@@ -140,7 +140,7 @@ ek check tesseract                    # what an OCR engine needs to run
 ## For contributors
 
 The architecture, conventions, and the research behind the design are documented for
-agents and humans in **[AGENTS.md](AGENTS.md)**, the dev skills under `skills/`, and
+agents and humans in **[AGENTS.md]()**, the dev skills under `skills/`, and
 the research reports under `misc/docs/`.
 
 
@@ -1994,8 +1994,8 @@ L5: a **gated** neural/LLM corrector – the only layer that invents content.
 `correct_fn` is an **injected** `(value) -> Optional[str]` (bring your own
 LLM/seq2seq call; return a corrected string, or `None` to leave the value
 unchanged). It is the most expensive and stochastic layer, so by default
-(`only_flagged`) it fires \*\*only on a value that a cheaper layer already
-FLAGged\*\* – gate it to the residual, never let it silently rewrite clean fields
+(`only_flagged`) it fires **only on a value that a cheaper layer already
+FLAGged** – gate it to the residual, never let it silently rewrite clean fields
 (this layer reads the pipeline’s accumulated findings via `wants_findings`).
 Emits a CORRECT finding; the pipeline applies the rewrite and keeps the original
 for audit. Always verify its output downstream – it can make text worse.
@@ -2218,7 +2218,8 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](_autosummary/ek.html.md#ek.GateResult) (falsy if any regression was found).
+  A [`GateResult`](_autosummary/ek.html.md#ek.GateResult) (falsy if any regression was found). A current score that is
+  `nan` where the baseline has a number counts as a regression.
 
 ### ek.reliability_curve(probs, correct, `*`, n_bins=10)
 
@@ -3097,8 +3098,8 @@ corner | agent meaning | facade |
 | reference-based, corpus | task-suite benchmark: `pass^k` + cost, per slice | [`run_suite()`](_autosummary/ek.agents.html.md#ek.agents.run_suite) |
 | reference-free, one item | judge / verifier / the cascade’s confidence gate | [`ek.estimate_quality()`](_autosummary/ek.html.md#ek.estimate_quality) |
 
-What it reuses (rather than rebuilds): the Layer-A `GraphGrammar` becomes the \*\*task/tool
-grammar\*\* (`FieldSpec.importance` = the cost of a wrong argument, so a wrong argument to a
+What it reuses (rather than rebuilds): the Layer-A `GraphGrammar` becomes the **task/tool
+grammar** (`FieldSpec.importance` = the cost of a wrong argument, so a wrong argument to a
 *destructive* tool is not one unit of error); `FieldMetric`’s TP/FP/FN accounting powers
 tool-call scoring; the ROVER agreement seam is self-consistency; the IAA helpers validate a
 judge; and the whole `signal -> calibrate -> validate -> decide` cascade is the confidence gate.
@@ -3137,7 +3138,7 @@ Research: `misc/docs/ek_07` (map) - `ek_08` (task success) - `ek_09` (judge/QE) 
 | [`mean_standard_error`](_autosummary/ek.agents.html.md#ek.agents.mean_standard_error)(mean, sd, n, \*[, z, bounds])  | Standard error of a mean of `n` per-unit values in `bounds`, floored near the bounds.                                                                                    |
 | [`per_million`](_autosummary/ek.agents.html.md#ek.agents.per_million)(input, output, \*[, ...])              | Build a [`ModelPrice`](_autosummary/ek.agents.html.md#ek.agents.ModelPrice) from the human-facing **USD per 1M tokens** figures.                                                 |
 | [`dollars`](_autosummary/ek.agents.html.md#ek.agents.dollars)(cost, price, \*[, prices, batch])          | Monetary cost of one [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.                                                            |
-| [`episode_dollars`](_autosummary/ek.agents.html.md#ek.agents.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode (0.0 if it carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost)).                                           |
+| [`episode_dollars`](_autosummary/ek.agents.html.md#ek.agents.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode.                                                                                                                                            |
 | [`cost_of_pass`](_autosummary/ek.agents.html.md#ek.agents.cost_of_pass)(total_cost, n_success)                | Expected monetary cost of one *successful* task: `total_cost / n_success`.                                                                                               |
 | [`cost_report`](_autosummary/ek.agents.html.md#ek.agents.cost_report)(episodes, \*[, prices, price])         | The quality x cost x latency triple, reported **together**.                                                                                                              |
 | [`load_prices`](_autosummary/ek.agents.html.md#ek.agents.load_prices)([source])                              | Parse a LiteLLM-format price catalog into a `{model: ModelPrice}` table.                                                                                                 |
@@ -3214,6 +3215,10 @@ output typically costs ~5x input, cached input bills at a fraction, and reasonin
 tokens are billed. This is precisely why the objective is *dollars* per successful
 task and never a raw token count (`misc/docs/ek_11`). Pricing lives in
 [`ek.agents.cost`](_autosummary/ek.agents.cost.html.md#module-ek.agents.cost); this dataclass is the provider-neutral tally.
+
+Each token is in **one** kind: `input_tokens` leaves out the cached ones and
+`output_tokens` the reasoning ones, even where a provider’s own totals include them
+([`cost_from_usage()`](_autosummary/ek.agents.bridge.html.md#ek.agents.bridge.cost_from_usage) takes them out).
 
 ### Example
 
@@ -3681,10 +3686,10 @@ an underpowered experiment, and the result says so (`underpowered`, plus a warni
 
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if the baseline was produced with a different **user simulator**, suite
-      version, or scaffold – those runs are not comparable, and silently comparing them
-      would be a category error (the same reason the offline gate refuses to compare two
-      different metrics); if the baseline recorded zero trials (a permanent free pass); or
-      if it is malformed.
+      version, scaffold or `k` – those runs are not comparable, and silently comparing
+      them would be a category error (the same reason the offline gate refuses to compare
+      two different metrics); if the baseline recorded zero trials (a permanent free
+      pass); or if it is malformed.
 * **Return type:**
   [`AgentGateResult`](_autosummary/ek.agents.harness.html.md#ek.agents.harness.AgentGateResult)
 
@@ -3759,8 +3764,15 @@ Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapsho
 
 Build a [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) from a provider `usage` object or dict.
 
-Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
-(`input_tokens` / `output_tokens` / `cache_read_input_tokens`) spellings.
+Understands the OpenAI (`prompt_tokens` / `completion_tokens`, or `input_tokens`
+/ `output_tokens`, with nested `*_details`), Anthropic (`input_tokens` /
+`output_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens`) and
+Inspect (`input_tokens_cache_read` / `input_tokens_cache_write`) spellings.
+
+A [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) prices each kind of token on its own, so every token is
+put in one kind only: cached and reasoning tokens that the provider counts in its input
+and output totals are taken out of them. Tokens written to a cache count as input
+tokens; what a provider charges for them above its input rate is not included.
 
 ### Example
 
@@ -3768,6 +3780,12 @@ Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
 >>> c = cost_from_usage({"prompt_tokens": 100, "completion_tokens": 20})
 >>> c.input_tokens, c.output_tokens
 (100, 20)
+>>> c = cost_from_usage({
+...     "prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": 80},
+...     "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 15},
+... })
+>>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
+(20, 80, 5, 15)
 ```
 
 * **Return type:**
@@ -3801,8 +3819,9 @@ a report that omits cost is not a report. Returns `n`, `n_success`, `success_rat
 `total_dollars`, `cost_per_success` (Cost-of-Pass), `mean_latency_s` and `total_tokens`.
 
 With **no** `price`/`prices`, dollar figures are `None` rather than a fabricated zero:
-`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens
-and latency are still reported.
+`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. The same
+goes when an episode carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost). Tokens and latency are still
+reported, over the episodes that have them.
 
 ### Example
 
@@ -3853,7 +3872,10 @@ Monetary cost of one [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base
 
 ### ek.agents.episode_dollars(episode, `*`, prices=None, price=None, batch=False)
 
-Monetary cost of one episode (0.0 if it carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost)).
+Monetary cost of one episode.
+
+`nan` if it carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost): what it cost is not known, and
+zero would make a costly agent look free.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
@@ -4459,6 +4481,10 @@ tokens are billed. This is precisely why the objective is *dollars* per successf
 task and never a raw token count (`misc/docs/ek_11`). Pricing lives in
 [`ek.agents.cost`](_autosummary/ek.agents.cost.html.md#module-ek.agents.cost); this dataclass is the provider-neutral tally.
 
+Each token is in **one** kind: `input_tokens` leaves out the cached ones and
+`output_tokens` the reasoning ones, even where a provider’s own totals include them
+([`cost_from_usage()`](_autosummary/ek.agents.bridge.html.md#ek.agents.bridge.cost_from_usage) takes them out).
+
 ### Example
 
 ```pycon
@@ -4787,8 +4813,15 @@ Progressive disclosure: the trivial agent should not have to learn the Episode t
 
 Build a [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) from a provider `usage` object or dict.
 
-Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
-(`input_tokens` / `output_tokens` / `cache_read_input_tokens`) spellings.
+Understands the OpenAI (`prompt_tokens` / `completion_tokens`, or `input_tokens`
+/ `output_tokens`, with nested `*_details`), Anthropic (`input_tokens` /
+`output_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens`) and
+Inspect (`input_tokens_cache_read` / `input_tokens_cache_write`) spellings.
+
+A [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) prices each kind of token on its own, so every token is
+put in one kind only: cached and reasoning tokens that the provider counts in its input
+and output totals are taken out of them. Tokens written to a cache count as input
+tokens; what a provider charges for them above its input rate is not included.
 
 ### Example
 
@@ -4796,6 +4829,12 @@ Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
 >>> c = cost_from_usage({"prompt_tokens": 100, "completion_tokens": 20})
 >>> c.input_tokens, c.output_tokens
 (100, 20)
+>>> c = cost_from_usage({
+...     "prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": 80},
+...     "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 15},
+... })
+>>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
+(20, 80, 5, 15)
 ```
 
 * **Return type:**
@@ -4938,15 +4977,15 @@ error rather than silently guessing.
 
 ### Functions
 
-| [`bundled_prices_path`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.bundled_prices_path)()                              | Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapshot).                                            |
-|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| [`cost_of_pass`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.cost_of_pass)(total_cost, n_success)                | Expected monetary cost of one *successful* task: `total_cost / n_success`.                                                     |
-| [`cost_report`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.cost_report)(episodes, \*[, prices, price])         | The quality x cost x latency triple, reported **together**.                                                                    |
-| [`dollars`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.dollars)(cost, price, \*[, prices, batch])          | Monetary cost of one [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.                  |
-| [`episode_dollars`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode (0.0 if it carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost)). |
-| [`load_prices`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.load_prices)([source])                              | Parse a LiteLLM-format price catalog into a `{model: ModelPrice}` table.                                                       |
-| [`per_million`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.per_million)(input, output, \*[, ...])              | Build a [`ModelPrice`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.ModelPrice) from the human-facing **USD per 1M tokens** figures.       |
-| [`price_of`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.price_of)(model, \*[, prices])                      | Resolve a model's rates from an injected catalog, or fail *actionably*.                                                        |
+| [`bundled_prices_path`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.bundled_prices_path)()                              | Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapshot).                                      |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| [`cost_of_pass`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.cost_of_pass)(total_cost, n_success)                | Expected monetary cost of one *successful* task: `total_cost / n_success`.                                               |
+| [`cost_report`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.cost_report)(episodes, \*[, prices, price])         | The quality x cost x latency triple, reported **together**.                                                              |
+| [`dollars`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.dollars)(cost, price, \*[, prices, batch])          | Monetary cost of one [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.            |
+| [`episode_dollars`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode.                                                                                            |
+| [`load_prices`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.load_prices)([source])                              | Parse a LiteLLM-format price catalog into a `{model: ModelPrice}` table.                                                 |
+| [`per_million`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.per_million)(input, output, \*[, ...])              | Build a [`ModelPrice`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.ModelPrice) from the human-facing **USD per 1M tokens** figures. |
+| [`price_of`](_autosummary/ek.agents.cost.html.md#ek.agents.cost.price_of)(model, \*[, prices])                      | Resolve a model's rates from an injected catalog, or fail *actionably*.                                                  |
 
 ### Classes
 
@@ -5034,8 +5073,9 @@ a report that omits cost is not a report. Returns `n`, `n_success`, `success_rat
 `total_dollars`, `cost_per_success` (Cost-of-Pass), `mean_latency_s` and `total_tokens`.
 
 With **no** `price`/`prices`, dollar figures are `None` rather than a fabricated zero:
-`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens
-and latency are still reported.
+`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. The same
+goes when an episode carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost). Tokens and latency are still
+reported, over the episodes that have them.
 
 ### Example
 
@@ -5070,7 +5110,10 @@ Monetary cost of one [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base
 
 ### ek.agents.cost.episode_dollars(episode, `*`, prices=None, price=None, batch=False)
 
-Monetary cost of one episode (0.0 if it carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost)).
+Monetary cost of one episode.
+
+`nan` if it carries no [`Cost`](_autosummary/ek.agents.base.html.md#ek.agents.base.Cost): what it cost is not known, and
+zero would make a costly agent look free.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
@@ -5217,10 +5260,10 @@ an underpowered experiment, and the result says so (`underpowered`, plus a warni
 
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if the baseline was produced with a different **user simulator**, suite
-      version, or scaffold – those runs are not comparable, and silently comparing them
-      would be a category error (the same reason the offline gate refuses to compare two
-      different metrics); if the baseline recorded zero trials (a permanent free pass); or
-      if it is malformed.
+      version, scaffold or `k` – those runs are not comparable, and silently comparing
+      them would be a category error (the same reason the offline gate refuses to compare
+      two different metrics); if the baseline recorded zero trials (a permanent free
+      pass); or if it is malformed.
 * **Return type:**
   [`AgentGateResult`](_autosummary/ek.agents.harness.html.md#ek.agents.harness.AgentGateResult)
 
@@ -5282,8 +5325,8 @@ Freeze a run as a named baseline (including its provenance, so the gate can guar
 LLM-as-judge: a reference-free [`Signal`](_autosummary/ek.base.html.md#ek.base.Signal), a reference-based
 [`Metric`](_autosummary/ek.base.html.md#ek.base.Metric), and the validation that must precede either.
 
-When a task has no checkable outcome, an LLM judge is the fallback. It is also a \*\*liability
-unless validated and calibrated\*\*, because its known failure modes have double-digit effect
+When a task has no checkable outcome, an LLM judge is the fallback. It is also a **liability
+unless validated and calibrated**, because its known failure modes have double-digit effect
 sizes: *position* bias (which answer came first), *verbosity* bias (longer looks better),
 *self-preference* (a model prefers its own text). `misc/docs/ek_09` has the numbers.
 
@@ -7075,8 +7118,8 @@ pipeline `signal -> calibrate -> validate -> decide` (`misc/docs/ek_03`):
   > (tier 2), and the flagship ROVER [`AgreementSignal`](_autosummary/ek.qe.html.md#ek.qe.AgreementSignal) multi-engine
   > vote (tier 3);
 - **calibrate** – [`PlattCalibrator`](_autosummary/ek.qe.calibrate.html.md#ek.qe.calibrate.PlattCalibrator) (default) / isotonic /
-  temperature, with Mondrian grouping and ECE diagnostics: \*non-optional before any
-  gate\*;
+  temperature, with Mondrian grouping and ECE diagnostics: *non-optional before any
+  gate*;
 - **decide** – [`CostSensitiveGate`](_autosummary/ek.qe.decide.html.md#ek.qe.decide.CostSensitiveGate) (default),
   [`ConformalGate`](_autosummary/ek.qe.decide.html.md#ek.qe.decide.ConformalGate), and [`RiskControlGate`](_autosummary/ek.qe.decide.html.md#ek.qe.decide.RiskControlGate),
   > reading only calibrated probabilities.
@@ -7782,8 +7825,8 @@ Calibration: make a raw score *mean* a probability (the non-optional stage).
 
 A confidence of 0.9 should mean “correct 90% of the time.” Modern models violate
 this badly – they are systematically **overconfident** (Guo et al. 2017), and RLHF
-makes LLMs worse. So \*\*calibration is non-optional: never gate a raw posterior or a
-raw logprob\*\* (`misc/docs/ek_03` §2, Hard Rule 1). A [`Calibrator`](_autosummary/ek.base.html.md#ek.base.Calibrator)
+makes LLMs worse. So **calibration is non-optional: never gate a raw posterior or a
+raw logprob** (`misc/docs/ek_03` §2, Hard Rule 1). A [`Calibrator`](_autosummary/ek.base.html.md#ek.base.Calibrator)
 is fit on a labelled holdout of `(raw_score, field_correct?)` pairs and maps any
 later raw score to a calibrated probability.
 
@@ -8145,8 +8188,8 @@ Selective prediction: turn a calibrated probability into accept / flag / block.
 Calibration makes a score *mean* something; a **decision policy** turns it into an
 action with a guarantee (`misc/docs/ek_03` §3-4). This is the formal home of
 “accept / flag / block” – a selective predictor that abstains (routes to a human)
-rather than emit a low-confidence answer. Every policy here reads \*\*only calibrated
-probabilities\*\* (Hard Rule 1): a raw score must already have passed through a
+rather than emit a low-confidence answer. Every policy here reads **only calibrated
+probabilities** (Hard Rule 1): a raw score must already have passed through a
 [`Calibrator`](_autosummary/ek.base.html.md#ek.base.Calibrator).
 
 Three policies, by what you want to guarantee:
@@ -8474,8 +8517,8 @@ Weakest-token probability `exp(min log p)` – catches one bad character.
 
 Deterministic verifier signals – the cheapest, first-to-run QE layer.
 
-Reference-free quality estimation should try the \*\*free, label-free, deterministic
-checks first\*\* (`misc/docs/ek_03` §1d, §5; `ek_04` Layers 0-3): they cost
+Reference-free quality estimation should try the **free, label-free, deterministic
+checks first** (`misc/docs/ek_03` §1d, §5; `ek_04` Layers 0-3): they cost
 nothing, need no training data, and catch exactly the errors a confidence signal
 misses – a value the extractor was *confident* about but that is structurally
 impossible (a checksum that does not validate, a total that does not reconcile, an
@@ -8663,8 +8706,8 @@ Foundational data structures and strategy protocols for `ek`.
 
 This module is the single source of truth (SSOT) for `ek`’s *two-layer* data
 model and for the small set of `typing.Protocol` strategy interfaces that every
-swappable behaviour in the framework implements. It contains \*\*data structures
-and contracts only\*\* – no business logic, no heavy imports. Importing it is
+swappable behaviour in the framework implements. It contains **data structures
+and contracts only** – no business logic, no heavy imports. Importing it is
 cheap and pulls in nothing beyond the standard library.
 
 ## The two layers
@@ -9224,7 +9267,8 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult) (falsy if any regression was found).
+  A [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult) (falsy if any regression was found). A current score that is
+  `nan` where the baseline has a number counts as a regression.
 
 ### ek.harness.save_baseline(report, name, `*`, rootdir=None)
 
@@ -9835,8 +9879,8 @@ L5: a **gated** neural/LLM corrector – the only layer that invents content.
 `correct_fn` is an **injected** `(value) -> Optional[str]` (bring your own
 LLM/seq2seq call; return a corrected string, or `None` to leave the value
 unchanged). It is the most expensive and stochastic layer, so by default
-(`only_flagged`) it fires \*\*only on a value that a cheaper layer already
-FLAGged\*\* – gate it to the residual, never let it silently rewrite clean fields
+(`only_flagged`) it fires **only on a value that a cheaper layer already
+FLAGged** – gate it to the residual, never let it silently rewrite clean fields
 (this layer reads the pipeline’s accumulated findings via `wants_findings`).
 Emits a CORRECT finding; the pipeline applies the rewrite and keeps the original
 for audit. Always verify its output downstream – it can make text worse.
@@ -10035,18 +10079,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-20 09:00 UTC** from commit 22f3203 on branch main, for **ek 0.1.22** (from pyproject.toml).
+This documentation was built on **2026-12-23 19:38 UTC** from commit 5685919 on branch main, for **ek 0.1.23** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.22) is behind the latest release on PyPI (0.1.23): `pip install ek` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 22f320352a71f1ca2d9564066ee16cffa53f80eb |
+| Commit              | 568591977c5ce8a49ef4b5bddd92568c50bdc10c |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -10057,15 +10099,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ek                                                                 |
-| Run          | 50604673856                                                                   |
+| Run          | 51420723876                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 22f320352a71f1ca2d9564066ee16cffa53f80eb (in the history of the built commit) |
+| Event commit | 568591977c5ce8a49ef4b5bddd92568c50bdc10c (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -10084,14 +10126,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.23, newer than the documented version (0.1.22).
+Latest release: 0.1.23, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 22f320352a71f1ca2d9564066ee16cffa53f80eb
-pip install "epythet==0.2.26"
+git checkout 568591977c5ce8a49ef4b5bddd92568c50bdc10c
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

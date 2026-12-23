@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -538,12 +538,24 @@ log needs no <code class="docutils literal notranslate"><span class="pre">inspec
 <dt class="sig sig-object py" id="ek.agents.bridge.cost_from_usage">
 <span class="sig-prename descclassname"><span class="pre">ek.agents.bridge.</span></span><span class="sig-name descname"><span class="pre">cost_from_usage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">usage</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">latency_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/agents/bridge.html#cost_from_usage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.agents.bridge.cost_from_usage" title="Link to this definition">#</a></dt>
 <dd><p>Build a <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> from a provider <code class="docutils literal notranslate"><span class="pre">usage</span></code> object or dict.</p>
-<p>Understands the OpenAI (<code class="docutils literal notranslate"><span class="pre">prompt_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">completion_tokens</span></code>) and Anthropic
-(<code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_read_input_tokens</span></code>) spellings.</p>
+<p>Understands the OpenAI (<code class="docutils literal notranslate"><span class="pre">prompt_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">completion_tokens</span></code>, or <code class="docutils literal notranslate"><span class="pre">input_tokens</span></code>
+/ <code class="docutils literal notranslate"><span class="pre">output_tokens</span></code>, with nested <code class="docutils literal notranslate"><span class="pre">*_details</span></code>), Anthropic (<code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> /
+<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_read_input_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_creation_input_tokens</span></code>) and
+Inspect (<code class="docutils literal notranslate"><span class="pre">input_tokens_cache_read</span></code> / <code class="docutils literal notranslate"><span class="pre">input_tokens_cache_write</span></code>) spellings.</p>
+<p>A <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> prices each kind of token on its own, so every token is
+put in one kind only: cached and reasoning tokens that the provider counts in its input
+and output totals are taken out of them. Tokens written to a cache count as input
+tokens; what a provider charges for them above its input rate is not included.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">cost_from_usage</span><span class="p">({</span><span class="s2">"prompt_tokens"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"completion_tokens"</span><span class="p">:</span> <span class="mi">20</span><span class="p">})</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">output_tokens</span>
 <span class="go">(100, 20)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">cost_from_usage</span><span class="p">({</span>
+<span class="gp">... </span>    <span class="s2">"prompt_tokens"</span><span class="p">:</span> <span class="mi">100</span><span class="p">,</span> <span class="s2">"prompt_tokens_details"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"cached_tokens"</span><span class="p">:</span> <span class="mi">80</span><span class="p">},</span>
+<span class="gp">... </span>    <span class="s2">"completion_tokens"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"completion_tokens_details"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"reasoning_tokens"</span><span class="p">:</span> <span class="mi">15</span><span class="p">},</span>
+<span class="gp">... </span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">c</span><span class="o">.</span><span class="n">input_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">cached_input_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">output_tokens</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">reasoning_tokens</span>
+<span class="go">(20, 80, 5, 15)</span>
 </pre></div>
 </div>
 <dl class="field-list simple">

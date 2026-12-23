@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -730,8 +730,8 @@ vocabulary, set <code class="docutils literal notranslate"><span class="pre">fla
 <p><code class="docutils literal notranslate"><span class="pre">correct_fn</span></code> is an <strong>injected</strong> <code class="docutils literal notranslate"><span class="pre">(value)</span> <span class="pre">-&gt;</span> <span class="pre">Optional[str]</span></code> (bring your own
 LLM/seq2seq call; return a corrected string, or <code class="docutils literal notranslate"><span class="pre">None</span></code> to leave the value
 unchanged). It is the most expensive and stochastic layer, so by default
-(<code class="docutils literal notranslate"><span class="pre">only_flagged</span></code>) it fires **only on a value that a cheaper layer already
-FLAGged** – gate it to the residual, never let it silently rewrite clean fields
+(<code class="docutils literal notranslate"><span class="pre">only_flagged</span></code>) it fires <strong>only on a value that a cheaper layer already
+FLAGged</strong> – gate it to the residual, never let it silently rewrite clean fields
 (this layer reads the pipeline’s accumulated findings via <code class="docutils literal notranslate"><span class="pre">wants_findings</span></code>).
 Emits a CORRECT finding; the pipeline applies the rewrite and keeps the original
 for audit. Always verify its output downstream – it can make text worse.</p>

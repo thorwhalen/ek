@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -436,8 +436,8 @@
 <p>Calibration: make a raw score <em>mean</em> a probability (the non-optional stage).</p>
 <p>A confidence of 0.9 should mean “correct 90% of the time.” Modern models violate
 this badly – they are systematically <strong>overconfident</strong> (Guo et al. 2017), and RLHF
-makes LLMs worse. So **calibration is non-optional: never gate a raw posterior or a
-raw logprob** (<code class="docutils literal notranslate"><span class="pre">misc/docs/ek_03</span></code> §2, Hard Rule 1). A <a class="reference internal" href="ek.base.html#ek.base.Calibrator" title="ek.base.Calibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibrator</span></code></a>
+makes LLMs worse. So <strong>calibration is non-optional: never gate a raw posterior or a
+raw logprob</strong> (<code class="docutils literal notranslate"><span class="pre">misc/docs/ek_03</span></code> §2, Hard Rule 1). A <a class="reference internal" href="ek.base.html#ek.base.Calibrator" title="ek.base.Calibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibrator</span></code></a>
 is fit on a labelled holdout of <code class="docutils literal notranslate"><span class="pre">(raw_score,</span> <span class="pre">field_correct?)</span></code> pairs and maps any
 later raw score to a calibrated probability.</p>
 <p>Three methods, by what input you have:</p>

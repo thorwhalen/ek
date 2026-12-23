@@ -125,7 +125,8 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](#ek.harness.GateResult) (falsy if any regression was found).
+  A [`GateResult`](#ek.harness.GateResult) (falsy if any regression was found). A current score that is
+  `nan` where the baseline has a number counts as a regression.
 
 ### ek.harness.save_baseline(report, name, `*`, rootdir=None)
 

@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../../../_static/documentation_options.js?v=20522496"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -973,9 +973,13 @@ window.runMermaid = runMermaid;</script>
     <span class="n">price</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ModelPrice</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">batch</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Monetary cost of one episode (0.0 if it carries no :class:`~ek.agents.base.Cost`)."""</span>
+<span class="w">    </span><span class="sd">"""Monetary cost of one episode.</span>
+
+<span class="sd">    ``nan`` if it carries no :class:`~ek.agents.base.Cost`: what it cost is not known, and</span>
+<span class="sd">    zero would make a costly agent look free.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">episode</span><span class="o">.</span><span class="n">cost</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">return</span> <span class="mf">0.0</span>
+        <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span>
     <span class="n">resolved</span> <span class="o">=</span> <span class="n">price</span>
     <span class="k">if</span> <span class="n">resolved</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">model</span> <span class="o">=</span> <span class="p">(</span><span class="n">episode</span><span class="o">.</span><span class="n">run</span><span class="o">.</span><span class="n">model</span> <span class="k">if</span> <span class="n">episode</span><span class="o">.</span><span class="n">run</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
@@ -999,8 +1003,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``total_dollars``, ``cost_per_success`` (Cost-of-Pass), ``mean_latency_s`` and ``total_tokens``.</span>
 
 <span class="sd">    With **no** ``price``/``prices``, dollar figures are ``None`` rather than a fabricated zero:</span>
-<span class="sd">    ``ek`` will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens</span>
-<span class="sd">    and latency are still reported.</span>
+<span class="sd">    ``ek`` will not invent rates, and a silent 0.0 would make a costly agent look free. The same</span>
+<span class="sd">    goes when an episode carries no :class:`~ek.agents.base.Cost`. Tokens and latency are still</span>
+<span class="sd">    reported, over the episodes that have them.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; from ek.agents.base import Cost, Episode</span>
@@ -1026,7 +1031,9 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">episodes</span><span class="p">)</span>
     <span class="n">n_success</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="mi">1</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">episodes</span> <span class="k">if</span> <span class="n">e</span><span class="o">.</span><span class="n">success</span><span class="p">)</span>
-    <span class="n">priced</span> <span class="o">=</span> <span class="n">price</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">prices</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">priced</span> <span class="o">=</span> <span class="p">(</span><span class="n">price</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">prices</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="n">e</span><span class="o">.</span><span class="n">cost</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">episodes</span>
+    <span class="p">)</span>
     <span class="n">total</span> <span class="o">=</span> <span class="p">(</span>
         <span class="nb">sum</span><span class="p">(</span><span class="n">episode_dollars</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="n">prices</span><span class="o">=</span><span class="n">prices</span><span class="p">,</span> <span class="n">price</span><span class="o">=</span><span class="n">price</span><span class="p">)</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">episodes</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">priced</span>

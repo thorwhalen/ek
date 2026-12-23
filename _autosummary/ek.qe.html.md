@@ -11,8 +11,8 @@ pipeline `signal -> calibrate -> validate -> decide` (`misc/docs/ek_03`):
   > (tier 2), and the flagship ROVER [`AgreementSignal`](#ek.qe.AgreementSignal) multi-engine
   > vote (tier 3);
 - **calibrate** – [`PlattCalibrator`](ek.qe.calibrate.html.md#ek.qe.calibrate.PlattCalibrator) (default) / isotonic /
-  temperature, with Mondrian grouping and ECE diagnostics: \*non-optional before any
-  gate\*;
+  temperature, with Mondrian grouping and ECE diagnostics: *non-optional before any
+  gate*;
 - **decide** – [`CostSensitiveGate`](ek.qe.decide.html.md#ek.qe.decide.CostSensitiveGate) (default),
   [`ConformalGate`](ek.qe.decide.html.md#ek.qe.decide.ConformalGate), and [`RiskControlGate`](ek.qe.decide.html.md#ek.qe.decide.RiskControlGate),
   > reading only calibrated probabilities.

@@ -220,8 +220,8 @@ L5: a **gated** neural/LLM corrector – the only layer that invents content.
 `correct_fn` is an **injected** `(value) -> Optional[str]` (bring your own
 LLM/seq2seq call; return a corrected string, or `None` to leave the value
 unchanged). It is the most expensive and stochastic layer, so by default
-(`only_flagged`) it fires \*\*only on a value that a cheaper layer already
-FLAGged\*\* – gate it to the residual, never let it silently rewrite clean fields
+(`only_flagged`) it fires **only on a value that a cheaper layer already
+FLAGged** – gate it to the residual, never let it silently rewrite clean fields
 (this layer reads the pipeline’s accumulated findings via `wants_findings`).
 Emits a CORRECT finding; the pipeline applies the rewrite and keeps the original
 for audit. Always verify its output downstream – it can make text worse.

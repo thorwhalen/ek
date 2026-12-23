@@ -4,8 +4,8 @@ Calibration: make a raw score *mean* a probability (the non-optional stage).
 
 A confidence of 0.9 should mean “correct 90% of the time.” Modern models violate
 this badly – they are systematically **overconfident** (Guo et al. 2017), and RLHF
-makes LLMs worse. So \*\*calibration is non-optional: never gate a raw posterior or a
-raw logprob\*\* (`misc/docs/ek_03` §2, Hard Rule 1). A [`Calibrator`](ek.base.html.md#ek.base.Calibrator)
+makes LLMs worse. So **calibration is non-optional: never gate a raw posterior or a
+raw logprob** (`misc/docs/ek_03` §2, Hard Rule 1). A [`Calibrator`](ek.base.html.md#ek.base.Calibrator)
 is fit on a labelled holdout of `(raw_score, field_correct?)` pairs and maps any
 later raw score to a calibrated probability.
 

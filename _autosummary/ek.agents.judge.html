@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../_static/documentation_options.js?v=20522496"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -435,8 +435,8 @@
 <span id="ek-agents-judge"></span><h1>ek.agents.judge<a class="headerlink" href="#module-ek.agents.judge" title="Link to this heading">#</a></h1>
 <p>LLM-as-judge: a reference-free <a class="reference internal" href="ek.base.html#ek.base.Signal" title="ek.base.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a>, a reference-based
 <a class="reference internal" href="ek.base.html#ek.base.Metric" title="ek.base.Metric"><code class="xref py py-class docutils literal notranslate"><span class="pre">Metric</span></code></a>, and the validation that must precede either.</p>
-<p>When a task has no checkable outcome, an LLM judge is the fallback. It is also a **liability
-unless validated and calibrated**, because its known failure modes have double-digit effect
+<p>When a task has no checkable outcome, an LLM judge is the fallback. It is also a <strong>liability
+unless validated and calibrated</strong>, because its known failure modes have double-digit effect
 sizes: <em>position</em> bias (which answer came first), <em>verbosity</em> bias (longer looks better),
 <em>self-preference</em> (a model prefers its own text). <code class="docutils literal notranslate"><span class="pre">misc/docs/ek_09</span></code> has the numbers.</p>
 <p>Three seams, deliberately kept apart (they are not interchangeable):</p>

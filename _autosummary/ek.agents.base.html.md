@@ -75,6 +75,10 @@ tokens are billed. This is precisely why the objective is *dollars* per successf
 task and never a raw token count (`misc/docs/ek_11`). Pricing lives in
 [`ek.agents.cost`](ek.agents.cost.html.md#module-ek.agents.cost); this dataclass is the provider-neutral tally.
 
+Each token is in **one** kind: `input_tokens` leaves out the cached ones and
+`output_tokens` the reasoning ones, even where a provider’s own totals include them
+([`cost_from_usage()`](ek.agents.bridge.html.md#ek.agents.bridge.cost_from_usage) takes them out).
+
 ### Example
 
 ```pycon

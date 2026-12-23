@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../../../_static/documentation_options.js?v=20522496"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -890,33 +890,77 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">cost_from_usage</span><span class="p">(</span><span class="n">usage</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">latency_s</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Cost</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Build a :class:`~ek.agents.base.Cost` from a provider ``usage`` object or dict.</span>
 
-<span class="sd">    Understands the OpenAI (``prompt_tokens`` / ``completion_tokens``) and Anthropic</span>
-<span class="sd">    (``input_tokens`` / ``output_tokens`` / ``cache_read_input_tokens``) spellings.</span>
+<span class="sd">    Understands the OpenAI (``prompt_tokens`` / ``completion_tokens``, or ``input_tokens``</span>
+<span class="sd">    / ``output_tokens``, with nested ``*_details``), Anthropic (``input_tokens`` /</span>
+<span class="sd">    ``output_tokens`` / ``cache_read_input_tokens`` / ``cache_creation_input_tokens``) and</span>
+<span class="sd">    Inspect (``input_tokens_cache_read`` / ``input_tokens_cache_write``) spellings.</span>
+
+<span class="sd">    A :class:`~ek.agents.base.Cost` prices each kind of token on its own, so every token is</span>
+<span class="sd">    put in one kind only: cached and reasoning tokens that the provider counts in its input</span>
+<span class="sd">    and output totals are taken out of them. Tokens written to a cache count as input</span>
+<span class="sd">    tokens; what a provider charges for them above its input rate is not included.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; c = cost_from_usage({"prompt_tokens": 100, "completion_tokens": 20})</span>
 <span class="sd">        &gt;&gt;&gt; c.input_tokens, c.output_tokens</span>
 <span class="sd">        (100, 20)</span>
+<span class="sd">        &gt;&gt;&gt; c = cost_from_usage({</span>
+<span class="sd">        ...     "prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": 80},</span>
+<span class="sd">        ...     "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 15},</span>
+<span class="sd">        ... })</span>
+<span class="sd">        &gt;&gt;&gt; c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens</span>
+<span class="sd">        (20, 80, 5, 15)</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="o">*</span><span class="n">names</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""The first of ``names`` that ``record`` has a value for, or ``None``."""</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
-                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">usage</span> <span class="ow">and</span> <span class="n">usage</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="k">return</span> <span class="n">usage</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
+                <span class="n">got</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">got</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">got</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="k">return</span> <span class="n">got</span>
-        <span class="k">return</span> <span class="n">default</span>
+                <span class="n">got</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">got</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">got</span>
+        <span class="k">return</span> <span class="kc">None</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="o">*</span><span class="n">names</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+
+    <span class="n">input_total</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"input_tokens"</span><span class="p">,</span> <span class="s2">"prompt_tokens"</span><span class="p">)</span>
+    <span class="n">output_total</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"output_tokens"</span><span class="p">,</span> <span class="s2">"completion_tokens"</span><span class="p">)</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"total_tokens"</span><span class="p">)</span>
+
+    <span class="c1"># Input: OpenAI's totals include the cached tokens (and so does whoever answers with</span>
+    <span class="c1"># `prompt_tokens`); Anthropic's and Inspect's `input_tokens` leave them out.</span>
+    <span class="n">input_details</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"input_tokens_details"</span><span class="p">,</span> <span class="s2">"prompt_tokens_details"</span><span class="p">)</span>
+    <span class="n">cached</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">input_details</span><span class="p">,</span> <span class="s2">"cached_tokens"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">count</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"cached_tokens"</span><span class="p">)</span>
+    <span class="n">is_in_input</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">cached</span><span class="p">)</span> <span class="ow">or</span> <span class="n">read</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"prompt_tokens"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+    <span class="n">cached</span> <span class="o">=</span> <span class="n">cached</span> <span class="ow">or</span> <span class="n">count</span><span class="p">(</span>
+        <span class="n">usage</span><span class="p">,</span> <span class="s2">"cache_read_input_tokens"</span><span class="p">,</span> <span class="s2">"cache_read_tokens"</span><span class="p">,</span> <span class="s2">"input_tokens_cache_read"</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">is_in_input</span><span class="p">:</span>
+        <span class="n">input_tokens</span> <span class="o">=</span> <span class="n">input_total</span> <span class="o">+</span> <span class="n">count</span><span class="p">(</span>
+            <span class="n">usage</span><span class="p">,</span> <span class="s2">"cache_creation_input_tokens"</span><span class="p">,</span> <span class="s2">"input_tokens_cache_write"</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">input_tokens</span> <span class="o">=</span> <span class="n">input_total</span> <span class="o">-</span> <span class="n">cached</span> <span class="k">if</span> <span class="n">cached</span> <span class="o">&lt;=</span> <span class="n">input_total</span> <span class="k">else</span> <span class="n">input_total</span>
+
+    <span class="c1"># Output: every provider bills reasoning as output, and counts it in the output, but</span>
+    <span class="c1"># for the few that report it beside the output, which their total then shows.</span>
+    <span class="n">output_details</span> <span class="o">=</span> <span class="n">read</span><span class="p">(</span><span class="n">usage</span><span class="p">,</span> <span class="s2">"output_tokens_details"</span><span class="p">,</span> <span class="s2">"completion_tokens_details"</span><span class="p">)</span>
+    <span class="n">reasoning</span> <span class="o">=</span> <span class="n">count</span><span class="p">(</span><span class="n">output_details</span><span class="p">,</span> <span class="s2">"reasoning_tokens"</span><span class="p">,</span> <span class="s2">"thinking_tokens"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">count</span><span class="p">(</span>
+        <span class="n">usage</span><span class="p">,</span> <span class="s2">"reasoning_tokens"</span>
+    <span class="p">)</span>
+    <span class="n">counted</span> <span class="o">=</span> <span class="n">input_tokens</span> <span class="o">+</span> <span class="n">cached</span> <span class="o">+</span> <span class="n">output_total</span>
+    <span class="n">is_beside_output</span> <span class="o">=</span> <span class="n">reasoning</span> <span class="o">&gt;</span> <span class="n">output_total</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="n">total</span> <span class="o">!=</span> <span class="n">counted</span>
+        <span class="ow">and</span> <span class="n">total</span> <span class="o">-</span> <span class="n">reasoning</span> <span class="ow">in</span> <span class="p">(</span><span class="n">counted</span><span class="p">,</span> <span class="n">input_total</span> <span class="o">+</span> <span class="n">output_total</span><span class="p">)</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="n">Cost</span><span class="p">(</span>
-        <span class="n">input_tokens</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s2">"input_tokens"</span><span class="p">,</span> <span class="s2">"prompt_tokens"</span><span class="p">)),</span>
-        <span class="n">output_tokens</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s2">"output_tokens"</span><span class="p">,</span> <span class="s2">"completion_tokens"</span><span class="p">)),</span>
-        <span class="n">cached_input_tokens</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span>
-            <span class="n">get</span><span class="p">(</span><span class="s2">"cache_read_input_tokens"</span><span class="p">,</span> <span class="s2">"cached_tokens"</span><span class="p">,</span> <span class="s2">"cache_read_tokens"</span><span class="p">)</span>
-        <span class="p">),</span>
-        <span class="n">reasoning_tokens</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">get</span><span class="p">(</span><span class="s2">"reasoning_tokens"</span><span class="p">)),</span>
+        <span class="n">input_tokens</span><span class="o">=</span><span class="n">input_tokens</span><span class="p">,</span>
+        <span class="n">output_tokens</span><span class="o">=</span><span class="n">output_total</span> <span class="k">if</span> <span class="n">is_beside_output</span> <span class="k">else</span> <span class="n">output_total</span> <span class="o">-</span> <span class="n">reasoning</span><span class="p">,</span>
+        <span class="n">cached_input_tokens</span><span class="o">=</span><span class="n">cached</span><span class="p">,</span>
+        <span class="n">reasoning_tokens</span><span class="o">=</span><span class="n">reasoning</span><span class="p">,</span>
         <span class="n">latency_s</span><span class="o">=</span><span class="n">latency_s</span><span class="p">,</span>
     <span class="p">)</span></div>
 

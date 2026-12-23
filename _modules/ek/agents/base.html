@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=842aa08f"></script>
+    <script src="../../../_static/documentation_options.js?v=20522496"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.22" />
+  <meta name="docsearch:version" content="0.1.23" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -993,6 +993,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    tokens are billed. This is precisely why the objective is *dollars* per successful</span>
 <span class="sd">    task and never a raw token count (``misc/docs/ek_11``). Pricing lives in</span>
 <span class="sd">    :mod:`ek.agents.cost`; this dataclass is the provider-neutral tally.</span>
+
+<span class="sd">    Each token is in **one** kind: ``input_tokens`` leaves out the cached ones and</span>
+<span class="sd">    ``output_tokens`` the reasoning ones, even where a provider's own totals include them</span>
+<span class="sd">    (:func:`~ek.agents.bridge.cost_from_usage` takes them out).</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; a = Cost(input_tokens=100, output_tokens=50)</span>

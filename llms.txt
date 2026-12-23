@@ -43,7 +43,7 @@
 - [ek.tools](_autosummary/ek.tools.html.md): Small, CLI-friendly functions over the ek core (the dispatch surface).
 - [ek.validate](_autosummary/ek.validate.html.md): Reference-free post-extraction validation &amp; correction (issue #7).
 - [For AI agents](ai-agents.html.md): ek ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-20 09:00 UTC from commit 22f3203 on branch main, for ek 0.1....
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 19:38 UTC from commit 5685919 on branch main, for ek 0.1....
 
 ## Optional
 

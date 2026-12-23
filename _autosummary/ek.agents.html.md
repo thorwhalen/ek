@@ -25,8 +25,8 @@ corner | agent meaning | facade |
 | reference-based, corpus | task-suite benchmark: `pass^k` + cost, per slice | [`run_suite()`](#ek.agents.run_suite) |
 | reference-free, one item | judge / verifier / the cascade’s confidence gate | [`ek.estimate_quality()`](ek.html.md#ek.estimate_quality) |
 
-What it reuses (rather than rebuilds): the Layer-A `GraphGrammar` becomes the \*\*task/tool
-grammar\*\* (`FieldSpec.importance` = the cost of a wrong argument, so a wrong argument to a
+What it reuses (rather than rebuilds): the Layer-A `GraphGrammar` becomes the **task/tool
+grammar** (`FieldSpec.importance` = the cost of a wrong argument, so a wrong argument to a
 *destructive* tool is not one unit of error); `FieldMetric`’s TP/FP/FN accounting powers
 tool-call scoring; the ROVER agreement seam is self-consistency; the IAA helpers validate a
 judge; and the whole `signal -> calibrate -> validate -> decide` cascade is the confidence gate.
@@ -65,7 +65,7 @@ Research: `misc/docs/ek_07` (map) - `ek_08` (task success) - `ek_09` (judge/QE) 
 | [`mean_standard_error`](#ek.agents.mean_standard_error)(mean, sd, n, \*[, z, bounds])  | Standard error of a mean of `n` per-unit values in `bounds`, floored near the bounds.                                                                                    |
 | [`per_million`](#ek.agents.per_million)(input, output, \*[, ...])              | Build a [`ModelPrice`](#ek.agents.ModelPrice) from the human-facing **USD per 1M tokens** figures.                                                 |
 | [`dollars`](#ek.agents.dollars)(cost, price, \*[, prices, batch])          | Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally, in USD.                                                            |
-| [`episode_dollars`](#ek.agents.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode (0.0 if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)).                                           |
+| [`episode_dollars`](#ek.agents.episode_dollars)(episode, \*[, prices, price, ...]) | Monetary cost of one episode.                                                                                                                                            |
 | [`cost_of_pass`](#ek.agents.cost_of_pass)(total_cost, n_success)                | Expected monetary cost of one *successful* task: `total_cost / n_success`.                                                                                               |
 | [`cost_report`](#ek.agents.cost_report)(episodes, \*[, prices, price])         | The quality x cost x latency triple, reported **together**.                                                                                                              |
 | [`load_prices`](#ek.agents.load_prices)([source])                              | Parse a LiteLLM-format price catalog into a `{model: ModelPrice}` table.                                                                                                 |
@@ -142,6 +142,10 @@ output typically costs ~5x input, cached input bills at a fraction, and reasonin
 tokens are billed. This is precisely why the objective is *dollars* per successful
 task and never a raw token count (`misc/docs/ek_11`). Pricing lives in
 [`ek.agents.cost`](ek.agents.cost.html.md#module-ek.agents.cost); this dataclass is the provider-neutral tally.
+
+Each token is in **one** kind: `input_tokens` leaves out the cached ones and
+`output_tokens` the reasoning ones, even where a provider’s own totals include them
+([`cost_from_usage()`](ek.agents.bridge.html.md#ek.agents.bridge.cost_from_usage) takes them out).
 
 ### Example
 
@@ -609,10 +613,10 @@ an underpowered experiment, and the result says so (`underpowered`, plus a warni
 
 * **Raises:**
   [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – if the baseline was produced with a different **user simulator**, suite
-      version, or scaffold – those runs are not comparable, and silently comparing them
-      would be a category error (the same reason the offline gate refuses to compare two
-      different metrics); if the baseline recorded zero trials (a permanent free pass); or
-      if it is malformed.
+      version, scaffold or `k` – those runs are not comparable, and silently comparing
+      them would be a category error (the same reason the offline gate refuses to compare
+      two different metrics); if the baseline recorded zero trials (a permanent free
+      pass); or if it is malformed.
 * **Return type:**
   [`AgentGateResult`](ek.agents.harness.html.md#ek.agents.harness.AgentGateResult)
 
@@ -687,8 +691,15 @@ Path of the vendored LiteLLM price catalog shipped with ek (a stale-able snapsho
 
 Build a [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) from a provider `usage` object or dict.
 
-Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
-(`input_tokens` / `output_tokens` / `cache_read_input_tokens`) spellings.
+Understands the OpenAI (`prompt_tokens` / `completion_tokens`, or `input_tokens`
+/ `output_tokens`, with nested `*_details`), Anthropic (`input_tokens` /
+`output_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens`) and
+Inspect (`input_tokens_cache_read` / `input_tokens_cache_write`) spellings.
+
+A [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) prices each kind of token on its own, so every token is
+put in one kind only: cached and reasoning tokens that the provider counts in its input
+and output totals are taken out of them. Tokens written to a cache count as input
+tokens; what a provider charges for them above its input rate is not included.
 
 ### Example
 
@@ -696,6 +707,12 @@ Understands the OpenAI (`prompt_tokens` / `completion_tokens`) and Anthropic
 >>> c = cost_from_usage({"prompt_tokens": 100, "completion_tokens": 20})
 >>> c.input_tokens, c.output_tokens
 (100, 20)
+>>> c = cost_from_usage({
+...     "prompt_tokens": 100, "prompt_tokens_details": {"cached_tokens": 80},
+...     "completion_tokens": 20, "completion_tokens_details": {"reasoning_tokens": 15},
+... })
+>>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
+(20, 80, 5, 15)
 ```
 
 * **Return type:**
@@ -729,8 +746,9 @@ a report that omits cost is not a report. Returns `n`, `n_success`, `success_rat
 `total_dollars`, `cost_per_success` (Cost-of-Pass), `mean_latency_s` and `total_tokens`.
 
 With **no** `price`/`prices`, dollar figures are `None` rather than a fabricated zero:
-`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. Tokens
-and latency are still reported.
+`ek` will not invent rates, and a silent 0.0 would make a costly agent look free. The same
+goes when an episode carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost). Tokens and latency are still
+reported, over the episodes that have them.
 
 ### Example
 
@@ -781,7 +799,10 @@ Monetary cost of one [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) tally,
 
 ### ek.agents.episode_dollars(episode, `*`, prices=None, price=None, batch=False)
 
-Monetary cost of one episode (0.0 if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost)).
+Monetary cost of one episode.
+
+`nan` if it carries no [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost): what it cost is not known, and
+zero would make a costly agent look free.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)

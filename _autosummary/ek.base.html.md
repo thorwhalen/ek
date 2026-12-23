@@ -4,8 +4,8 @@ Foundational data structures and strategy protocols for `ek`.
 
 This module is the single source of truth (SSOT) for `ek`’s *two-layer* data
 model and for the small set of `typing.Protocol` strategy interfaces that every
-swappable behaviour in the framework implements. It contains \*\*data structures
-and contracts only\*\* – no business logic, no heavy imports. Importing it is
+swappable behaviour in the framework implements. It contains **data structures
+and contracts only** – no business logic, no heavy imports. Importing it is
 cheap and pulls in nothing beyond the standard library.
 
 ## The two layers

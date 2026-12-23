@@ -136,5 +136,5 @@ ek check tesseract                    # what an OCR engine needs to run
 ## For contributors
 
 The architecture, conventions, and the research behind the design are documented for
-agents and humans in **[AGENTS.md](AGENTS.md)**, the dev skills under `skills/`, and
+agents and humans in **[AGENTS.md]()**, the dev skills under `skills/`, and
 the research reports under `misc/docs/`.
