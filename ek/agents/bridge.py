@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import warnings
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any, Callable, Iterator, Optional
@@ -168,13 +169,62 @@ def trajectory_from_messages(messages: Sequence[Mapping]) -> Trajectory:
     return Trajectory(steps=steps)
 
 
+# What the providers call each kind of token in a usage record.
+_INPUT_TOTAL = ("input_tokens", "prompt_tokens", "prompt_token_count", "inputTokens")
+_OUTPUT_TOTAL = (
+    "output_tokens",
+    "completion_tokens",
+    "candidates_token_count",
+    "outputTokens",
+)
+_INPUTS_WITH_CACHE = ("prompt_tokens", "prompt_token_count")
+_CACHED_IN_INPUT = ("cached_tokens", "cached_content_token_count")
+_CACHED_BESIDE_INPUT = (
+    "cache_read_input_tokens",
+    "cache_read_tokens",
+    "input_tokens_cache_read",
+    "cacheReadInputTokens",
+)
+_CACHE_WRITTEN = (
+    "cache_creation_input_tokens",
+    "input_tokens_cache_write",
+    "cacheWriteInputTokens",
+)
+_REASONING = ("reasoning_tokens", "thoughts_token_count")
+_KNOWN_USAGE_FIELDS = {
+    *_INPUT_TOTAL,
+    *_OUTPUT_TOTAL,
+    *_CACHED_IN_INPUT,
+    *_CACHED_BESIDE_INPUT,
+    *_CACHE_WRITTEN,
+    *_REASONING,
+}
+
+
+def _filled_fields(record: Any) -> list:
+    """The names of the fields of a record, a mapping or an object, that hold a value."""
+    if isinstance(record, Mapping):
+        fields = record
+    elif hasattr(record, "__dict__"):
+        # a pydantic model keeps the fields it does not declare in `model_extra`
+        fields = {**vars(record), **(getattr(record, "model_extra", None) or {})}
+    else:
+        names = [name for name in dir(record) if not name.startswith("_")]
+        fields = {name: getattr(record, name) for name in names}
+        fields = {name: v for name, v in fields.items() if not callable(v)}
+    return [name for name, value in fields.items() if value is not None]
+
+
 def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     """Build a :class:`~ek.agents.base.Cost` from a provider ``usage`` object or dict.
 
     Understands the OpenAI (``prompt_tokens`` / ``completion_tokens``, or ``input_tokens``
     / ``output_tokens``, with nested ``*_details``), Anthropic (``input_tokens`` /
-    ``output_tokens`` / ``cache_read_input_tokens`` / ``cache_creation_input_tokens``) and
-    Inspect (``input_tokens_cache_read`` / ``input_tokens_cache_write``) spellings.
+    ``output_tokens`` / ``cache_read_input_tokens`` / ``cache_creation_input_tokens``),
+    Inspect (``input_tokens_cache_read`` / ``input_tokens_cache_write``), Gemini
+    (``prompt_token_count`` / ``candidates_token_count``) and Bedrock (``inputTokens`` /
+    ``outputTokens``) spellings. A record that has fields, but none of the known ones,
+    raises a ``ValueError`` that names them; an empty record costs nothing.
 
     A :class:`~ek.agents.base.Cost` prices each kind of token on its own, so every token is
     put in one kind only: cached and reasoning tokens that the provider counts in its input
@@ -192,6 +242,12 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
         >>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
         (20, 80, 5, 15)
     """
+    fields = _filled_fields(usage)
+    if fields and _KNOWN_USAGE_FIELDS.isdisjoint(fields):
+        raise ValueError(
+            "No known count of input or output tokens in this usage record, whose "
+            f"fields are: {', '.join(map(str, fields))}"
+        )
 
     def read(record, *names):
         """The first of ``names`` that ``record`` has a value for, or ``None``."""
@@ -207,34 +263,41 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     def count(record, *names):
         return int(read(record, *names) or 0)
 
-    input_total = count(usage, "input_tokens", "prompt_tokens")
-    output_total = count(usage, "output_tokens", "completion_tokens")
+    # Gemini counts the results of its own tools, input to the model, beside the prompt
+    input_total = count(usage, *_INPUT_TOTAL) + count(
+        usage, "tool_use_prompt_token_count"
+    )
+    output_total = count(usage, *_OUTPUT_TOTAL)
     total = count(usage, "total_tokens")
 
     # Input: OpenAI's totals include the cached tokens (and so does whoever answers with
-    # `prompt_tokens`); Anthropic's and Inspect's `input_tokens` leave them out.
+    # `prompt_tokens`), as do Gemini's; Anthropic's, Inspect's and Bedrock's leave them out.
     input_details = read(usage, "input_tokens_details", "prompt_tokens_details")
-    cached = count(input_details, "cached_tokens") or count(usage, "cached_tokens")
-    is_in_input = bool(cached) or read(usage, "prompt_tokens") is not None
-    cached = cached or count(
-        usage, "cache_read_input_tokens", "cache_read_tokens", "input_tokens_cache_read"
+    cached = count(input_details, "cached_tokens") or count(
+        usage, *_CACHED_IN_INPUT
     )
+    is_in_input = bool(cached) or read(usage, *_INPUTS_WITH_CACHE) is not None
+    cached = cached or count(usage, *_CACHED_BESIDE_INPUT)
     if not is_in_input:
-        input_tokens = input_total + count(
-            usage, "cache_creation_input_tokens", "input_tokens_cache_write"
-        )
+        input_tokens = input_total + count(usage, *_CACHE_WRITTEN)
     else:
         input_tokens = input_total - cached if cached <= input_total else input_total
 
     # Output: every provider bills reasoning as output, and counts it in the output, but
-    # for the few that report it beside the output, which their total then shows.
+    # for the few that report it beside the output, which their total then shows. Gemini's
+    # thoughts always are.
     output_details = read(usage, "output_tokens_details", "completion_tokens_details")
     reasoning = count(output_details, "reasoning_tokens", "thinking_tokens") or count(
-        usage, "reasoning_tokens"
+        usage, *_REASONING
     )
     counted = input_tokens + cached + output_total
-    is_beside_output = reasoning > output_total or (
-        total != counted and total - reasoning in (counted, input_total + output_total)
+    is_beside_output = (
+        read(usage, "thoughts_token_count") is not None
+        or reasoning > output_total
+        or (
+            total != counted
+            and total - reasoning in (counted, input_total + output_total)
+        )
     )
     return Cost(
         input_tokens=input_tokens,
@@ -256,7 +319,8 @@ def episode_from_messages(
 ) -> Episode:
     """Build a full :class:`~ek.agents.base.Episode` from a transcript (+ optional usage/state).
 
-    ``output`` defaults to the last assistant text -- the agent's final answer.
+    ``output`` defaults to the last assistant text -- the agent's final answer. A ``usage``
+    that :func:`cost_from_usage` cannot read gives a warning and an episode without a cost.
     """
     trajectory = trajectory_from_messages(messages)
     if output is None:
@@ -264,12 +328,18 @@ def episode_from_messages(
             _text_of(m) for m in messages if m.get("role") == "assistant"
         ]
         output = next((t for t in reversed(assistant_texts) if t), None)
+    cost = None
+    if usage is not None:
+        try:
+            cost = cost_from_usage(usage, latency_s=latency_s)
+        except ValueError as error:  # the run is done, and may be paid: keep the rest
+            warnings.warn(f"This episode has no cost. {error}", stacklevel=2)
     return Episode(
         task_id=task_id,
         trajectory=trajectory,
         output=output,
         final_state=final_state,
-        cost=cost_from_usage(usage, latency_s=latency_s) if usage is not None else None,
+        cost=cost,
     )
 
 
