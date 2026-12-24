@@ -284,3 +284,47 @@ def test_an_episode_whose_usage_is_of_unknown_shape_has_no_cost():
     with pytest.warns(UserWarning, match="no cost.*tokens_in"):
         episode = episode_from_messages(messages, usage={"tokens_in": 5})
     assert episode.output == "Done." and episode.cost is None
+
+
+class _Computed:
+    """Its fields are properties, as those of a protobuf record: ``vars`` lists none."""
+
+    def __init__(self, **fields):
+        self._fields = fields
+
+    def __getattr__(self, name):
+        try:
+            return self.__dict__["_fields"][name]
+        except KeyError:
+            raise AttributeError(name) from None
+
+
+class _Slots:
+    __slots__ = ("input_tokens", "output_tokens", "never_set")
+
+    def __init__(self):
+        self.input_tokens, self.output_tokens = 9, 1
+
+
+@pytest.mark.parametrize(
+    "usage",
+    [
+        _Computed(prompt_tokens=9, completion_tokens=1),
+        _Computed(prompt_token_count=9, candidates_token_count=1),
+        _Slots(),
+    ],
+)
+def test_the_fields_of_an_object_are_found_by_reading_them(usage):
+    cost = cost_from_usage(usage)
+    assert (cost.input_tokens, cost.output_tokens) == (9, 1)
+
+
+def test_a_record_of_details_only_is_known():
+    usage = {"prompt_tokens_details": {"cached_tokens": 5}}
+    assert cost_from_usage(usage).cached_input_tokens == 5
+
+
+@pytest.mark.parametrize("usage", [[{"input_tokens": 5}], '{"input_tokens": 5}'])
+def test_a_text_or_a_list_is_not_a_usage_record(usage):
+    with pytest.raises(ValueError, match="it is a (list|str)"):
+        cost_from_usage(usage)

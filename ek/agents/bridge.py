@@ -191,18 +191,29 @@ _CACHE_WRITTEN = (
     "cacheWriteInputTokens",
 )
 _REASONING = ("reasoning_tokens", "thoughts_token_count")
-_KNOWN_USAGE_FIELDS = {
+_INPUT_OF_TOOLS = "tool_use_prompt_token_count"  # Gemini's own tools
+_INPUT_DETAILS = ("input_tokens_details", "prompt_tokens_details")
+_OUTPUT_DETAILS = ("output_tokens_details", "completion_tokens_details")
+_KNOWN_USAGE_FIELDS = (
     *_INPUT_TOTAL,
     *_OUTPUT_TOTAL,
     *_CACHED_IN_INPUT,
     *_CACHED_BESIDE_INPUT,
     *_CACHE_WRITTEN,
     *_REASONING,
-}
+    _INPUT_OF_TOOLS,
+    *_INPUT_DETAILS,
+    *_OUTPUT_DETAILS,
+)
 
 
 def _filled_fields(record: Any) -> list:
-    """The names of the fields of a record, a mapping or an object, that hold a value."""
+    """The names of the fields of a record, a mapping or an object, that hold a value.
+
+    A text or a sequence has no fields: its type is named if it is not empty.
+    """
+    if isinstance(record, (str, bytes, list, tuple)):
+        return [f"none, it is a {type(record).__name__}"] if record else []
     if isinstance(record, Mapping):
         fields = record
     elif hasattr(record, "__dict__"):
@@ -210,7 +221,7 @@ def _filled_fields(record: Any) -> list:
         fields = {**vars(record), **(getattr(record, "model_extra", None) or {})}
     else:
         names = [name for name in dir(record) if not name.startswith("_")]
-        fields = {name: getattr(record, name) for name in names}
+        fields = {name: getattr(record, name, None) for name in names}
         fields = {name: v for name, v in fields.items() if not callable(v)}
     return [name for name, value in fields.items() if value is not None]
 
@@ -242,13 +253,6 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
         >>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
         (20, 80, 5, 15)
     """
-    fields = _filled_fields(usage)
-    if fields and _KNOWN_USAGE_FIELDS.isdisjoint(fields):
-        raise ValueError(
-            "No known count of input or output tokens in this usage record, whose "
-            f"fields are: {', '.join(map(str, fields))}"
-        )
-
     def read(record, *names):
         """The first of ``names`` that ``record`` has a value for, or ``None``."""
         for name in names:
@@ -263,16 +267,21 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     def count(record, *names):
         return int(read(record, *names) or 0)
 
+    # Asked by reading: an object may compute its fields, and not list them
+    if read(usage, *_KNOWN_USAGE_FIELDS) is None and (fields := _filled_fields(usage)):
+        raise ValueError(
+            "No known count of input or output tokens in this usage record, whose "
+            f"fields are: {', '.join(map(str, fields))}"
+        )
+
     # Gemini counts the results of its own tools, input to the model, beside the prompt
-    input_total = count(usage, *_INPUT_TOTAL) + count(
-        usage, "tool_use_prompt_token_count"
-    )
+    input_total = count(usage, *_INPUT_TOTAL) + count(usage, _INPUT_OF_TOOLS)
     output_total = count(usage, *_OUTPUT_TOTAL)
     total = count(usage, "total_tokens")
 
     # Input: OpenAI's totals include the cached tokens (and so does whoever answers with
     # `prompt_tokens`), as do Gemini's; Anthropic's, Inspect's and Bedrock's leave them out.
-    input_details = read(usage, "input_tokens_details", "prompt_tokens_details")
+    input_details = read(usage, *_INPUT_DETAILS)
     cached = count(input_details, "cached_tokens") or count(
         usage, *_CACHED_IN_INPUT
     )
@@ -286,7 +295,7 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     # Output: every provider bills reasoning as output, and counts it in the output, but
     # for the few that report it beside the output, which their total then shows. Gemini's
     # thoughts always are.
-    output_details = read(usage, "output_tokens_details", "completion_tokens_details")
+    output_details = read(usage, *_OUTPUT_DETAILS)
     reasoning = count(output_details, "reasoning_tokens", "thinking_tokens") or count(
         usage, *_REASONING
     )
@@ -320,7 +329,8 @@ def episode_from_messages(
     """Build a full :class:`~ek.agents.base.Episode` from a transcript (+ optional usage/state).
 
     ``output`` defaults to the last assistant text -- the agent's final answer. A ``usage``
-    that :func:`cost_from_usage` cannot read gives a warning and an episode without a cost.
+    that :func:`cost_from_usage` cannot read gives a warning and an episode without a cost
+    (nor ``latency_s``, which is part of it).
     """
     trajectory = trajectory_from_messages(messages)
     if output is None:
