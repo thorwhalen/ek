@@ -253,6 +253,7 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
         >>> c.input_tokens, c.cached_input_tokens, c.output_tokens, c.reasoning_tokens
         (20, 80, 5, 15)
     """
+
     def read(record, *names):
         """The first of ``names`` that ``record`` has a value for, or ``None``."""
         for name in names:
@@ -288,9 +289,7 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
 
     # Input: OpenAI's totals include the cached tokens (and so does whoever answers with
     # `prompt_tokens`), as do Gemini's; Anthropic's, Inspect's and Bedrock's leave them out.
-    cached = count(input_details, "cached_tokens") or count(
-        usage, *_CACHED_IN_INPUT
-    )
+    cached = count(input_details, "cached_tokens") or count(usage, *_CACHED_IN_INPUT)
     is_in_input = bool(cached) or read(usage, *_INPUTS_WITH_CACHE) is not None
     cached = cached or count(usage, *_CACHED_BESIDE_INPUT)
     if not is_in_input:
