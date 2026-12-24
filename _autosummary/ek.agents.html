@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=20522496"></script>
+    <script src="../_static/documentation_options.js?v=4fa33042"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.23" />
+  <meta name="docsearch:version" content="0.1.25" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1364,8 +1364,11 @@ simple literal works, the rich object works.</p>
 <dd><p>Build a <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> from a provider <code class="docutils literal notranslate"><span class="pre">usage</span></code> object or dict.</p>
 <p>Understands the OpenAI (<code class="docutils literal notranslate"><span class="pre">prompt_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">completion_tokens</span></code>, or <code class="docutils literal notranslate"><span class="pre">input_tokens</span></code>
 / <code class="docutils literal notranslate"><span class="pre">output_tokens</span></code>, with nested <code class="docutils literal notranslate"><span class="pre">*_details</span></code>), Anthropic (<code class="docutils literal notranslate"><span class="pre">input_tokens</span></code> /
-<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_read_input_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_creation_input_tokens</span></code>) and
-Inspect (<code class="docutils literal notranslate"><span class="pre">input_tokens_cache_read</span></code> / <code class="docutils literal notranslate"><span class="pre">input_tokens_cache_write</span></code>) spellings.</p>
+<code class="docutils literal notranslate"><span class="pre">output_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_read_input_tokens</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_creation_input_tokens</span></code>),
+Inspect (<code class="docutils literal notranslate"><span class="pre">input_tokens_cache_read</span></code> / <code class="docutils literal notranslate"><span class="pre">input_tokens_cache_write</span></code>), Gemini
+(<code class="docutils literal notranslate"><span class="pre">prompt_token_count</span></code> / <code class="docutils literal notranslate"><span class="pre">candidates_token_count</span></code>) and Bedrock (<code class="docutils literal notranslate"><span class="pre">inputTokens</span></code> /
+<code class="docutils literal notranslate"><span class="pre">outputTokens</span></code>) spellings. A record that has fields, but none of the known ones,
+raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names them; an empty record costs nothing.</p>
 <p>A <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Cost" title="ek.agents.base.Cost"><code class="xref py py-class docutils literal notranslate"><span class="pre">Cost</span></code></a> prices each kind of token on its own, so every token is
 put in one kind only: cached and reasoning tokens that the provider counts in its input
 and output totals are taken out of them. Tokens written to a cache count as input
@@ -1496,7 +1499,9 @@ zero would make a costly agent look free.</p>
 <dt class="sig sig-object py" id="ek.agents.episode_from_messages">
 <span class="sig-prename descclassname"><span class="pre">ek.agents.</span></span><span class="sig-name descname"><span class="pre">episode_from_messages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">messages</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">task_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">usage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latency_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/agents/bridge.html#episode_from_messages"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.agents.episode_from_messages" title="Link to this definition">#</a></dt>
 <dd><p>Build a full <a class="reference internal" href="ek.agents.base.html#ek.agents.base.Episode" title="ek.agents.base.Episode"><code class="xref py py-class docutils literal notranslate"><span class="pre">Episode</span></code></a> from a transcript (+ optional usage/state).</p>
-<p><code class="docutils literal notranslate"><span class="pre">output</span></code> defaults to the last assistant text – the agent’s final answer.</p>
+<p><code class="docutils literal notranslate"><span class="pre">output</span></code> defaults to the last assistant text – the agent’s final answer. A <code class="docutils literal notranslate"><span class="pre">usage</span></code>
+that <a class="reference internal" href="#ek.agents.cost_from_usage" title="ek.agents.cost_from_usage"><code class="xref py py-func docutils literal notranslate"><span class="pre">cost_from_usage()</span></code></a> cannot read gives a warning and an episode without a cost
+(nor <code class="docutils literal notranslate"><span class="pre">latency_s</span></code>, which is part of it).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="ek.agents.base.html#ek.agents.base.Episode" title="ek.agents.base.Episode"><code class="xref py py-class docutils literal notranslate"><span class="pre">Episode</span></code></a></span></p>

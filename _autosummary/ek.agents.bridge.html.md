@@ -84,8 +84,11 @@ Build a [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) from a provider `us
 
 Understands the OpenAI (`prompt_tokens` / `completion_tokens`, or `input_tokens`
 / `output_tokens`, with nested `*_details`), Anthropic (`input_tokens` /
-`output_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens`) and
-Inspect (`input_tokens_cache_read` / `input_tokens_cache_write`) spellings.
+`output_tokens` / `cache_read_input_tokens` / `cache_creation_input_tokens`),
+Inspect (`input_tokens_cache_read` / `input_tokens_cache_write`), Gemini
+(`prompt_token_count` / `candidates_token_count`) and Bedrock (`inputTokens` /
+`outputTokens`) spellings. A record that has fields, but none of the known ones,
+raises a `ValueError` that names them; an empty record costs nothing.
 
 A [`Cost`](ek.agents.base.html.md#ek.agents.base.Cost) prices each kind of token on its own, so every token is
 put in one kind only: cached and reasoning tokens that the provider counts in its input
@@ -113,7 +116,9 @@ tokens; what a provider charges for them above its input rate is not included.
 
 Build a full [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode) from a transcript (+ optional usage/state).
 
-`output` defaults to the last assistant text – the agent’s final answer.
+`output` defaults to the last assistant text – the agent’s final answer. A `usage`
+that [`cost_from_usage()`](#ek.agents.bridge.cost_from_usage) cannot read gives a warning and an episode without a cost
+(nor `latency_s`, which is part of it).
 
 * **Return type:**
   [`Episode`](ek.agents.base.html.md#ek.agents.base.Episode)
