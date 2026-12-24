@@ -192,6 +192,7 @@ _CACHE_WRITTEN = (
 )
 _REASONING = ("reasoning_tokens", "thoughts_token_count")
 _INPUT_OF_TOOLS = "tool_use_prompt_token_count"  # Gemini's own tools
+_THINKING = "thinking_tokens"  # in the details of the output
 _INPUT_DETAILS = ("input_tokens_details", "prompt_tokens_details")
 _OUTPUT_DETAILS = ("output_tokens_details", "completion_tokens_details")
 _KNOWN_USAGE_FIELDS = (
@@ -202,8 +203,7 @@ _KNOWN_USAGE_FIELDS = (
     *_CACHE_WRITTEN,
     *_REASONING,
     _INPUT_OF_TOOLS,
-    *_INPUT_DETAILS,
-    *_OUTPUT_DETAILS,
+    _THINKING,
 )
 
 
@@ -267,8 +267,15 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     def count(record, *names):
         return int(read(record, *names) or 0)
 
+    input_details = read(usage, *_INPUT_DETAILS)
+    output_details = read(usage, *_OUTPUT_DETAILS)
+
     # Asked by reading: an object may compute its fields, and not list them
-    if read(usage, *_KNOWN_USAGE_FIELDS) is None and (fields := _filled_fields(usage)):
+    is_known = any(
+        read(record, *_KNOWN_USAGE_FIELDS) is not None
+        for record in (usage, input_details, output_details)
+    )
+    if not is_known and (fields := _filled_fields(usage)):
         raise ValueError(
             "No known count of input or output tokens in this usage record, whose "
             f"fields are: {', '.join(map(str, fields))}"
@@ -281,7 +288,6 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
 
     # Input: OpenAI's totals include the cached tokens (and so does whoever answers with
     # `prompt_tokens`), as do Gemini's; Anthropic's, Inspect's and Bedrock's leave them out.
-    input_details = read(usage, *_INPUT_DETAILS)
     cached = count(input_details, "cached_tokens") or count(
         usage, *_CACHED_IN_INPUT
     )
@@ -295,8 +301,7 @@ def cost_from_usage(usage: Any, *, latency_s: Optional[float] = None) -> Cost:
     # Output: every provider bills reasoning as output, and counts it in the output, but
     # for the few that report it beside the output, which their total then shows. Gemini's
     # thoughts always are.
-    output_details = read(usage, *_OUTPUT_DETAILS)
-    reasoning = count(output_details, "reasoning_tokens", "thinking_tokens") or count(
+    reasoning = count(output_details, "reasoning_tokens", _THINKING) or count(
         usage, *_REASONING
     )
     counted = input_tokens + cached + output_total

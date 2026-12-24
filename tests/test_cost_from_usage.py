@@ -328,3 +328,8 @@ def test_a_record_of_details_only_is_known():
 def test_a_text_or_a_list_is_not_a_usage_record(usage):
     with pytest.raises(ValueError, match="it is a (list|str)"):
         cost_from_usage(usage)
+
+
+def test_details_without_a_known_count_are_refused():
+    with pytest.raises(ValueError, match="input_tokens_details"):
+        cost_from_usage({"input_tokens_details": {"text": 9}})
