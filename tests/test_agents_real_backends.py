@@ -6,6 +6,7 @@ or model here is a local fake (Inspect's ``mockllm/model``, a scripted LangChain
 canned Ragas/DeepEval judge): **no network, no API key, no cost**.
 """
 
+import datetime
 import importlib.util
 import os
 import typing
@@ -101,6 +102,54 @@ def test_deepeval_metrics_offline():
     for kind, kw in (("task_completion", {}), ("geval", {"criteria": "is it right"})):
         s = DeepEvalMetric(kind, model=CannedJudge(), async_mode=False, **kw)(ep, "done")
         assert 0.0 <= s.value <= 1.0
+
+
+@pytest.mark.skipif(not _has("deepeval"), reason="deepeval not installed")
+def test_deepeval_judge_reads_what_each_tool_returned():
+    os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "YES")
+    from deepeval.models.base_model import DeepEvalBaseLLM
+
+    from ek.agents import DeepEvalMetric
+
+    prompts = []
+
+    class RecordingJudge(DeepEvalBaseLLM):
+        def __init__(self):
+            super().__init__(model="recording")
+
+        def load_model(self):
+            return self
+
+        def generate(self, prompt, schema=None, **kw):
+            prompts.append(str(prompt))
+            return _fill(schema)
+
+        async def a_generate(self, prompt, schema=None, **kw):
+            return self.generate(prompt, schema=schema)
+
+        def get_model_name(self):
+            return "recording"
+
+    day = datetime.date(2026, 1, 2)
+    ep = Episode(task_id="t", output="done", trajectory=Trajectory([
+        Step("calculator", {"q": "6*7"}, observation="forty-two"),
+        Step("calendar", {}, observation={"day": day}),
+        Step("weather", {}, error="no route to host"),
+        Step("count", {}, observation=0),
+        Step("noop", {}),
+    ]))
+    metric = DeepEvalMetric("task_completion")
+    case = metric._real_case(metric._case_fields(ep, None), metric._case_args(ep, None))
+    assert [(c.name, c.output) for c in case.tools_called] == [
+        ("calculator", "forty-two"),
+        ("calendar", {"day": "2026-01-02"}),
+        ("weather", {"error": "no route to host"}),
+        ("count", 0),
+        ("noop", None),
+    ]
+    DeepEvalMetric("task_completion", model=RecordingJudge(), async_mode=False)(ep, None)
+    read = "\n".join(prompts)
+    assert "forty-two" in read and "2026-01-02" in read and "no route to host" in read
 
 
 @pytest.mark.skipif(not _has("ragas"), reason="ragas not installed")

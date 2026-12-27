@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import os
 import warnings
 from collections.abc import Mapping
@@ -453,12 +454,55 @@ def disable_deepeval_telemetry() -> None:
     os.environ.setdefault(DEEPEVAL_TELEMETRY_ENV, "YES")
 
 
+def _text(value: Any) -> str:
+    """``str(value)``, or the type's name for a value that cannot say itself."""
+    try:
+        return str(value)
+    except Exception:
+        return f"<{type(value).__name__}>"
+
+
+def _as_json(value: Any) -> Any:
+    """``value`` as plain JSON data; what JSON has no form for becomes its own text, which
+    keeps out what an object hides from its ``repr``.
+
+    A judge would read a NaN as ``null``, and DeepEval's logs refuse a dict holding an
+    object ``json.dumps`` does not know.
+
+    >>> _as_json({"n": 1, "at": 2j}), _as_json({(1, 2): "x"}), _as_json(float("nan"))
+    ({'n': 1, 'at': '2j'}, "{(1, 2): 'x'}", 'NaN')
+    """
+    try:
+        return json.loads(json.dumps(value, default=_text), parse_constant=str)
+    except Exception:  # a key that is no text, a cycle
+        return _text(value)
+
+
+def _tool_output(step: Any) -> Any:
+    """What the judge reads as a step's output: its observation, or its error said as one.
+
+    >>> from ek.agents.base import Step
+    >>> _tool_output(Step("add", observation=3)), _tool_output(Step("get", error="timeout"))
+    (3, {'error': 'timeout'})
+    """
+    observation = getattr(step, "observation", None)
+    error = getattr(step, "error", None)
+    if not error:
+        return _as_json(observation)
+    output = {"error": _text(error)}
+    if observation is not None and _text(observation) != output["error"]:
+        output["observation"] = _as_json(observation)
+    return output
+
+
 class DeepEvalMetric:
     """A DeepEval metric as an ek ``Metric`` over an :class:`~ek.agents.base.Episode`.
 
     ``score(episode, gold)`` builds a DeepEval ``LLMTestCase`` from the episode's output and
     tool calls (``gold`` is the expected output string, or a mapping with ``expected_output``
-    / ``expected_tools``) and returns DeepEval's score as an ek ``Score``.
+    / ``expected_tools``) and returns DeepEval's score as an ek ``Score``. The judge of
+    ``task_completion`` also reads what each tool returned, or its error; so does that of
+    ``geval`` when ``evaluation_params`` include ``tools_called``.
 
     ``tool_correctness`` is **recall-flavored** (divides by ``len(expected_tools)``), not F1:
     the label says so, and ``detail['flavor']`` records it.
@@ -510,7 +554,11 @@ class DeepEvalMetric:
 
     @requires_extra("agents", packages=["deepeval"])
     def _real_case(self, fields: dict, args: dict) -> Any:
-        """Build a real ``LLMTestCase``; tool calls carry their arguments as ``input_parameters``."""
+        """Build a real ``LLMTestCase`` from the tool names in ``fields`` and :meth:`_case_args`.
+
+        Arguments become each ``ToolCall``'s ``input_parameters``, what the tool returned its
+        ``output`` (left out when it returned nothing).
+        """
         disable_deepeval_telemetry()
         from deepeval.test_case import LLMTestCase, ToolCall
 
@@ -521,6 +569,9 @@ class DeepEvalMetric:
                     ToolCall(name=name, input_parameters=params or None)
                     for name, params in zip(fields[key], args.get(key, ()))
                 ]
+        for call, output in zip(fields["tools_called"], args.get("tool_outputs", ())):
+            if output is not None:
+                call.output = output
         return LLMTestCase(**fields)
 
     @staticmethod
@@ -543,9 +594,18 @@ class DeepEvalMetric:
         return out
 
     def _case_args(self, episode: Any, gold: Any) -> dict:
-        """The tool-call arguments that go with :meth:`_case_fields`' tool names (same order)."""
+        """What goes with :meth:`_case_fields`' tool names, in the same order: the arguments of
+        each call and, when any tool returned something, ``tool_outputs``.
+
+        Not for ``tool_correctness``: it compares calls, and some DeepEval versions count the
+        output as part of a call, which an expected call does not have.
+        """
         steps = getattr(getattr(episode, "trajectory", None), "steps", ())
         args = {"tools_called": [a for _, a in self._calls(steps)]}
+        if self.kind != "tool_correctness":
+            outputs = [_tool_output(step) for step in steps or ()]
+            if any(output is not None for output in outputs):
+                args["tool_outputs"] = outputs
         if isinstance(gold, Mapping) and "expected_tools" in gold:
             args["expected_tools"] = [a for _, a in self._calls(gold["expected_tools"])]
         return args
