@@ -135,12 +135,23 @@ def test_deepeval_judge_reads_what_each_tool_returned():
         Step("calculator", {"q": "6*7"}, observation="forty-two"),
         Step("calendar", {}, observation={"day": day}),
         Step("weather", {}, error="no route to host"),
+        Step("count", {}, observation=0),
+        Step("noop", {}),
     ]))
+    metric = DeepEvalMetric("task_completion")
+    case = metric._real_case(metric._case_fields(ep, None), metric._case_args(ep, None))
+    assert [(c.name, c.output) for c in case.tools_called] == [
+        ("calculator", "forty-two"),
+        ("calendar", {"day": "2026-01-02"}),
+        ("weather", {"error": "no route to host"}),
+        ("count", 0),
+        ("noop", None),
+    ]
     DeepEvalMetric("task_completion", model=RecordingJudge(), async_mode=False)(ep, None)
     read = "\n".join(prompts)
     assert "forty-two" in read and "2026-01-02" in read and "no route to host" in read
 
-    # the outputs do not change a score that compares names, and are safe in its logs
+    # a score that compares calls is not given the outputs
     s = DeepEvalMetric("tool_correctness")(ep, {"expected_tools": ["calculator", "calendar"]})
     assert s.value == 1.0
 

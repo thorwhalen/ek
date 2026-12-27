@@ -12,6 +12,7 @@ with ``mockllm/model``, deepeval 4.3.1, ragas 0.4.3, uqlm 0.6.7 -- all offline):
 - GEval gets the ``evaluation_params`` DeepEval >= 4 requires, with strings accepted.
 """
 
+import dataclasses
 import datetime
 import enum
 import importlib.util
@@ -280,8 +281,9 @@ def test_deepeval_case_args_carry_what_each_tool_returned():
         Step("get", {}, observation={"tries": 2}, error="timeout"),
         Step("get", {}, error="no route"),
         Step("find", {}, observation=[]),
+        Step("fine", {}, observation="ok", error=""),
     )
-    assert args["tools_called"] == [{"x": 1}, {}, {}, {}, {}, {}]
+    assert args["tools_called"] == [{"x": 1}, {}, {}, {}, {}, {}, {}]
     assert args["tool_outputs"] == [
         3,
         None,
@@ -289,11 +291,23 @@ def test_deepeval_case_args_carry_what_each_tool_returned():
         {"error": "timeout", "observation": {"tries": 2}},
         {"error": "no route"},
         [],
+        "ok",
     ]
 
 
 def test_deepeval_case_args_say_nothing_of_outputs_when_no_tool_returned_any():
     assert "tool_outputs" not in _case_args_of(Step("a", {}), Step("b", {"x": 1}))
+
+
+@dataclasses.dataclass
+class Forecast:
+    degrees: int
+    day: datetime.date
+
+
+class Unsayable:
+    def __str__(self):
+        raise RuntimeError("no text for this")
 
 
 def test_deepeval_tool_outputs_are_always_json():
@@ -306,8 +320,23 @@ def test_deepeval_tool_outputs_are_always_json():
         Step("b", {}, observation={(1, 2): "x"}),
         Step("c", {}, observation=loop),
         Step("d", {}, observation="plain"),
+        Step("e", {}, observation=float("nan")),
+        Step("f", {}, observation=Forecast(18, day)),
+        Step("g", {}, observation=Unsayable()),
+        Step("h", {}, observation=day, error="late"),
     )
-    json.dumps(args["tool_outputs"])
+    json.dumps(args["tool_outputs"], allow_nan=False)
     assert args["tool_outputs"][0] == {"day": "2026-01-02"}
     assert args["tool_outputs"][1] == "{(1, 2): 'x'}"
-    assert args["tool_outputs"][3] == "plain"
+    assert args["tool_outputs"][3:] == [
+        "plain",
+        "NaN",
+        {"degrees": 18, "day": "2026-01-02"},
+        "<Unsayable>",
+        {"error": "late", "observation": "2026-01-02"},
+    ]
+
+
+def test_deepeval_tool_correctness_is_not_given_outputs():
+    ep = Episode(task_id="t", output="x", trajectory=Trajectory([Step("a", {}, observation=1)]))
+    assert DeepEvalMetric("tool_correctness")._case_args(ep, None) == {"tools_called": [{}]}

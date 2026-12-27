@@ -29,6 +29,7 @@ Example (a fake backend, no extra needed):
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import inspect
 import json
 import os
@@ -454,18 +455,37 @@ def disable_deepeval_telemetry() -> None:
     os.environ.setdefault(DEEPEVAL_TELEMETRY_ENV, "YES")
 
 
+def _text(value: Any) -> str:
+    """``str(value)``, or the type's name for a value that cannot say itself."""
+    try:
+        return str(value)
+    except Exception:
+        return f"<{type(value).__name__}>"
+
+
+def _fields_or_text(value: Any) -> Any:
+    """What ``json.dumps`` is given for an object it does not know: its fields, else its text."""
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
+    dump = getattr(value, "model_dump", None)  # pydantic
+    return dump() if callable(dump) and not isinstance(value, type) else _text(value)
+
+
 def _as_json(value: Any) -> Any:
-    """``value`` as plain JSON data: what JSON has no form for becomes its ``str``.
+    """``value`` as plain JSON data; what JSON has no form for becomes text.
 
-    DeepEval writes a tool's output with ``json.dumps`` in its logs, which refuses the rest.
+    A judge would read a NaN as ``null``, and DeepEval's logs refuse a dict holding an
+    object ``json.dumps`` does not know.
 
-    >>> _as_json({"n": 1, "at": 2j}), _as_json({(1, 2): "x"})
-    ({'n': 1, 'at': '2j'}, "{(1, 2): 'x'}")
+    >>> _as_json({"n": 1, "at": 2j}), _as_json({(1, 2): "x"}), _as_json(float("nan"))
+    ({'n': 1, 'at': '2j'}, "{(1, 2): 'x'}", 'NaN')
     """
     try:
-        return json.loads(json.dumps(value, default=str))
-    except (TypeError, ValueError, RecursionError):  # a key that is no text, a cycle
-        return str(value)
+        return json.loads(
+            json.dumps(value, default=_fields_or_text), parse_constant=str
+        )
+    except Exception:  # a key that is no text, a cycle, an object that fails to dump
+        return _text(value)
 
 
 def _tool_output(step: Any) -> Any:
@@ -477,10 +497,10 @@ def _tool_output(step: Any) -> Any:
     """
     observation = getattr(step, "observation", None)
     error = getattr(step, "error", None)
-    if error is None:
+    if not error:
         return _as_json(observation)
-    output = {"error": str(error)}
-    if observation is not None and str(observation) != output["error"]:
+    output = {"error": _text(error)}
+    if observation is not None and _text(observation) != output["error"]:
         output["observation"] = _as_json(observation)
     return output
 
@@ -489,8 +509,9 @@ class DeepEvalMetric:
     """A DeepEval metric as an ek ``Metric`` over an :class:`~ek.agents.base.Episode`.
 
     ``score(episode, gold)`` builds a DeepEval ``LLMTestCase`` from the episode's output and
-    tool calls, with what each tool returned or its error (``gold`` is the expected output string, or a mapping with ``expected_output``
-    / ``expected_tools``) and returns DeepEval's score as an ek ``Score``.
+    tool calls (``gold`` is the expected output string, or a mapping with ``expected_output``
+    / ``expected_tools``) and returns DeepEval's score as an ek ``Score``. The judge of
+    ``task_completion`` and ``geval`` is also given what each tool returned, or its error.
 
     ``tool_correctness`` is **recall-flavored** (divides by ``len(expected_tools)``), not F1:
     the label says so, and ``detail['flavor']`` records it.
@@ -583,12 +604,17 @@ class DeepEvalMetric:
 
     def _case_args(self, episode: Any, gold: Any) -> dict:
         """What goes with :meth:`_case_fields`' tool names, in the same order: the arguments of
-        each call and, when any tool returned something, ``tool_outputs``."""
+        each call and, when any tool returned something, ``tool_outputs``.
+
+        Not for ``tool_correctness``: it compares calls, and some DeepEval versions count the
+        output as part of a call, which an expected call does not have.
+        """
         steps = getattr(getattr(episode, "trajectory", None), "steps", ())
         args = {"tools_called": [a for _, a in self._calls(steps)]}
-        outputs = [_tool_output(step) for step in steps or ()]
-        if any(output is not None for output in outputs):
-            args["tool_outputs"] = outputs
+        if self.kind != "tool_correctness":
+            outputs = [_tool_output(step) for step in steps or ()]
+            if any(output is not None for output in outputs):
+                args["tool_outputs"] = outputs
         if isinstance(gold, Mapping) and "expected_tools" in gold:
             args["expected_tools"] = [a for _, a in self._calls(gold["expected_tools"])]
         return args
