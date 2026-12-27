@@ -744,6 +744,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
@@ -1179,6 +1180,47 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_text</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``str(value)``, or the type's name for a value that cannot say itself."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"&lt;</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">&gt;"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_json</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``value`` as plain JSON data; what JSON has no form for becomes its own text, which</span>
+<span class="sd">    keeps out what an object hides from its ``repr``.</span>
+
+<span class="sd">    A judge would read a NaN as ``null``, and DeepEval's logs refuse a dict holding an</span>
+<span class="sd">    object ``json.dumps`` does not know.</span>
+
+<span class="sd">    &gt;&gt;&gt; _as_json({"n": 1, "at": 2j}), _as_json({(1, 2): "x"}), _as_json(float("nan"))</span>
+<span class="sd">    ({'n': 1, 'at': '2j'}, "{(1, 2): 'x'}", 'NaN')</span>
+<span class="sd">    """</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">_text</span><span class="p">),</span> <span class="n">parse_constant</span><span class="o">=</span><span class="nb">str</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># a key that is no text, a cycle</span>
+        <span class="k">return</span> <span class="n">_text</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_tool_output</span><span class="p">(</span><span class="n">step</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""What the judge reads as a step's output: its observation, or its error said as one.</span>
+
+<span class="sd">    &gt;&gt;&gt; from ek.agents.base import Step</span>
+<span class="sd">    &gt;&gt;&gt; _tool_output(Step("add", observation=3)), _tool_output(Step("get", error="timeout"))</span>
+<span class="sd">    (3, {'error': 'timeout'})</span>
+<span class="sd">    """</span>
+    <span class="n">observation</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="s2">"observation"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">error</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">step</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">_as_json</span><span class="p">(</span><span class="n">observation</span><span class="p">)</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"error"</span><span class="p">:</span> <span class="n">_text</span><span class="p">(</span><span class="n">error</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="n">observation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_text</span><span class="p">(</span><span class="n">observation</span><span class="p">)</span> <span class="o">!=</span> <span class="n">output</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]:</span>
+        <span class="n">output</span><span class="p">[</span><span class="s2">"observation"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_as_json</span><span class="p">(</span><span class="n">observation</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">output</span>
+
+
 <div class="viewcode-block" id="DeepEvalMetric">
 <a class="viewcode-back" href="../../../_autosummary/ek.agents.wrappers.html#ek.agents.DeepEvalMetric">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">DeepEvalMetric</span><span class="p">:</span>
@@ -1186,7 +1228,9 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    ``score(episode, gold)`` builds a DeepEval ``LLMTestCase`` from the episode's output and</span>
 <span class="sd">    tool calls (``gold`` is the expected output string, or a mapping with ``expected_output``</span>
-<span class="sd">    / ``expected_tools``) and returns DeepEval's score as an ek ``Score``.</span>
+<span class="sd">    / ``expected_tools``) and returns DeepEval's score as an ek ``Score``. The judge of</span>
+<span class="sd">    ``task_completion`` also reads what each tool returned, or its error; so does that of</span>
+<span class="sd">    ``geval`` when ``evaluation_params`` include ``tools_called``.</span>
 
 <span class="sd">    ``tool_correctness`` is **recall-flavored** (divides by ``len(expected_tools)``), not F1:</span>
 <span class="sd">    the label says so, and ``detail['flavor']`` records it.</span>
@@ -1238,7 +1282,11 @@ window.runMermaid = runMermaid;</script>
 
     <span class="nd">@requires_extra</span><span class="p">(</span><span class="s2">"agents"</span><span class="p">,</span> <span class="n">packages</span><span class="o">=</span><span class="p">[</span><span class="s2">"deepeval"</span><span class="p">])</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_real_case</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Build a real ``LLMTestCase``; tool calls carry their arguments as ``input_parameters``."""</span>
+<span class="w">        </span><span class="sd">"""Build a real ``LLMTestCase`` from the tool names in ``fields`` and :meth:`_case_args`.</span>
+
+<span class="sd">        Arguments become each ``ToolCall``'s ``input_parameters``, what the tool returned its</span>
+<span class="sd">        ``output`` (left out when it returned nothing).</span>
+<span class="sd">        """</span>
         <span class="n">disable_deepeval_telemetry</span><span class="p">()</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">deepeval.test_case</span><span class="w"> </span><span class="kn">import</span> <span class="n">LLMTestCase</span><span class="p">,</span> <span class="n">ToolCall</span>
 
@@ -1249,6 +1297,9 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">ToolCall</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">input_parameters</span><span class="o">=</span><span class="n">params</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
                     <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">params</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">()))</span>
                 <span class="p">]</span>
+        <span class="k">for</span> <span class="n">call</span><span class="p">,</span> <span class="n">output</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="s2">"tools_called"</span><span class="p">],</span> <span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tool_outputs"</span><span class="p">,</span> <span class="p">())):</span>
+            <span class="k">if</span> <span class="n">output</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">call</span><span class="o">.</span><span class="n">output</span> <span class="o">=</span> <span class="n">output</span>
         <span class="k">return</span> <span class="n">LLMTestCase</span><span class="p">(</span><span class="o">**</span><span class="n">fields</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
@@ -1271,9 +1322,18 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">out</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_case_args</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">episode</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">gold</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The tool-call arguments that go with :meth:`_case_fields`' tool names (same order)."""</span>
+<span class="w">        </span><span class="sd">"""What goes with :meth:`_case_fields`' tool names, in the same order: the arguments of</span>
+<span class="sd">        each call and, when any tool returned something, ``tool_outputs``.</span>
+
+<span class="sd">        Not for ``tool_correctness``: it compares calls, and some DeepEval versions count the</span>
+<span class="sd">        output as part of a call, which an expected call does not have.</span>
+<span class="sd">        """</span>
         <span class="n">steps</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">episode</span><span class="p">,</span> <span class="s2">"trajectory"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="s2">"steps"</span><span class="p">,</span> <span class="p">())</span>
         <span class="n">args</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tools_called"</span><span class="p">:</span> <span class="p">[</span><span class="n">a</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">(</span><span class="n">steps</span><span class="p">)]}</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">kind</span> <span class="o">!=</span> <span class="s2">"tool_correctness"</span><span class="p">:</span>
+            <span class="n">outputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">_tool_output</span><span class="p">(</span><span class="n">step</span><span class="p">)</span> <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span> <span class="ow">or</span> <span class="p">()]</span>
+            <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">output</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">output</span> <span class="ow">in</span> <span class="n">outputs</span><span class="p">):</span>
+                <span class="n">args</span><span class="p">[</span><span class="s2">"tool_outputs"</span><span class="p">]</span> <span class="o">=</span> <span class="n">outputs</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">gold</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"expected_tools"</span> <span class="ow">in</span> <span class="n">gold</span><span class="p">:</span>
             <span class="n">args</span><span class="p">[</span><span class="s2">"expected_tools"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_calls</span><span class="p">(</span><span class="n">gold</span><span class="p">[</span><span class="s2">"expected_tools"</span><span class="p">])]</span>
         <span class="k">return</span> <span class="n">args</span>

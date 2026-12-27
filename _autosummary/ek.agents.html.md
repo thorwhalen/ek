@@ -193,7 +193,9 @@ A DeepEval metric as an ek `Metric` over an [`Episode`](ek.agents.base.html.md#e
 
 `score(episode, gold)` builds a DeepEval `LLMTestCase` from the episode’s output and
 tool calls (`gold` is the expected output string, or a mapping with `expected_output`
-/ `expected_tools`) and returns DeepEval’s score as an ek `Score`.
+/ `expected_tools`) and returns DeepEval’s score as an ek `Score`. The judge of
+`task_completion` also reads what each tool returned, or its error; so does that of
+`geval` when `evaluation_params` include `tools_called`.
 
 `tool_correctness` is **recall-flavored** (divides by `len(expected_tools)`), not F1:
 the label says so, and `detail['flavor']` records it.
