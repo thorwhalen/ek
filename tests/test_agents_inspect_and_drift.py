@@ -12,8 +12,10 @@ with ``mockllm/model``, deepeval 4.3.1, ragas 0.4.3, uqlm 0.6.7 -- all offline):
 - GEval gets the ``evaluation_params`` DeepEval >= 4 requires, with strings accepted.
 """
 
+import datetime
 import enum
 import importlib.util
+import json
 import sys
 import types
 import warnings
@@ -260,3 +262,52 @@ def test_geval_kwargs_fill_deepeval4_params():
     # DeepEval < 4 called the enum LLMTestCaseParams.
     old = types.SimpleNamespace(LLMTestCaseParams=SingleTurnParams)
     assert _geval_kwargs({}, old)["evaluation_params"][0] is SingleTurnParams.INPUT
+
+
+# -- what each tool returned reaches DeepEval's judge (#59) ---------------------------
+
+
+def _case_args_of(*steps):
+    ep = Episode(task_id="t", output="x", trajectory=Trajectory(list(steps)))
+    return DeepEvalMetric("task_completion")._case_args(ep, None)
+
+
+def test_deepeval_case_args_carry_what_each_tool_returned():
+    args = _case_args_of(
+        Step("add", {"x": 1}, observation=3),
+        Step("noop", {}),
+        Step("get", {}, observation="404", error="404"),
+        Step("get", {}, observation={"tries": 2}, error="timeout"),
+        Step("get", {}, error="no route"),
+        Step("find", {}, observation=[]),
+    )
+    assert args["tools_called"] == [{"x": 1}, {}, {}, {}, {}, {}]
+    assert args["tool_outputs"] == [
+        3,
+        None,
+        {"error": "404"},
+        {"error": "timeout", "observation": {"tries": 2}},
+        {"error": "no route"},
+        [],
+    ]
+
+
+def test_deepeval_case_args_say_nothing_of_outputs_when_no_tool_returned_any():
+    assert "tool_outputs" not in _case_args_of(Step("a", {}), Step("b", {"x": 1}))
+
+
+def test_deepeval_tool_outputs_are_always_json():
+    """DeepEval writes them as JSON in its prompts and logs; what is not JSON becomes text."""
+    loop = []
+    loop.append(loop)
+    day = datetime.date(2026, 1, 2)
+    args = _case_args_of(
+        Step("a", {}, observation={"day": day}),
+        Step("b", {}, observation={(1, 2): "x"}),
+        Step("c", {}, observation=loop),
+        Step("d", {}, observation="plain"),
+    )
+    json.dumps(args["tool_outputs"])
+    assert args["tool_outputs"][0] == {"day": "2026-01-02"}
+    assert args["tool_outputs"][1] == "{(1, 2): 'x'}"
+    assert args["tool_outputs"][3] == "plain"
