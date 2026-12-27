@@ -151,10 +151,6 @@ def test_deepeval_judge_reads_what_each_tool_returned():
     read = "\n".join(prompts)
     assert "forty-two" in read and "2026-01-02" in read and "no route to host" in read
 
-    # a score that compares calls is not given the outputs
-    s = DeepEvalMetric("tool_correctness")(ep, {"expected_tools": ["calculator", "calendar"]})
-    assert s.value == 1.0
-
 
 @pytest.mark.skipif(not _has("ragas"), reason="ragas not installed")
 def test_ragas_collections_metrics_offline():

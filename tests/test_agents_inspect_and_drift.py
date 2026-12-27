@@ -303,6 +303,7 @@ def test_deepeval_case_args_say_nothing_of_outputs_when_no_tool_returned_any():
 class Forecast:
     degrees: int
     day: datetime.date
+    token: str = dataclasses.field(default="hidden", repr=False)
 
 
 class Unsayable:
@@ -331,7 +332,7 @@ def test_deepeval_tool_outputs_are_always_json():
     assert args["tool_outputs"][3:] == [
         "plain",
         "NaN",
-        {"degrees": 18, "day": "2026-01-02"},
+        "Forecast(degrees=18, day=datetime.date(2026, 1, 2))",
         "<Unsayable>",
         {"error": "late", "observation": "2026-01-02"},
     ]

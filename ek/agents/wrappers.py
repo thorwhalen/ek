@@ -29,7 +29,6 @@ Example (a fake backend, no extra needed):
 from __future__ import annotations
 
 import asyncio
-import dataclasses
 import inspect
 import json
 import os
@@ -463,16 +462,9 @@ def _text(value: Any) -> str:
         return f"<{type(value).__name__}>"
 
 
-def _fields_or_text(value: Any) -> Any:
-    """What ``json.dumps`` is given for an object it does not know: its fields, else its text."""
-    if dataclasses.is_dataclass(value) and not isinstance(value, type):
-        return {f.name: getattr(value, f.name) for f in dataclasses.fields(value)}
-    dump = getattr(value, "model_dump", None)  # pydantic
-    return dump() if callable(dump) and not isinstance(value, type) else _text(value)
-
-
 def _as_json(value: Any) -> Any:
-    """``value`` as plain JSON data; what JSON has no form for becomes text.
+    """``value`` as plain JSON data; what JSON has no form for becomes its own text, which
+    keeps out what an object hides from its ``repr``.
 
     A judge would read a NaN as ``null``, and DeepEval's logs refuse a dict holding an
     object ``json.dumps`` does not know.
@@ -481,10 +473,8 @@ def _as_json(value: Any) -> Any:
     ({'n': 1, 'at': '2j'}, "{(1, 2): 'x'}", 'NaN')
     """
     try:
-        return json.loads(
-            json.dumps(value, default=_fields_or_text), parse_constant=str
-        )
-    except Exception:  # a key that is no text, a cycle, an object that fails to dump
+        return json.loads(json.dumps(value, default=_text), parse_constant=str)
+    except Exception:  # a key that is no text, a cycle
         return _text(value)
 
 
@@ -511,7 +501,8 @@ class DeepEvalMetric:
     ``score(episode, gold)`` builds a DeepEval ``LLMTestCase`` from the episode's output and
     tool calls (``gold`` is the expected output string, or a mapping with ``expected_output``
     / ``expected_tools``) and returns DeepEval's score as an ek ``Score``. The judge of
-    ``task_completion`` and ``geval`` is also given what each tool returned, or its error.
+    ``task_completion`` also reads what each tool returned, or its error; so does that of
+    ``geval`` when ``evaluation_params`` include ``tools_called``.
 
     ``tool_correctness`` is **recall-flavored** (divides by ``len(expected_tools)``), not F1:
     the label says so, and ``detail['flavor']`` records it.
