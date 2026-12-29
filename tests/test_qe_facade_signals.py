@@ -162,6 +162,29 @@ def test_a_signal_with_its_own_call_does_not_inherit_the_flags(signal):
     assert report.raw_signals == {"signal_0": 0.0, "signal_1": 0.0}
 
 
+class _Named(VerifierSignal):
+    name = "mine"
+
+
+class _NamedOwnCall(_Named):
+    __call__ = _OwnCall.__call__
+
+
+@pytest.mark.parametrize("signal", [_NamedOwnCall([]), _Proxy(_Named([]))])
+def test_a_name_that_is_not_eks_is_inherited(signal):
+    report = estimate_quality(FieldEstimate("79927398710"), signals=[signal])
+    assert report.raw_signals == {"mine": 0.0}
+
+
+def test_every_score_of_a_mapping_is_kept():
+    def several(estimate):
+        return {"verifier": 0.7, "verifier_2": 0.3}
+
+    signals = [VerifierSignal([checksum_validator("luhn")]), several]
+    report = estimate_quality(FieldEstimate("79927398710"), signals=signals)
+    assert report.raw_signals == {"verifier": 0.0, "verifier_2": 0.3, "verifier_3": 0.7}
+
+
 def _verifier_function(estimate):
     return 1.0
 

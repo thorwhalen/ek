@@ -247,7 +247,10 @@ def _run_signals(
             out = sig(arg, spec=spec) if _asks(sig, "wants_spec") else sig(arg)
             out = dict(out) if isinstance(out, Mapping) else {name: float(out)}
             avoid = taken if wants_value else kept
-            out = {_unused_name(key, avoid): score for key, score in out.items()}
+            out = {
+                _unused_name(key, avoid | (out.keys() - {key})): score
+                for key, score in out.items()
+            }
         except Exception as exc:  # keep the pipeline alive, but leave a trace
             failures.append({"signal": name, "error": repr(exc)})
             warnings.warn(
@@ -290,16 +293,21 @@ def _asks(signal: Any, flag: str) -> bool:
     return _own_attribute(signal, flag) is True
 
 
+#: The names of ek's own signals.
+_EK_SIGNAL_NAMES = ("verifier", "logprob", "intrinsic", "agreement", "uqlm_consistency")
+
+
 def _signal_name(signal: Any, *, default: str) -> Any:
     """The name a signal's score is recorded under.
 
-    A custom signal derived from one of ek's own is not named after it.
+    A custom signal derived from one of ek's own (its ``__call__`` replaced, or behind a
+    proxy) is not named after it.
     """
+    name = getattr(signal, "name", getattr(signal, "__name__", default))
     derived = getattr(signal, "wants_value", False) is True
-    if derived and not _asks(signal, "wants_value"):
-        name = _own_attribute(signal, "name")
-        return default if name is None else name
-    return getattr(signal, "name", getattr(signal, "__name__", default))
+    if derived and not _asks(signal, "wants_value") and name in _EK_SIGNAL_NAMES:
+        return _own_attribute(signal, "name") or default
+    return name
 
 
 def _unused_name(name: str, taken: set) -> str:
