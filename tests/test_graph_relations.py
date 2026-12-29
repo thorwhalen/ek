@@ -71,6 +71,20 @@ def test_a_predicted_edge_to_an_undeclared_node_scores_as_a_mistake():
     assert report.n == 2 and report.scores[1].value == 0.0 < report.aggregate
 
 
+def test_an_undeclared_node_never_matches_an_untyped_one():
+    gold = TypedGraph([TypedNode("a", ""), TypedNode("b", "")], [TypedEdge("a", "b")])
+    undeclared = TypedGraph((), gold.edges)
+    assert TypedGraphMetric()(gold, gold).value == 0.0
+    assert TypedGraphMetric()(undeclared, gold).value > 0.5
+
+
+def test_a_weights_callable_is_not_asked_about_an_undeclared_node():
+    table = {"person": 1.0, "firm": 1.0, "owns": 2.0, "name": 1.0}
+    metric = TypedGraphMetric(weights=lambda g, ref: table[ref.field or ref.name])
+    dangling = TypedGraph(NODES, [TypedEdge("a", "b", "owns"), TypedEdge("a", "z", "owns")])
+    assert metric(dangling, _graph("owns")).detail["raw_distance"] == 3.0
+
+
 def test_a_gold_edge_to_an_undeclared_node_is_refused_by_name():
     gold = TypedGraph(NODES, [TypedEdge("a", "zz", "owns")])
     with pytest.raises(ValueError, match="gold graph.*'zz'"):

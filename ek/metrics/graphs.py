@@ -93,7 +93,8 @@ class TypedGraph:
 
         All relations from one node to another share one edge: its ``types`` attribute
         is the tuple of their distinct types, in order (``type`` is the last of them).
-        A node that only an edge names is there too, with type ``""`` and no fields.
+        A node that only an edge names is there too, with type ``""``, no fields and
+        ``declared=False``.
         """
         import networkx as nx
 
@@ -101,13 +102,18 @@ class TypedGraph:
         for n in self.nodes:
             g.add_node(n.node_id, type=n.node_type, fields=dict(n.fields))
         for node_id in self.undeclared_nodes():
-            g.add_node(node_id, type="", fields={})
+            g.add_node(node_id, type="", fields={}, declared=False)
         types: dict = {}  # (src, dst) -> its relation types, as an ordered set
         for e in self.edges:
             types.setdefault((e.src, e.dst), {})[e.edge_type] = None
         for (src, dst), ts in types.items():
             g.add_edge(src, dst, type=tuple(ts)[-1], types=tuple(ts))
         return g
+
+
+#: What a predicted node costs that an edge names and the graph does not declare. It
+#: has no type, so neither the schema nor a ``weights`` callable is asked.
+UNDECLARED_NODE_COST = 1.0
 
 
 def _cost_resolvers(grammar: Optional[GraphGrammar], weights: Optional[CostWeight]):
@@ -174,8 +180,9 @@ class TypedGraphMetric:
     """Cost-weighted, type-aware typed-graph edit distance as a :class:`~ek.base.Metric`.
 
     Several relations of different types between the same two nodes each count. An edge
-    to a node the *prediction* never declares is scored as a mistake (an extra, untyped
-    node); in the *gold* graph it is an error in the reference and raises ``ValueError``.
+    to a node the *prediction* never declares is scored as a mistake: an extra node that
+    matches none, at :data:`UNDECLARED_NODE_COST`. In the *gold* graph it is an error in
+    the reference and raises ``ValueError``.
 
     Args:
         grammar: Layer-A :class:`~ek.base.GraphGrammar` supplying cost weights (may
@@ -229,12 +236,15 @@ class TypedGraphMetric:
             return _apply(norm, va) == _apply(norm, vb)
 
         def node_mass(attrs: Mapping) -> float:
+            if not attrs.get("declared", True):
+                return UNDECLARED_NODE_COST
             t = attrs["type"]
             return node_cost(t) + sum(field_cost(t, f) for f in attrs["fields"])
 
         def node_subst(a: Mapping, b: Mapping) -> float:
             ta, tb = a["type"], b["type"]
-            if ta != tb:  # incompatible types: a full relabel (delete + insert)
+            declared = a.get("declared", True) and b.get("declared", True)
+            if ta != tb or not declared:  # a full relabel (delete + insert)
                 return node_mass(a) + node_mass(b)
             fa, fb = a["fields"], b["fields"]
             return sum(

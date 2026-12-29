@@ -43,6 +43,9 @@ def test_text_line_records_are_not_a_table(raw):
         ([["a", None, "b"], [1, 2.5, "c"]], [["a", "b"], ["1", "2.5", "c"]]),
         ([[], ["a"]], [[], ["a"]]),
         ({"tables": [[["a"]], [["b"]]]}, [["a"]]),
+        ({"tables": [[["a"]], [[["x", "y"]], ["z"]]]}, [["a"]]),
+        ({"tables": [[[["x", "y"]], ["z"]], [["a"]]]}, [["a"]]),
+        ([["a", "b"], ["1", []]], [["a", "b"], ["1", "[]"]]),
     ],
 )
 def test_a_grid_of_plain_cells_is_still_a_table(raw, texts):
