@@ -129,6 +129,11 @@ class SpanF1Metric:
                 f"{tagging_scheme!r}"
             )
         self.tagging_scheme = tagging_scheme
+        # The scheme is part of the name: F1s under two schemes are not comparable.
+        variant = self.scheme.value
+        if self.scheme is MatchScheme.SEQEVAL_STRICT and tagging_scheme != "IOB2":
+            variant = f"{variant}:{tagging_scheme}"
+        self.name = f"span_f1[{variant}]"
 
     def __call__(
         self, pred: Any, gold: Any, *, grammar: Optional[GraphGrammar] = None
@@ -230,7 +235,7 @@ class SpanF1Metric:
             precision=precision,
             recall=recall,
             f1=f1,
-            metric=f"span_f1[{self.scheme.value}]",
+            metric=self.name,
             detail={
                 "backend": "nervaluate",
                 "scheme": self.scheme.value,
@@ -254,7 +259,7 @@ class SpanF1Metric:
             precision=precision,
             recall=recall,
             f1=f1,
-            metric=f"span_f1[{self.scheme.value}]",
+            metric=self.name,
             detail={
                 "scheme": self.scheme.value,
                 "tp": tp,

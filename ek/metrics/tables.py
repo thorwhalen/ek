@@ -264,6 +264,7 @@ class TedsMetric:
 
     def __init__(self, *, structure_only: bool = False):
         self.structure_only = structure_only
+        self.name = "teds_struct" if structure_only else "teds"
 
     @requires_extra("metrics", packages=["apted"])
     def __call__(
@@ -293,7 +294,7 @@ class TedsMetric:
         similarity = 1.0 - (dist / denom) if denom else 1.0
         return Score(
             value=similarity,
-            metric="teds_struct" if self.structure_only else "teds",
+            metric=self.name,
             detail={
                 "edit_distance": dist,
                 "max_nodes": denom,
@@ -464,6 +465,7 @@ class GritsMetric:
 
     def __init__(self, *, structure_only: bool = False):
         self.structure_only = structure_only
+        self.name = "grits_top" if structure_only else "grits_con"
 
     def __call__(
         self, pred: Any, gold: Any, *, grammar: Optional[GraphGrammar] = None
@@ -485,7 +487,7 @@ class GritsMetric:
             precision=precision,
             recall=recall,
             f1=f1,
-            metric="grits_top" if self.structure_only else "grits_con",
+            metric=self.name,
             detail={
                 "overlap": overlap,
                 "n_pred": n_pred,
