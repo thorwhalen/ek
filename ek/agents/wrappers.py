@@ -200,6 +200,7 @@ class UqlmConsistencySignal:
     """
 
     name = "uqlm_consistency"
+    wants_value = True  # estimate_quality passes the prompt, not its FieldEstimate
 
     def __init__(
         self,
@@ -316,6 +317,8 @@ class RagasSignal:
         >>> RagasSignal(Fake())({"question": "q", "answer": "a", "contexts": ["c"]})
         0.5
     """
+
+    wants_value = True  # estimate_quality passes the sample, not its FieldEstimate
 
     def __init__(
         self,

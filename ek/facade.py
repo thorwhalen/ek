@@ -170,10 +170,10 @@ def evaluate(
     )
 
 
-def _accepts(fn: Any, parameter: str) -> bool:
-    """Whether ``fn`` names ``parameter`` in its signature (``group``, ``spec``)."""
+def _accepts_group(fn: Any) -> bool:
+    """Whether a calibrator/policy accepts a keyword-only ``group`` (Mondrian-aware)."""
     try:
-        return parameter in inspect.signature(fn).parameters
+        return "group" in inspect.signature(fn).parameters
     except (TypeError, ValueError):
         return False
 
@@ -186,7 +186,7 @@ def _calibrate(calibrator, raw: Optional[float], group: Any):
     """
     if calibrator is None or raw is None:
         return raw, False
-    if group is not None and _accepts(calibrator, "group"):
+    if group is not None and _accepts_group(calibrator):
         return calibrator(raw, group=group), True
     return calibrator(raw), True
 
@@ -195,7 +195,7 @@ def _decide(policy, confidence: Optional[float], group: Any):
     """Apply a decision policy (passing ``group`` to a Mondrian one) -> a Decision."""
     if policy is None or confidence is None:
         return None
-    if group is not None and _accepts(policy, "group"):
+    if group is not None and _accepts_group(policy):
         return policy(confidence, group=group)
     return policy(confidence)
 
@@ -220,26 +220,28 @@ def _run_signals(
 ) -> None:
     """Call each injected signal; merge its output, *recording* any failure.
 
-    A signal is called on the **value** of ``target`` (a :class:`~ek.base.FieldEstimate`
-    or the value itself). One that needs the whole estimate says so with an attribute
-    ``wants_estimate = True``. A signal whose signature names ``spec`` also receives the
-    field's :class:`~ek.base.FieldSpec`.
+    A signal is called on ``target`` as given: a bare value, or the
+    :class:`~ek.base.FieldEstimate`. One with an attribute ``wants_value = True`` (every
+    shipped signal) always receives the value, and one with ``wants_spec = True`` also
+    the field's :class:`~ek.base.FieldSpec`, as ``spec=``.
 
-    Two signals of one name both keep their score: the second is recorded as
-    ``<name>_2``. ``reserved`` holds names the caller fills in itself.
+    Two signals of one name that each return a number both keep it: the second is
+    recorded as ``<name>_2``. ``reserved`` holds names the caller fills in itself. A
+    signal replaces a score of its name that ``raw_signals`` came with (so that running
+    again adds nothing), and warns when the two differ.
 
     A failing signal must not abort the pipeline (the others still run), but it is
     not swallowed silently: its name and error are appended to ``failures`` (surfaced
     in the report's provenance) and a warning is emitted.
     """
     value = target.value if isinstance(target, FieldEstimate) else target
+    given = dict(raw_signals)
     taken = set(reserved)
     for i, sig in enumerate(signals):
         name = getattr(sig, "name", getattr(sig, "__name__", f"signal_{i}"))
         try:
-            arg = target if getattr(sig, "wants_estimate", False) else value
-            pass_spec = spec is not None and _accepts(sig, "spec")
-            out = sig(arg, spec=spec) if pass_spec else sig(arg)
+            arg = value if getattr(sig, "wants_value", False) else target
+            out = sig(arg, spec=spec) if getattr(sig, "wants_spec", False) else sig(arg)
             if isinstance(out, Mapping):
                 raw_signals.update(out)
                 taken.update(out)
@@ -247,6 +249,13 @@ def _run_signals(
                 name = _unused_name(name, taken)
                 raw_signals[name] = float(out)
                 taken.add(name)
+                if name in given and given[name] != raw_signals[name]:
+                    warnings.warn(
+                        f"estimate_quality: signal {name!r} gave {raw_signals[name]} "
+                        f"and replaces the {given[name]} the estimate came with. Give "
+                        "one of them another name to keep both.",
+                        stacklevel=3,
+                    )
         except Exception as exc:  # keep the pipeline alive, but leave a trace
             failures.append({"signal": name, "error": repr(exc)})
             warnings.warn(
@@ -400,12 +409,12 @@ def estimate_quality(
         sources: Additional hypotheses of the *same* content (strings or
             ``OcrResult``-shaped objects) to fuse with ROVER -- their mean agreement
             becomes a ``raw_signals["agreement"]`` entry (the flagship online signal).
-        signals: Explicit :class:`~ek.base.Signal` callables ``value -> float |
+        signals: Explicit :class:`~ek.base.Signal` callables ``target -> float |
             Mapping`` producing further raw signals, recorded under the signal's
-            ``name``. For a :class:`~ek.base.FieldEstimate` or an extraction, a signal
-            is called on the field's *value*; one with an attribute
-            ``wants_estimate = True`` receives the whole FieldEstimate, and one with a
-            ``spec`` parameter the field's :class:`~ek.base.FieldSpec`.
+            ``name``. The target is the bare value, or the
+            :class:`~ek.base.FieldEstimate` when there is one; a signal with an
+            attribute ``wants_value = True``, as every shipped one has, always receives
+            the value.
         calibrator: A :class:`~ek.base.Calibrator` mapping raw score -> probability,
             applied to the field's confidence (else the mean of its raw signals).
             When the signals are *heterogeneous* (e.g. an LLM-judge score next to a
@@ -543,7 +552,14 @@ def _estimate_annotated(
     for path, fe in extraction.estimates.items():
         spec = _field_spec(grammar, path)
         raw_signals = dict(fe.raw_signals or {})
-        _run_signals(signals, fe, raw_signals, failures, spec=spec)
+        _run_signals(
+            signals,
+            fe,
+            raw_signals,
+            failures,
+            spec=spec,
+            reserved=() if extraction_agreement is None else ("agreement",),
+        )
         if extraction_agreement is not None:
             raw_signals.setdefault("agreement", extraction_agreement)
 

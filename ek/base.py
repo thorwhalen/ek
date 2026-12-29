@@ -354,10 +354,11 @@ class Signal(Protocol):
     The ``cost_tier`` attribute (lower is cheaper) lets an escalation policy run
     cheap signals first and pay for expensive ones only on residual uncertainty.
 
-    :func:`ek.estimate_quality` calls a signal on the extracted value and records the
-    score under the signal's ``name`` (optional; a function's own name otherwise).
-    Set ``wants_estimate = True`` on a signal that needs the whole
-    :class:`FieldEstimate` instead of its value.
+    :func:`ek.estimate_quality` records the score under the signal's ``name`` (optional;
+    a function's own name otherwise). It calls the signal on what it has: a bare value,
+    or a :class:`FieldEstimate`. Set ``wants_value = True`` on a signal that reads the
+    value only, and ``wants_spec = True`` on one that takes the field's
+    :class:`FieldSpec` as ``spec=``.
     """
 
     cost_tier: int

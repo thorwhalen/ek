@@ -1,5 +1,6 @@
 """The shipped signals and record checks, run where they belong: inside estimate_quality()."""
 
+import functools
 import math
 
 import pytest
@@ -107,26 +108,76 @@ def test_running_again_replaces_a_signal_instead_of_adding_one():
     assert again.per_field[path].raw_signals == {"verifier": 1.0}
 
 
-def test_a_signal_can_ask_for_the_whole_estimate():
-    class Upstream:
-        name, cost_tier, wants_estimate = "upstream", 2, True
+def test_a_custom_signal_receives_the_estimate_unless_it_asks_for_the_value():
+    def half(estimate):
+        return estimate.confidence / 2
 
-        def __call__(self, estimate):
-            return estimate.confidence / 2
+    def length(value):
+        return len(value) / 10
 
-    report = estimate_quality(FieldEstimate("x", confidence=0.8), signals=[Upstream()])
-    assert report.raw_signals == {"upstream": 0.4}
+    length.wants_value = True
+    fe = FieldEstimate("abc", confidence=0.8)
+    report = estimate_quality(fe, signals=[half, length])
+    assert report.raw_signals == {"half": 0.4, "length": 0.3}
 
 
-@pytest.mark.parametrize("signal", [LogprobSignal(), IntrinsicConfidenceSignal()])
-def test_a_signal_over_numbers_refuses_text(signal):
-    # The digits of "42" are not evidence about "42".
-    with pytest.raises(TypeError, match="not text"):
-        signal("42")
-    with pytest.warns(UserWarning, match="not text"):
-        report = estimate_quality(FieldEstimate(value="42"), signals=[signal])
+def test_a_spec_the_caller_bound_is_not_replaced():
+    strict = FieldSpec("amount", "number", domain=(0, 10))
+    signal = functools.partial(VerifierSignal([schema_validator]), spec=strict)
+    signal.name, signal.wants_value = "strict", True
+    path, extraction = _extraction("99", name="amount", type="number", domain=(0, 100))
+    report = estimate_quality(extraction, signals=[signal])
+    assert report.per_field[path].raw_signals == {"strict": 0.0}
+
+
+def test_a_subclass_names_its_own_signal():
+    class Weakest(LogprobSignal):
+        name = "weakest"
+
+    report = estimate_quality(LOGPS, signals=[Weakest(aggregator="min")])
+    assert report.raw_signals == {"weakest": pytest.approx(0.5)}
+
+
+def test_replacing_a_score_the_estimate_came_with_is_said():
+    fe = FieldEstimate(VALID_CARD, raw_signals={"verifier": 0.0})
+    signals = [VerifierSignal([checksum_validator("luhn")])]
+    with pytest.warns(UserWarning, match="replaces the 0.0"):
+        report = estimate_quality(fe, signals=signals)
+    assert report.raw_signals == {"verifier": 1.0}
+
+
+def test_a_fields_own_agreement_does_not_hide_that_of_the_sources():
+    path, extraction = _extraction(["x y", "x y"])
+    report = estimate_quality(
+        extraction, sources=["a b", "c d"], signals=[AgreementSignal()]
+    )
+    raw = report.per_field[path].raw_signals
+    assert raw["agreement_2"] == 1.0 and raw["agreement"] == 0.5
+
+
+NO_EVIDENCE = [
+    (signal, value)
+    for signal in (LogprobSignal(), IntrinsicConfidenceSignal())
+    for value in ("42", b"42", bytearray(b"42"), ["42", "17"], [120, 45], [], {})
+] + [(AgreementSignal(), value) for value in ("7", "", {"a": 1}, ["x"], [])]
+NO_EVIDENCE.append((VerifierSignal([checksum_validator("luhn")]), None))
+
+
+@pytest.mark.parametrize("signal, value", NO_EVIDENCE)
+def test_a_signal_does_not_score_what_is_no_evidence_for_it(signal, value):
+    # The digits of "42" say nothing about "42".
+    with pytest.raises((TypeError, ValueError)):
+        signal(value)
+    with pytest.warns(UserWarning, match=type(signal).__name__):
+        report = estimate_quality(FieldEstimate(value=value), signals=[signal])
     assert report.raw_signals == {}
     assert report.provenance["failures"][0]["signal"] == signal.name
+
+
+def test_probabilities_are_not_taken_for_log_probabilities():
+    with pytest.raises(ValueError, match=r"\[-inf, 0\]"):
+        LogprobSignal()([0.9, 0.2])
+    assert LogprobSignal()([1e-9, -0.0]) == 1.0  # rounding
 
 
 @pytest.mark.parametrize("as_estimate", [False, True])

@@ -147,11 +147,13 @@ class Signal(Protocol):
         """One field's value to a RAW (uncalibrated) score. No decisions."""
 ```
 
-`estimate_quality()` calls each signal once per field, on the field's **value**, and records
-the score under the signal's `name`: give the class one, since a per-family calibrator looks
-it up (a second signal of the same name is recorded as `<name>_2`). Two opt-ins: a signal
-with the attribute `wants_estimate = True` receives the whole `FieldEstimate`, and one with
-a `spec` parameter also receives the field's `FieldSpec`.
+`estimate_quality()` calls each signal once per field and records the score under the
+signal's `name`: give the class one, since a per-family calibrator looks it up (a second
+signal of the same name is recorded as `<name>_2`). By default a signal receives the
+`FieldEstimate` (or the bare value, when that is all there is). Set the class attribute
+`wants_value = True` to always receive the value, as every shipped signal does, and
+`wants_spec = True` to receive the field's `FieldSpec` too, as `spec=`. A signal refuses
+input that is no evidence for it (text, nothing, numbers out of range): it must not score 1.0.
 
 #### LogprobSignal: aggregation is a pluggable `Aggregator`
 

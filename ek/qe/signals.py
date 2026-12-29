@@ -31,7 +31,7 @@ Example:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -116,13 +116,33 @@ def mean_prob(logps: Sequence[float]) -> float:
     return sum(math.exp(lp) for lp in logps) / len(logps)
 
 
-def _refuse_text(obj: Any, *, signal: str, wanted: str) -> None:
-    """Raise when a signal that reads numbers is handed text (its digits would score)."""
-    if isinstance(obj, (str, bytes)):
+#: How far past its bound a log-probability or a confidence may be and still be rounding.
+BOUND_TOLERANCE = 1e-6
+
+
+def _numbers(values: Any, *, signal: str, wanted: str, upper: float, lower: float):
+    """``values`` as a list, refusing what is no evidence: text, nothing, or numbers
+    outside ``[lower, upper]`` (``None`` and non-finite entries are the caller's)."""
+    if isinstance(values, (str, bytes, bytearray, Mapping)):
         raise TypeError(
-            f"{signal} reads {wanted}, not text (got {obj!r:.40}). Pass those numbers, "
-            "or put the score you already have in FieldEstimate.raw_signals."
+            f"{signal} reads {wanted}, not {type(values).__name__} (got {values!r:.40})."
         )
+    values = list(values)
+    if not values:
+        raise ValueError(f"{signal} got no {wanted}, so it has nothing to score.")
+    for v in values:
+        if v is None:
+            continue
+        if isinstance(v, (str, bytes, bytearray)):
+            raise TypeError(f"{signal} reads {wanted}, not text (got {v!r:.40}).")
+        v = float(v)
+        if math.isfinite(v) and not (
+            lower - BOUND_TOLERANCE <= v <= upper + BOUND_TOLERANCE
+        ):
+            raise ValueError(
+                f"{signal} reads {wanted}, which lie in [{lower:g}, {upper:g}]; got {v}."
+            )
+    return values
 
 
 @dataclass
@@ -134,17 +154,26 @@ class LogprobSignal:
             callable). Defaults to :func:`geo_mean`.
         alpha: Length penalty passed to :func:`length_normalized` only.
         cost_tier: ``2`` -- free intrinsic signal (already computed at inference).
-        name: The key :func:`ek.estimate_quality` records the score under, and the
-            family a per-family calibrator looks up.
+
+    Text, an empty sequence and positive numbers are refused: they are not
+    log-probabilities, and would score as certainty.
     """
 
     aggregator: Any = geo_mean
     alpha: float = DEFAULT_LENGTH_ALPHA
     cost_tier: int = 2
-    name: str = "logprob"
+    # Read by estimate_quality (class attributes, not fields: a subclass overrides them).
+    name = "logprob"
+    wants_value = True
 
     def __call__(self, token_logps: Sequence[float]) -> float:
-        _refuse_text(token_logps, signal="LogprobSignal", wanted="log-probabilities")
+        token_logps = _numbers(
+            token_logps,
+            signal="LogprobSignal",
+            wanted="log-probabilities",
+            lower=-math.inf,
+            upper=0.0,
+        )
         agg = self.aggregator
         if isinstance(agg, str):
             from ..registry import get
@@ -204,8 +233,9 @@ class IntrinsicConfidenceSignal:
         pool: ``"min"`` (weakest unit), ``"mean"``, or ``"geo_mean"`` over the
             per-unit confidences (already probabilities in ``[0, 1]``).
         cost_tier: ``2`` -- free (the posteriors are emitted at inference).
-        name: The key :func:`ek.estimate_quality` records the score under, and the
-            family a per-family calibrator looks up.
+
+    A plain sequence must hold numbers in ``[0, 1]``: text, an empty sequence and other
+    numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
 
     Example:
         >>> IntrinsicConfidenceSignal(pool="min")([0.99, 0.4, 0.95])
@@ -214,16 +244,23 @@ class IntrinsicConfidenceSignal:
 
     pool: str = "min"
     cost_tier: int = 2
-    name: str = "intrinsic"
+    # Read by estimate_quality (class attributes, not fields: a subclass overrides them).
+    name = "intrinsic"
+    wants_value = True
 
     def __call__(self, source: Any) -> float:
         if self.pool not in _CONF_POOLS:
             raise ValueError(
                 f"pool must be one of {sorted(_CONF_POOLS)}, got {self.pool!r}"
             )
-        _refuse_text(
-            source, signal="IntrinsicConfidenceSignal", wanted="per-unit confidences"
-        )
+        if not (hasattr(source, "blocks") or hasattr(source, "mean_confidence")):
+            source = _numbers(
+                source,
+                signal="IntrinsicConfidenceSignal",
+                wanted="per-unit confidences",
+                lower=0.0,
+                upper=1.0,
+            )
         confs = _confidences_of(source)
         if not confs:
             return 1.0

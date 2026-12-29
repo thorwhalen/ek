@@ -39,7 +39,7 @@ Example:
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, List, Optional, Tuple
 
@@ -419,9 +419,21 @@ class AgreementSignal:
     null_conf: float = DEFAULT_NULL_CONF
     tokenize: Optional[Callable[[Any], List[_Entry]]] = None
     max_tokens: Optional[int] = DEFAULT_MAX_TOKENS
-    name: str = "agreement"
+    # Read by estimate_quality (class attributes, not fields: a subclass overrides them).
+    name = "agreement"
+    wants_value = True
 
     def __call__(self, hypotheses: Iterable[Any]) -> float:
+        if isinstance(hypotheses, (str, bytes, bytearray, Mapping)):
+            raise TypeError(
+                "AgreementSignal compares a collection of hypotheses, not a single "
+                f"{type(hypotheses).__name__}."
+            )
+        hypotheses = list(hypotheses)
+        if len(hypotheses) < 2:
+            raise ValueError(
+                f"AgreementSignal needs two or more hypotheses, got {len(hypotheses)}."
+            )
         return rover(
             hypotheses,
             use_confidence=self.use_confidence,
