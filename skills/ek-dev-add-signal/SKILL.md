@@ -137,16 +137,21 @@ A Signal returns raw evidence into `FieldEstimate.raw_signals`; it must NOT emit
 final probability or a decision.
 
 ```python
-from typing import Protocol, Mapping
-from collections.abc import Iterable
+from typing import Any, Protocol
 
 
 class Signal(Protocol):
-    def __call__(
-        self, extraction: "AnnotatedExtraction", *, sources: tuple = ()
-    ) -> Mapping["NodePath", float]:
-        """Map each field NodePath to a RAW (uncalibrated) score. No decisions."""
+    cost_tier: int  # and, by convention, name: str
+
+    def __call__(self, value: Any) -> float:
+        """One field's value to a RAW (uncalibrated) score. No decisions."""
 ```
+
+`estimate_quality()` calls each signal once per field, on the field's **value**, and records
+the score under the signal's `name`: give the class one, since a per-family calibrator looks
+it up (a second signal of the same name is recorded as `<name>_2`). Two opt-ins: a signal
+with the attribute `wants_estimate = True` receives the whole `FieldEstimate`, and one with
+a `spec` parameter also receives the field's `FieldSpec`.
 
 #### LogprobSignal: aggregation is a pluggable `Aggregator`
 

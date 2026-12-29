@@ -199,6 +199,8 @@ class UqlmConsistencySignal:
         1.0
     """
 
+    name = "uqlm_consistency"
+
     def __init__(
         self,
         scorer: Any = None,

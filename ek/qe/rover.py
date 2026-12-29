@@ -419,6 +419,7 @@ class AgreementSignal:
     null_conf: float = DEFAULT_NULL_CONF
     tokenize: Optional[Callable[[Any], List[_Entry]]] = None
     max_tokens: Optional[int] = DEFAULT_MAX_TOKENS
+    name: str = "agreement"
 
     def __call__(self, hypotheses: Iterable[Any]) -> float:
         return rover(

@@ -341,6 +341,7 @@ class VerifierSignal:
 
     validators: List[Callable[..., Iterable[Finding]]] = field(default_factory=list)
     cost_tier: int = 1
+    name: str = "verifier"
 
     def _by_validator(
         self, value: Any, *, spec: Optional[FieldSpec] = None

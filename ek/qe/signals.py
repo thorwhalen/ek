@@ -116,6 +116,15 @@ def mean_prob(logps: Sequence[float]) -> float:
     return sum(math.exp(lp) for lp in logps) / len(logps)
 
 
+def _refuse_text(obj: Any, *, signal: str, wanted: str) -> None:
+    """Raise when a signal that reads numbers is handed text (its digits would score)."""
+    if isinstance(obj, (str, bytes)):
+        raise TypeError(
+            f"{signal} reads {wanted}, not text (got {obj!r:.40}). Pass those numbers, "
+            "or put the score you already have in FieldEstimate.raw_signals."
+        )
+
+
 @dataclass
 class LogprobSignal:
     """Aggregate token log-probabilities into one field score (a :class:`~ek.base.Signal`).
@@ -125,13 +134,17 @@ class LogprobSignal:
             callable). Defaults to :func:`geo_mean`.
         alpha: Length penalty passed to :func:`length_normalized` only.
         cost_tier: ``2`` -- free intrinsic signal (already computed at inference).
+        name: The key :func:`ek.estimate_quality` records the score under, and the
+            family a per-family calibrator looks up.
     """
 
     aggregator: Any = geo_mean
     alpha: float = DEFAULT_LENGTH_ALPHA
     cost_tier: int = 2
+    name: str = "logprob"
 
     def __call__(self, token_logps: Sequence[float]) -> float:
+        _refuse_text(token_logps, signal="LogprobSignal", wanted="log-probabilities")
         agg = self.aggregator
         if isinstance(agg, str):
             from ..registry import get
@@ -191,6 +204,8 @@ class IntrinsicConfidenceSignal:
         pool: ``"min"`` (weakest unit), ``"mean"``, or ``"geo_mean"`` over the
             per-unit confidences (already probabilities in ``[0, 1]``).
         cost_tier: ``2`` -- free (the posteriors are emitted at inference).
+        name: The key :func:`ek.estimate_quality` records the score under, and the
+            family a per-family calibrator looks up.
 
     Example:
         >>> IntrinsicConfidenceSignal(pool="min")([0.99, 0.4, 0.95])
@@ -199,12 +214,16 @@ class IntrinsicConfidenceSignal:
 
     pool: str = "min"
     cost_tier: int = 2
+    name: str = "intrinsic"
 
     def __call__(self, source: Any) -> float:
         if self.pool not in _CONF_POOLS:
             raise ValueError(
                 f"pool must be one of {sorted(_CONF_POOLS)}, got {self.pool!r}"
             )
+        _refuse_text(
+            source, signal="IntrinsicConfidenceSignal", wanted="per-unit confidences"
+        )
         confs = _confidences_of(source)
         if not confs:
             return 1.0

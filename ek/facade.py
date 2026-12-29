@@ -170,10 +170,10 @@ def evaluate(
     )
 
 
-def _accepts_group(fn: Any) -> bool:
-    """Whether a calibrator/policy accepts a keyword-only ``group`` (Mondrian-aware)."""
+def _accepts(fn: Any, parameter: str) -> bool:
+    """Whether ``fn`` names ``parameter`` in its signature (``group``, ``spec``)."""
     try:
-        return "group" in inspect.signature(fn).parameters
+        return parameter in inspect.signature(fn).parameters
     except (TypeError, ValueError):
         return False
 
@@ -186,7 +186,7 @@ def _calibrate(calibrator, raw: Optional[float], group: Any):
     """
     if calibrator is None or raw is None:
         return raw, False
-    if group is not None and _accepts_group(calibrator):
+    if group is not None and _accepts(calibrator, "group"):
         return calibrator(raw, group=group), True
     return calibrator(raw), True
 
@@ -195,33 +195,72 @@ def _decide(policy, confidence: Optional[float], group: Any):
     """Apply a decision policy (passing ``group`` to a Mondrian one) -> a Decision."""
     if policy is None or confidence is None:
         return None
-    if group is not None and _accepts_group(policy):
+    if group is not None and _accepts(policy, "group"):
         return policy(confidence, group=group)
     return policy(confidence)
 
 
+def _flag_if_check_failed(decision: Optional[Decision], findings: Iterable):
+    """Turn ACCEPT into FLAG when a check failed: confidence never outranks a hard check."""
+    if decision is Decision.ACCEPT and any(
+        f.severity is Severity.FLAG for f in findings
+    ):
+        return Decision.FLAG
+    return decision
+
+
 def _run_signals(
-    signals: Iterable, target: Any, raw_signals: dict, failures: list
+    signals: Iterable,
+    target: Any,
+    raw_signals: dict,
+    failures: list,
+    *,
+    spec: Any = None,
+    reserved: Iterable[str] = (),
 ) -> None:
-    """Call each injected signal on ``target``; merge output, *recording* any failure.
+    """Call each injected signal; merge its output, *recording* any failure.
+
+    A signal is called on the **value** of ``target`` (a :class:`~ek.base.FieldEstimate`
+    or the value itself). One that needs the whole estimate says so with an attribute
+    ``wants_estimate = True``. A signal whose signature names ``spec`` also receives the
+    field's :class:`~ek.base.FieldSpec`.
+
+    Two signals of one name both keep their score: the second is recorded as
+    ``<name>_2``. ``reserved`` holds names the caller fills in itself.
 
     A failing signal must not abort the pipeline (the others still run), but it is
     not swallowed silently: its name and error are appended to ``failures`` (surfaced
     in the report's provenance) and a warning is emitted.
     """
+    value = target.value if isinstance(target, FieldEstimate) else target
+    taken = set(reserved)
     for i, sig in enumerate(signals):
         name = getattr(sig, "name", getattr(sig, "__name__", f"signal_{i}"))
         try:
-            out = sig(target)
+            arg = target if getattr(sig, "wants_estimate", False) else value
+            pass_spec = spec is not None and _accepts(sig, "spec")
+            out = sig(arg, spec=spec) if pass_spec else sig(arg)
             if isinstance(out, Mapping):
                 raw_signals.update(out)
+                taken.update(out)
             else:
+                name = _unused_name(name, taken)
                 raw_signals[name] = float(out)
+                taken.add(name)
         except Exception as exc:  # keep the pipeline alive, but leave a trace
             failures.append({"signal": name, "error": repr(exc)})
             warnings.warn(
                 f"estimate_quality: signal {name!r} failed: {exc!r}", stacklevel=2
             )
+
+
+def _unused_name(name: str, taken: set) -> str:
+    """``name``, or ``name_2``, ``name_3``, ... when it is already taken."""
+    candidate, n = name, 1
+    while candidate in taken:
+        n += 1
+        candidate = f"{name}_{n}"
+    return candidate
 
 
 def _run_validators(
@@ -361,8 +400,12 @@ def estimate_quality(
         sources: Additional hypotheses of the *same* content (strings or
             ``OcrResult``-shaped objects) to fuse with ROVER -- their mean agreement
             becomes a ``raw_signals["agreement"]`` entry (the flagship online signal).
-        signals: Explicit :class:`~ek.base.Signal` callables ``target -> float |
-            Mapping`` producing further raw signals.
+        signals: Explicit :class:`~ek.base.Signal` callables ``value -> float |
+            Mapping`` producing further raw signals, recorded under the signal's
+            ``name``. For a :class:`~ek.base.FieldEstimate` or an extraction, a signal
+            is called on the field's *value*; one with an attribute
+            ``wants_estimate = True`` receives the whole FieldEstimate, and one with a
+            ``spec`` parameter the field's :class:`~ek.base.FieldSpec`.
         calibrator: A :class:`~ek.base.Calibrator` mapping raw score -> probability,
             applied to the field's confidence (else the mean of its raw signals).
             When the signals are *heterogeneous* (e.g. an LLM-judge score next to a
@@ -382,7 +425,8 @@ def estimate_quality(
             :func:`~ek.qe.verifiers.schema_validator`). For per-field scoping pass a
             ``Mapping`` keyed by field name or node type (``"*"`` runs on all).
         policy: A :class:`~ek.base.DecisionPolicy` producing accept/flag/block from
-            the *calibrated* confidence.
+            the *calibrated* confidence. A failed check (a FLAG finding) turns accept
+            into flag, however high the confidence.
         agreement: Auto-run ROVER over ``sources`` when any are given (default true).
         assume_calibrated: Treat the incoming confidence as already calibrated
             (silences the uncalibrated-gating warning). With a per-family
@@ -427,8 +471,15 @@ def estimate_quality(
     value = extraction.value if isinstance(extraction, FieldEstimate) else extraction
     raw_signals = dict(getattr(extraction, "raw_signals", {}) or {})
     failures: list = []
-    _run_signals(signals, extraction, raw_signals, failures)
-    if agreement and sources:
+    fuse_sources = bool(agreement and sources)
+    _run_signals(
+        signals,
+        extraction,
+        raw_signals,
+        failures,
+        reserved=("agreement",) if fuse_sources else (),
+    )
+    if fuse_sources:
         # The value plus the alternative hypotheses are the engines ROVER fuses.
         raw_signals["agreement"] = _agreement_score([value, *sources])
 
@@ -442,7 +493,7 @@ def estimate_quality(
         None,
         gating=policy is not None and not assume_calibrated,
     )
-    decision = _decide(policy, calibrated, None)
+    decision = _flag_if_check_failed(_decide(policy, calibrated, None), findings)
 
     provenance = {"n_signals": len(raw_signals), "calibrated": did_calibrate}
     if per_family is not None:
@@ -492,7 +543,7 @@ def _estimate_annotated(
     for path, fe in extraction.estimates.items():
         spec = _field_spec(grammar, path)
         raw_signals = dict(fe.raw_signals or {})
-        _run_signals(signals, fe, raw_signals, failures)
+        _run_signals(signals, fe, raw_signals, failures, spec=spec)
         if extraction_agreement is not None:
             raw_signals.setdefault("agreement", extraction_agreement)
 
@@ -512,12 +563,9 @@ def _estimate_annotated(
         if per_family is not None:
             calibrated_signals[path] = per_family
         any_calibrated = any_calibrated or did_calibrate
-        decision = _decide(policy, calibrated, group)
-        # A hard verifier failure forces at least a flag even if confidence is high.
-        if decision is Decision.ACCEPT and any(
-            f.severity is Severity.FLAG for f in findings
-        ):
-            decision = Decision.FLAG
+        decision = _flag_if_check_failed(
+            _decide(policy, calibrated, group), findings
+        )
 
         # Build a fresh FieldEstimate rather than mutate the input, so re-running
         # estimate_quality on the same extraction is idempotent (no accumulation).

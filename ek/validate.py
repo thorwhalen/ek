@@ -334,7 +334,9 @@ def cross_field_validator(
     Skips silently when ``predicate`` raises on a partial record (a missing field is
     not itself a cross-field violation)."""
 
-    def validate(record: Any, *, grammar: Any = None) -> Iterable[Finding]:
+    def validate(
+        record: Any, *, spec: Optional[FieldSpec] = None, grammar: Any = None
+    ) -> Iterable[Finding]:
         try:
             ok = predicate(record)
         except (KeyError, TypeError, ValueError):
@@ -360,7 +362,9 @@ def ordering_validator(
     partial records.
     """
 
-    def validate(record: Any, *, grammar: Any = None) -> Iterable[Finding]:
+    def validate(
+        record: Any, *, spec: Optional[FieldSpec] = None, grammar: Any = None
+    ) -> Iterable[Finding]:
         values = [record[k] for k in keys if k in record]
         try:
             pairs = list(zip(values, values[1:]))
