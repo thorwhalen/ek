@@ -358,7 +358,7 @@ class Signal(Protocol):
     a function's own name otherwise). It calls the signal on what it has: a bare value,
     or a :class:`FieldEstimate`. Set ``wants_value = True`` on a signal that reads the
     value only, and ``wants_spec = True`` on one that takes the field's
-    :class:`FieldSpec` as ``spec=``.
+    :class:`FieldSpec` as ``spec=`` (a subclass with its own ``__call__`` sets them again).
     """
 
     cost_tier: int

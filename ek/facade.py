@@ -221,14 +221,15 @@ def _run_signals(
     """Call each injected signal; merge its output, *recording* any failure.
 
     A signal is called on ``target`` as given: a bare value, or the
-    :class:`~ek.base.FieldEstimate`. One with an attribute ``wants_value = True`` (every
-    shipped signal) always receives the value, and one with ``wants_spec = True`` also
-    the field's :class:`~ek.base.FieldSpec`, as ``spec=``.
+    :class:`~ek.base.FieldEstimate`. One that says ``wants_value = True``, as ek's own
+    do, always receives the value, and one that says ``wants_spec = True`` also the
+    field's :class:`~ek.base.FieldSpec`, as ``spec=``.
 
-    Two signals of one name that each return a number both keep it: the second is
-    recorded as ``<name>_2``. ``reserved`` holds names the caller fills in itself. A
-    signal replaces a score of its name that ``raw_signals`` came with (so that running
-    again adds nothing), and warns when the two differ.
+    A second signal that wants the value under a name already taken is recorded as
+    ``<name>_2`` (``reserved`` holds names the caller fills in itself); for other
+    signals the last of a name counts. A signal replaces a score of its name that
+    ``raw_signals`` came with (so that running again adds nothing), and warns when the
+    two differ.
 
     A failing signal must not abort the pipeline (the others still run), but it is
     not swallowed silently: its name and error are appended to ``failures`` (surfaced
@@ -240,27 +241,43 @@ def _run_signals(
     for i, sig in enumerate(signals):
         name = getattr(sig, "name", getattr(sig, "__name__", f"signal_{i}"))
         try:
-            arg = value if getattr(sig, "wants_value", False) else target
-            out = sig(arg, spec=spec) if getattr(sig, "wants_spec", False) else sig(arg)
-            if isinstance(out, Mapping):
-                raw_signals.update(out)
-                taken.update(out)
-            else:
-                name = _unused_name(name, taken)
-                raw_signals[name] = float(out)
-                taken.add(name)
-                if name in given and given[name] != raw_signals[name]:
-                    warnings.warn(
-                        f"estimate_quality: signal {name!r} gave {raw_signals[name]} "
-                        f"and replaces the {given[name]} the estimate came with. Give "
-                        "one of them another name to keep both.",
-                        stacklevel=3,
-                    )
+            arg = value if _asks(sig, "wants_value") else target
+            out = sig(arg, spec=spec) if _asks(sig, "wants_spec") else sig(arg)
+            if not isinstance(out, Mapping):
+                if _asks(sig, "wants_value"):
+                    name = _unused_name(name, taken)
+                out = {name: float(out)}
         except Exception as exc:  # keep the pipeline alive, but leave a trace
             failures.append({"signal": name, "error": repr(exc)})
             warnings.warn(
                 f"estimate_quality: signal {name!r} failed: {exc!r}", stacklevel=2
             )
+            continue
+        raw_signals.update(out)
+        taken.update(out)
+        if name in out and name in given and given[name] != out[name]:
+            warnings.warn(
+                f"estimate_quality: signal {name!r} gave {out[name]} and replaces the "
+                f"{given[name]} the estimate came with. Give one of them another name "
+                "to keep both.",
+                stacklevel=2,
+            )
+
+
+def _asks(signal: Any, flag: str) -> bool:
+    """Whether ``signal`` sets ``flag`` for the ``__call__`` it has.
+
+    A subclass that writes its own ``__call__`` does not inherit the flags: it receives
+    what a custom signal receives, unless it sets them again.
+    """
+    if getattr(signal, "__dict__", {}).get(flag) is True:
+        return True
+    for cls in type(signal).__mro__:
+        if flag in vars(cls):
+            return vars(cls)[flag] is True
+        if "__call__" in vars(cls):
+            return False
+    return False
 
 
 def _unused_name(name: str, taken: set) -> str:
@@ -413,8 +430,8 @@ def estimate_quality(
             Mapping`` producing further raw signals, recorded under the signal's
             ``name``. The target is the bare value, or the
             :class:`~ek.base.FieldEstimate` when there is one; a signal with an
-            attribute ``wants_value = True``, as every shipped one has, always receives
-            the value.
+            attribute ``wants_value = True``, as ek's own have, always receives the
+            value.
         calibrator: A :class:`~ek.base.Calibrator` mapping raw score -> probability,
             applied to the field's confidence (else the mean of its raw signals).
             When the signals are *heterogeneous* (e.g. an LLM-judge score next to a

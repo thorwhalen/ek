@@ -121,27 +121,27 @@ BOUND_TOLERANCE = 1e-6
 
 
 def _numbers(values: Any, *, signal: str, wanted: str, upper: float, lower: float):
-    """``values`` as a list, refusing what is no evidence: text, nothing, or numbers
-    outside ``[lower, upper]`` (``None`` and non-finite entries are the caller's)."""
+    """``values`` as a list, refusing what is no evidence: text, no finite number, or a
+    number outside ``[lower, upper]`` (single ``None`` and ``nan`` entries are let by,
+    for the caller to drop)."""
     if isinstance(values, (str, bytes, bytearray, Mapping)):
         raise TypeError(
             f"{signal} reads {wanted}, not {type(values).__name__} (got {values!r:.40})."
         )
-    values = list(values)
-    if not values:
-        raise ValueError(f"{signal} got no {wanted}, so it has nothing to score.")
+    values, finite = list(values), 0
     for v in values:
         if v is None:
             continue
         if isinstance(v, (str, bytes, bytearray)):
             raise TypeError(f"{signal} reads {wanted}, not text (got {v!r:.40}).")
         v = float(v)
-        if math.isfinite(v) and not (
-            lower - BOUND_TOLERANCE <= v <= upper + BOUND_TOLERANCE
-        ):
+        if v < lower - BOUND_TOLERANCE or v > upper + BOUND_TOLERANCE:
             raise ValueError(
                 f"{signal} reads {wanted}, which lie in [{lower:g}, {upper:g}]; got {v}."
             )
+        finite += math.isfinite(v)
+    if not finite:
+        raise ValueError(f"{signal} got no {wanted}, so it has nothing to score.")
     return values
 
 

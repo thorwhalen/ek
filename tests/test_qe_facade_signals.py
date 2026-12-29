@@ -94,6 +94,7 @@ def test_an_agreement_signal_does_not_displace_the_agreement_of_the_sources():
     def agreement(_value):
         return 0.25
 
+    agreement.wants_value = True
     report = estimate_quality("the cat", sources=["the cat"], signals=[agreement])
     assert report.raw_signals == {"agreement": 1.0, "agreement_2": 0.25}
 
@@ -138,12 +139,47 @@ def test_a_subclass_names_its_own_signal():
     assert report.raw_signals == {"weakest": pytest.approx(0.5)}
 
 
+class _OwnCall(VerifierSignal):
+    def __call__(self, estimate):
+        return 0.0 if estimate.value == "79927398710" else 1.0
+
+
+class _Proxy:
+    def __init__(self, signal):
+        self.signal = signal
+
+    def __getattr__(self, attribute):
+        return getattr(self.signal, attribute)
+
+    def __call__(self, estimate):
+        return 0.0 if estimate.value == "79927398710" else 1.0
+
+
+@pytest.mark.parametrize("signal", [_OwnCall([]), _Proxy(VerifierSignal([]))])
+def test_a_signal_with_its_own_call_does_not_inherit_the_flags(signal):
+    report = estimate_quality(FieldEstimate("79927398710"), signals=[signal])
+    assert report.raw_signals == {"verifier": 0.0}
+
+
+def test_custom_signals_of_one_name_keep_the_last_as_before():
+    signals = [lambda estimate: 0.9, lambda estimate: 0.3]
+    report = estimate_quality(FieldEstimate("x"), signals=signals)
+    assert report.raw_signals == {"<lambda>": 0.3}
+
+
+def test_the_wrapped_judges_ask_for_the_value():
+    from ek.agents.wrappers import RagasSignal, UqlmConsistencySignal
+
+    assert RagasSignal.wants_value and UqlmConsistencySignal.wants_value
+
+
 def test_replacing_a_score_the_estimate_came_with_is_said():
     fe = FieldEstimate(VALID_CARD, raw_signals={"verifier": 0.0})
     signals = [VerifierSignal([checksum_validator("luhn")])]
     with pytest.warns(UserWarning, match="replaces the 0.0"):
         report = estimate_quality(fe, signals=signals)
     assert report.raw_signals == {"verifier": 1.0}
+    assert "failures" not in report.provenance
 
 
 def test_a_fields_own_agreement_does_not_hide_that_of_the_sources():
@@ -159,6 +195,7 @@ NO_EVIDENCE = [
     (signal, value)
     for signal in (LogprobSignal(), IntrinsicConfidenceSignal())
     for value in ("42", b"42", bytearray(b"42"), ["42", "17"], [120, 45], [], {})
+    + ([math.inf], [math.nan], [None, None])
 ] + [(AgreementSignal(), value) for value in ("7", "", {"a": 1}, ["x"], [])]
 NO_EVIDENCE.append((VerifierSignal([checksum_validator("luhn")]), None))
 
