@@ -273,24 +273,44 @@ def _looks_like_html_table(text: str) -> bool:
 
 def _is_2d_grid(obj: Any) -> bool:
     """Whether ``obj`` is a 2-D grid: a non-empty non-string sequence whose items are
-    all non-string sequences (rows). Empty rows are allowed; an empty outer sequence is
-    not a grid (nothing to score)."""
-    if not _is_sequence(obj) or not obj:
-        return False
-    return all(_is_sequence(row) for row in obj)
-
-
-def _is_list_of_tables(obj: Any) -> bool:
-    """Whether ``obj`` is a sequence whose items are themselves table-shaped (each a
-    Table, an HTML/``<table>`` string, or a 2-D grid) -- i.e. a list *of tables*."""
+    all non-string sequences (rows) of cells. A cell is a single value (text, a number,
+    ``None``); a row that holds a container is a record, such as the
+    ``(box, text, confidence)`` of a text line, not a table row. Empty rows are allowed;
+    an empty outer sequence is not a grid (nothing to score)."""
     if not _is_sequence(obj) or not obj:
         return False
     return all(
-        isinstance(item, Table)
-        or (isinstance(item, str) and _looks_like_html_table(item))
-        or _is_2d_grid(item)
-        for item in obj
+        _is_sequence(row) and not any(_is_container(cell) for cell in row)
+        for row in obj
     )
+
+
+def _is_container(cell: Any) -> bool:
+    """Whether ``cell`` holds values (a non-empty sequence, mapping, set or array)."""
+    if isinstance(cell, (str, bytes)):
+        return False
+    try:
+        return len(cell) > 0
+    except TypeError:  # a single value, a 0-d array included
+        return False
+
+
+def _is_list_of_tables(obj: Any) -> bool:
+    """Whether ``obj`` is a list *of tables*: a sequence of Tables, HTML ``<table>``
+    strings and lists of rows, at least one of them table-shaped. (One odd table does
+    not hide the others.)"""
+    if not _is_sequence(obj) or not obj:
+        return False
+
+    def is_table(item):
+        is_html = isinstance(item, str) and _looks_like_html_table(item)
+        return isinstance(item, Table) or is_html or _is_2d_grid(item)
+
+    def is_rows(item):
+        return _is_sequence(item) and len(item) > 0 and all(map(_is_sequence, item))
+
+    tables = [is_table(item) for item in obj]
+    return any(tables) and all(t or is_rows(item) for t, item in zip(tables, obj))
 
 
 def _is_sequence(obj: Any) -> bool:
