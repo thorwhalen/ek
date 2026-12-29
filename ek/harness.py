@@ -139,8 +139,8 @@ def _slice_key(label: Any) -> str:
     """
     if isinstance(label, str):
         return str.__str__(label)  # a str Enum counts as its value, as in JSON
-    if callable(getattr(label, "item", None)):
-        label = label.item()  # a numpy scalar
+    if type(label).__module__ == "numpy" and type(label).__name__ in ("bool", "bool_"):
+        label = bool(label)  # numpy's own is no bool, and prints as "True"
     if label is None or isinstance(label, (bool, int, float)):
         return json.dumps(label)
     return str(label)
@@ -260,8 +260,9 @@ def regression_gate(
         )
 
     base_metric = base.get("metric") if isinstance(base, dict) else None
-    unnamed = not metric and report.n == 0  # an empty run whose metric went by type
-    if base_metric and base_metric != metric and not unnamed:
+    # A run without cases has no name when its metric goes by the type of the cases.
+    no_run = not (metric or report.n or report.per_slice) and report.aggregate is None
+    if base_metric and base_metric != metric and not no_run:
         raise ValueError(
             f"baseline metric {base_metric!r} != report metric {metric!r}; refusing "
             "to compare incomparable scores (re-baseline against the new metric)."

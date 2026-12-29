@@ -77,6 +77,14 @@ def test_an_empty_run_does_not_pass(metric, name, tmp_path):
     assert gate.regressions == {"__aggregate__": {"current": None, "baseline": 0.1}}
 
 
+@pytest.mark.parametrize(
+    "scores", [{"aggregate": 0.9}, {"per_slice": {"a": 0.9}}, {"n": 3}]
+)
+def test_a_report_without_a_metric_name_is_not_compared(scores, tmp_path):
+    with pytest.raises(ValueError, match="baseline metric 'cer'"):
+        _gate(Report(metric="", **scores), _report({"a": 0.1}), tmp_path)
+
+
 def test_a_numpy_label_is_the_plain_one(tmp_path):
     np = pytest.importorskip("numpy")
     baseline = _report({np.True_: 0.1, np.int64(2024): 0.1})
