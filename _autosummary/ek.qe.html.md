@@ -205,6 +205,9 @@ Aggregate an extractor’s per-unit confidences into a field score.
     per-unit confidences (already probabilities in `[0, 1]`).
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free (the posteriors are emitted at inference).
 
+A plain sequence must hold numbers in `[0, 1]`: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
+
 ### Example
 
 ```pycon
@@ -240,6 +243,9 @@ Aggregate token log-probabilities into one field score (a [`Signal`](ek.base.htm
     callable). Defaults to [`geo_mean()`](#ek.qe.geo_mean).
   * **alpha** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Length penalty passed to [`length_normalized()`](#ek.qe.length_normalized) only.
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free intrinsic signal (already computed at inference).
+
+Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.
 
 #### aggregator()
 

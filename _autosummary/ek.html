@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../_static/documentation_options.js?v=34399df3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1309,6 +1309,8 @@ per-unit confidences (already probabilities in <code class="docutils literal not
 </ul>
 </dd>
 </dl>
+<p>A plain sequence must hold numbers in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">IntrinsicConfidenceSignal</span><span class="p">(</span><span class="n">pool</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)([</span><span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span>
 <span class="go">0.4</span>
@@ -1354,6 +1356,8 @@ callable). Defaults to <code class="xref py py-func docutils literal notranslate
 </ul>
 </dd>
 </dl>
+<p>Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="ek.LogprobSignal.aggregator">
 <span class="sig-name descname"><span class="pre">aggregator</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ek.LogprobSignal.aggregator" title="Link to this definition">#</a></dt>
@@ -1616,6 +1620,11 @@ rather than by averaging per-item scores. <code class="docutils literal notransl
 <p>A reference-free quality signal: extractor output -&gt; raw scalar score.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">cost_tier</span></code> attribute (lower is cheaper) lets an escalation policy run
 cheap signals first and pay for expensive ones only on residual uncertainty.</p>
+<p><a class="reference internal" href="#ek.estimate_quality" title="ek.estimate_quality"><code class="xref py py-func docutils literal notranslate"><span class="pre">ek.estimate_quality()</span></code></a> records the score under the signal’s <code class="docutils literal notranslate"><span class="pre">name</span></code> (optional;
+a function’s own name otherwise). It calls the signal on what it has: a bare value,
+or a <a class="reference internal" href="#ek.FieldEstimate" title="ek.FieldEstimate"><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldEstimate</span></code></a>. Set <code class="docutils literal notranslate"><span class="pre">wants_value</span> <span class="pre">=</span> <span class="pre">True</span></code> on a signal that reads the
+value only, and <code class="docutils literal notranslate"><span class="pre">wants_spec</span> <span class="pre">=</span> <span class="pre">True</span></code> on one that takes the field’s
+<a class="reference internal" href="#ek.FieldSpec" title="ek.FieldSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldSpec</span></code></a> as <code class="docutils literal notranslate"><span class="pre">spec=</span></code> (a subclass with its own <code class="docutils literal notranslate"><span class="pre">__call__</span></code> sets them again).</p>
 </dd></dl>
 
 <dl class="py class">
@@ -2662,7 +2671,11 @@ simple call <code class="docutils literal notranslate"><span class="pre">estimat
 <code class="docutils literal notranslate"><span class="pre">OcrResult</span></code>-shaped objects) to fuse with ROVER – their mean agreement
 becomes a <code class="docutils literal notranslate"><span class="pre">raw_signals[&quot;agreement&quot;]</span></code> entry (the flagship online signal).</p></li>
 <li><p><strong>signals</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a></span>) – Explicit <a class="reference internal" href="ek.base.html#ek.base.Signal" title="ek.base.Signal"><code class="xref py py-class docutils literal notranslate"><span class="pre">Signal</span></code></a> callables <code class="docutils literal notranslate"><span class="pre">target</span> <span class="pre">-&gt;</span> <span class="pre">float</span> <span class="pre">|</span>
-<span class="pre">Mapping</span></code> producing further raw signals.</p></li>
+<span class="pre">Mapping</span></code> producing further raw signals, recorded under the signal’s
+<code class="docutils literal notranslate"><span class="pre">name</span></code>. The target is the bare value, or the
+<a class="reference internal" href="ek.base.html#ek.base.FieldEstimate" title="ek.base.FieldEstimate"><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldEstimate</span></code></a> when there is one; a signal with an
+attribute <code class="docutils literal notranslate"><span class="pre">wants_value</span> <span class="pre">=</span> <span class="pre">True</span></code>, as ek’s own have, always receives the
+value.</p></li>
 <li><p><strong>calibrator</strong> – A <a class="reference internal" href="ek.base.html#ek.base.Calibrator" title="ek.base.Calibrator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Calibrator</span></code></a> mapping raw score -&gt; probability,
 applied to the field’s confidence (else the mean of its raw signals).
 When the signals are <em>heterogeneous</em> (e.g. an LLM-judge score next to a
@@ -2682,7 +2695,8 @@ iterable runs on every field (use spec-driven validators like
 <a class="reference internal" href="ek.qe.verifiers.html#ek.qe.verifiers.schema_validator" title="ek.qe.verifiers.schema_validator"><code class="xref py py-func docutils literal notranslate"><span class="pre">schema_validator()</span></code></a>). For per-field scoping pass a
 <code class="docutils literal notranslate"><span class="pre">Mapping</span></code> keyed by field name or node type (<code class="docutils literal notranslate"><span class="pre">&quot;*&quot;</span></code> runs on all).</p></li>
 <li><p><strong>policy</strong> – A <a class="reference internal" href="ek.base.html#ek.base.DecisionPolicy" title="ek.base.DecisionPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">DecisionPolicy</span></code></a> producing accept/flag/block from
-the <em>calibrated</em> confidence.</p></li>
+the <em>calibrated</em> confidence. A failed check (a FLAG finding) turns accept
+into flag, however high the confidence.</p></li>
 <li><p><strong>agreement</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Auto-run ROVER over <code class="docutils literal notranslate"><span class="pre">sources</span></code> when any are given (default true).</p></li>
 <li><p><strong>assume_calibrated</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Treat the incoming confidence as already calibrated
 (silences the uncalibrated-gating warning). With a per-family

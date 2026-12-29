@@ -10,6 +10,7 @@ ek.qe.signals
    
       DEFAULT_LENGTH_ALPHA
       DEFAULT_PROB_FLOOR
+      BOUND_TOLERANCE
    
    .. rubric:: Functions
 

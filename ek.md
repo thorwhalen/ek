@@ -1,4 +1,4 @@
-> built 2026-12-29 19:13 UTC from 4a721eb (main) · ek 0.1.27. Details: build_info.json
+> built 2026-12-29 19:17 UTC from a70b861 (main) · ek 0.1.28. Details: build_info.json
 
 # index.html.md
 
@@ -713,6 +713,9 @@ Aggregate an extractor’s per-unit confidences into a field score.
     per-unit confidences (already probabilities in `[0, 1]`).
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free (the posteriors are emitted at inference).
 
+A plain sequence must hold numbers in `[0, 1]`: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
+
 ### Example
 
 ```pycon
@@ -748,6 +751,9 @@ Aggregate token log-probabilities into one field score (a [`Signal`](_autosummar
     callable). Defaults to `geo_mean()`.
   * **alpha** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Length penalty passed to `length_normalized()` only.
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free intrinsic signal (already computed at inference).
+
+Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.
 
 #### aggregator()
 
@@ -948,6 +954,12 @@ A reference-free quality signal: extractor output -> raw scalar score.
 
 The `cost_tier` attribute (lower is cheaper) lets an escalation policy run
 cheap signals first and pay for expensive ones only on residual uncertainty.
+
+[`ek.estimate_quality()`](_autosummary/ek.html.md#ek.estimate_quality) records the score under the signal’s `name` (optional;
+a function’s own name otherwise). It calls the signal on what it has: a bare value,
+or a [`FieldEstimate`](_autosummary/ek.html.md#ek.FieldEstimate). Set `wants_value = True` on a signal that reads the
+value only, and `wants_spec = True` on one that takes the field’s
+[`FieldSpec`](_autosummary/ek.html.md#ek.FieldSpec) as `spec=` (a subclass with its own `__call__` sets them again).
 
 ### *class* ek.SignalFamilyCalibrator(calibrators=dict(), combine=<function mean_probability>, factory=<class 'ek.qe.calibrate.PlattCalibrator'>, fusion=None, kind='signal_family')
 
@@ -1850,7 +1862,11 @@ simple call `estimate_quality(value)` Just Works; every stage is injectable.
     `OcrResult`-shaped objects) to fuse with ROVER – their mean agreement
     becomes a `raw_signals["agreement"]` entry (the flagship online signal).
   * **signals** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)) – Explicit [`Signal`](_autosummary/ek.base.html.md#ek.base.Signal) callables `target -> float |
-    Mapping` producing further raw signals.
+    Mapping` producing further raw signals, recorded under the signal’s
+    `name`. The target is the bare value, or the
+    [`FieldEstimate`](_autosummary/ek.base.html.md#ek.base.FieldEstimate) when there is one; a signal with an
+    attribute `wants_value = True`, as ek’s own have, always receives the
+    value.
   * **calibrator** – A [`Calibrator`](_autosummary/ek.base.html.md#ek.base.Calibrator) mapping raw score -> probability,
     applied to the field’s confidence (else the mean of its raw signals).
     When the signals are *heterogeneous* (e.g. an LLM-judge score next to a
@@ -1870,7 +1886,8 @@ simple call `estimate_quality(value)` Just Works; every stage is injectable.
     [`schema_validator()`](_autosummary/ek.qe.verifiers.html.md#ek.qe.verifiers.schema_validator)). For per-field scoping pass a
     `Mapping` keyed by field name or node type (`"*"` runs on all).
   * **policy** – A [`DecisionPolicy`](_autosummary/ek.base.html.md#ek.base.DecisionPolicy) producing accept/flag/block from
-    the *calibrated* confidence.
+    the *calibrated* confidence. A failed check (a FLAG finding) turns accept
+    into flag, however high the confidence.
   * **agreement** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Auto-run ROVER over `sources` when any are given (default true).
   * **assume_calibrated** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Treat the incoming confidence as already calibrated
     (silences the uncalibrated-gating warning). With a per-family
@@ -7403,6 +7420,9 @@ Aggregate an extractor’s per-unit confidences into a field score.
     per-unit confidences (already probabilities in `[0, 1]`).
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free (the posteriors are emitted at inference).
 
+A plain sequence must hold numbers in `[0, 1]`: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
+
 ### Example
 
 ```pycon
@@ -7438,6 +7458,9 @@ Aggregate token log-probabilities into one field score (a [`Signal`](_autosummar
     callable). Defaults to [`geo_mean()`](_autosummary/ek.qe.html.md#ek.qe.geo_mean).
   * **alpha** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Length penalty passed to [`length_normalized()`](_autosummary/ek.qe.html.md#ek.qe.length_normalized) only.
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free intrinsic signal (already computed at inference).
+
+Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.
 
 #### aggregator()
 
@@ -8510,6 +8533,7 @@ third party) can swap pooling by name.
 | [`DEFAULT_LENGTH_ALPHA`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.DEFAULT_LENGTH_ALPHA)   | Length-penalty exponent for [`length_normalized()`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.length_normalized) (Wu et al. 2016 found `alpha` in `[0.6, 0.7]` best); a keyword default, never a magic constant.   |
 |-------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`DEFAULT_PROB_FLOOR`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.DEFAULT_PROB_FLOOR)     | Smallest probability treated as non-zero.                                                                                                                                                          |
+| [`BOUND_TOLERANCE`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.BOUND_TOLERANCE)        | How far past its bound a log-probability or a confidence may be and still be rounding.                                                                                                             |
 
 ### Functions
 
@@ -8524,6 +8548,10 @@ third party) can swap pooling by name.
 | [`IntrinsicConfidenceSignal`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.IntrinsicConfidenceSignal)([pool, cost_tier])   | Aggregate an extractor's per-unit confidences into a field score.                                                                  |
 |-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | [`LogprobSignal`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.LogprobSignal)([aggregator, alpha, cost_tier])  | Aggregate token log-probabilities into one field score (a [`Signal`](_autosummary/ek.base.html.md#ek.base.Signal)). |
+
+### ek.qe.signals.BOUND_TOLERANCE *= 1e-06*
+
+How far past its bound a log-probability or a confidence may be and still be rounding.
 
 ### ek.qe.signals.DEFAULT_LENGTH_ALPHA *= 0.6*
 
@@ -8547,6 +8575,9 @@ Aggregate an extractor’s per-unit confidences into a field score.
     per-unit confidences (already probabilities in `[0, 1]`).
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free (the posteriors are emitted at inference).
 
+A plain sequence must hold numbers in `[0, 1]`: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
+
 ### Example
 
 ```pycon
@@ -8565,6 +8596,9 @@ Aggregate token log-probabilities into one field score (a [`Signal`](_autosummar
     callable). Defaults to [`geo_mean()`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.geo_mean).
   * **alpha** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Length penalty passed to [`length_normalized()`](_autosummary/ek.qe.signals.html.md#ek.qe.signals.length_normalized) only.
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free intrinsic signal (already computed at inference).
+
+Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.
 
 #### aggregator()
 
@@ -9086,6 +9120,12 @@ A reference-free quality signal: extractor output -> raw scalar score.
 The `cost_tier` attribute (lower is cheaper) lets an escalation policy run
 cheap signals first and pay for expensive ones only on residual uncertainty.
 
+[`ek.estimate_quality()`](_autosummary/ek.html.md#ek.estimate_quality) records the score under the signal’s `name` (optional;
+a function’s own name otherwise). It calls the signal on what it has: a bare value,
+or a [`FieldEstimate`](_autosummary/ek.base.html.md#ek.base.FieldEstimate). Set `wants_value = True` on a signal that reads the
+value only, and `wants_spec = True` on one that takes the field’s
+[`FieldSpec`](_autosummary/ek.base.html.md#ek.base.FieldSpec) as `spec=` (a subclass with its own `__call__` sets them again).
+
 ### *class* ek.base.TypeRef(kind, name, field=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -9165,7 +9205,11 @@ simple call `estimate_quality(value)` Just Works; every stage is injectable.
     `OcrResult`-shaped objects) to fuse with ROVER – their mean agreement
     becomes a `raw_signals["agreement"]` entry (the flagship online signal).
   * **signals** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)) – Explicit [`Signal`](_autosummary/ek.base.html.md#ek.base.Signal) callables `target -> float |
-    Mapping` producing further raw signals.
+    Mapping` producing further raw signals, recorded under the signal’s
+    `name`. The target is the bare value, or the
+    [`FieldEstimate`](_autosummary/ek.base.html.md#ek.base.FieldEstimate) when there is one; a signal with an
+    attribute `wants_value = True`, as ek’s own have, always receives the
+    value.
   * **calibrator** – A [`Calibrator`](_autosummary/ek.base.html.md#ek.base.Calibrator) mapping raw score -> probability,
     applied to the field’s confidence (else the mean of its raw signals).
     When the signals are *heterogeneous* (e.g. an LLM-judge score next to a
@@ -9185,7 +9229,8 @@ simple call `estimate_quality(value)` Just Works; every stage is injectable.
     [`schema_validator()`](_autosummary/ek.qe.verifiers.html.md#ek.qe.verifiers.schema_validator)). For per-field scoping pass a
     `Mapping` keyed by field name or node type (`"*"` runs on all).
   * **policy** – A [`DecisionPolicy`](_autosummary/ek.base.html.md#ek.base.DecisionPolicy) producing accept/flag/block from
-    the *calibrated* confidence.
+    the *calibrated* confidence. A failed check (a FLAG finding) turns accept
+    into flag, however high the confidence.
   * **agreement** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Auto-run ROVER over `sources` when any are given (default true).
   * **assume_calibrated** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Treat the incoming confidence as already calibrated
     (silences the uncalibrated-gating warning). With a per-family
@@ -10175,18 +10220,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 19:13 UTC** from commit 4a721eb on branch main, for **ek 0.1.27** (from pyproject.toml).
+This documentation was built on **2026-12-29 19:17 UTC** from commit a70b861 on branch main, for **ek 0.1.28** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install ek` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4a721eb45738852384518d665940c0e83d5cacb5 |
+| Commit              | a70b861251acaae38f8cbae6f94e152b1897d98f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -10197,9 +10240,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ek                                                                 |
-| Run          | 52593697103                                                                   |
+| Run          | 52594274004                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 4a721eb45738852384518d665940c0e83d5cacb5 (in the history of the built commit) |
+| Event commit | a70b861251acaae38f8cbae6f94e152b1897d98f (in the history of the built commit) |
 
 ## Tools
 
@@ -10224,13 +10267,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.28, newer than the documented version (0.1.27).
+Latest release: 0.1.28, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 4a721eb45738852384518d665940c0e83d5cacb5
+git checkout a70b861251acaae38f8cbae6f94e152b1897d98f
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

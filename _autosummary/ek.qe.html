@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../_static/documentation_options.js?v=34399df3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -753,6 +753,8 @@ per-unit confidences (already probabilities in <code class="docutils literal not
 </ul>
 </dd>
 </dl>
+<p>A plain sequence must hold numbers in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">IntrinsicConfidenceSignal</span><span class="p">(</span><span class="n">pool</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)([</span><span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span>
 <span class="go">0.4</span>
@@ -798,6 +800,8 @@ callable). Defaults to <a class="reference internal" href="#ek.qe.geo_mean" titl
 </ul>
 </dd>
 </dl>
+<p>Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="ek.qe.LogprobSignal.aggregator">
 <span class="sig-name descname"><span class="pre">aggregator</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ek.qe.LogprobSignal.aggregator" title="Link to this definition">#</a></dt>

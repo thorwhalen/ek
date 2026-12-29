@@ -37,6 +37,7 @@ third party) can swap pooling by name.
 | [`DEFAULT_LENGTH_ALPHA`](#ek.qe.signals.DEFAULT_LENGTH_ALPHA)   | Length-penalty exponent for [`length_normalized()`](#ek.qe.signals.length_normalized) (Wu et al. 2016 found `alpha` in `[0.6, 0.7]` best); a keyword default, never a magic constant.   |
 |-------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`DEFAULT_PROB_FLOOR`](#ek.qe.signals.DEFAULT_PROB_FLOOR)     | Smallest probability treated as non-zero.                                                                                                                                                          |
+| [`BOUND_TOLERANCE`](#ek.qe.signals.BOUND_TOLERANCE)        | How far past its bound a log-probability or a confidence may be and still be rounding.                                                                                                             |
 
 ### Functions
 
@@ -51,6 +52,10 @@ third party) can swap pooling by name.
 | [`IntrinsicConfidenceSignal`](#ek.qe.signals.IntrinsicConfidenceSignal)([pool, cost_tier])   | Aggregate an extractor's per-unit confidences into a field score.                                                                  |
 |-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
 | [`LogprobSignal`](#ek.qe.signals.LogprobSignal)([aggregator, alpha, cost_tier])  | Aggregate token log-probabilities into one field score (a [`Signal`](ek.base.html.md#ek.base.Signal)). |
+
+### ek.qe.signals.BOUND_TOLERANCE *= 1e-06*
+
+How far past its bound a log-probability or a confidence may be and still be rounding.
 
 ### ek.qe.signals.DEFAULT_LENGTH_ALPHA *= 0.6*
 
@@ -74,6 +79,9 @@ Aggregate an extractor’s per-unit confidences into a field score.
     per-unit confidences (already probabilities in `[0, 1]`).
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free (the posteriors are emitted at inference).
 
+A plain sequence must hold numbers in `[0, 1]`: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
+
 ### Example
 
 ```pycon
@@ -92,6 +100,9 @@ Aggregate token log-probabilities into one field score (a [`Signal`](ek.base.htm
     callable). Defaults to [`geo_mean()`](#ek.qe.signals.geo_mean).
   * **alpha** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – Length penalty passed to [`length_normalized()`](#ek.qe.signals.length_normalized) only.
   * **cost_tier** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – `2` – free intrinsic signal (already computed at inference).
+
+Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.
 
 #### aggregator()
 

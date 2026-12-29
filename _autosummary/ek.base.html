@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../_static/documentation_options.js?v=34399df3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -831,6 +831,11 @@ rather than by averaging per-item scores. <code class="docutils literal notransl
 <p>A reference-free quality signal: extractor output -&gt; raw scalar score.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">cost_tier</span></code> attribute (lower is cheaper) lets an escalation policy run
 cheap signals first and pay for expensive ones only on residual uncertainty.</p>
+<p><a class="reference internal" href="ek.html#ek.estimate_quality" title="ek.estimate_quality"><code class="xref py py-func docutils literal notranslate"><span class="pre">ek.estimate_quality()</span></code></a> records the score under the signal’s <code class="docutils literal notranslate"><span class="pre">name</span></code> (optional;
+a function’s own name otherwise). It calls the signal on what it has: a bare value,
+or a <a class="reference internal" href="#ek.base.FieldEstimate" title="ek.base.FieldEstimate"><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldEstimate</span></code></a>. Set <code class="docutils literal notranslate"><span class="pre">wants_value</span> <span class="pre">=</span> <span class="pre">True</span></code> on a signal that reads the
+value only, and <code class="docutils literal notranslate"><span class="pre">wants_spec</span> <span class="pre">=</span> <span class="pre">True</span></code> on one that takes the field’s
+<a class="reference internal" href="#ek.base.FieldSpec" title="ek.base.FieldSpec"><code class="xref py py-class docutils literal notranslate"><span class="pre">FieldSpec</span></code></a> as <code class="docutils literal notranslate"><span class="pre">spec=</span></code> (a subclass with its own <code class="docutils literal notranslate"><span class="pre">__call__</span></code> sets them again).</p>
 </dd></dl>
 
 <dl class="py class">

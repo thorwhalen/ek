@@ -41,7 +41,7 @@
   <link rel=preload as=script href="../../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../../../_static/documentation_options.js?v=34399df3"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -746,7 +746,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
@@ -843,6 +843,35 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1">#: How far past its bound a log-probability or a confidence may be and still be rounding.</span>
+<span class="n">BOUND_TOLERANCE</span> <span class="o">=</span> <span class="mf">1e-6</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_numbers</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">signal</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">wanted</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">upper</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">lower</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""``values`` as a list, refusing what is no evidence: text, no number at all, or a</span>
+<span class="sd">    number outside ``[lower, upper]`` (single ``None`` and ``nan`` entries are let by,</span>
+<span class="sd">    for the caller to drop)."""</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">signal</span><span class="si">}</span><span class="s2"> reads </span><span class="si">{</span><span class="n">wanted</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> (got </span><span class="si">{</span><span class="n">values</span><span class="si">!r:</span><span class="s2">.40</span><span class="si">}</span><span class="s2">)."</span>
+        <span class="p">)</span>
+    <span class="n">values</span><span class="p">,</span> <span class="n">n_numbers</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">signal</span><span class="si">}</span><span class="s2"> reads </span><span class="si">{</span><span class="n">wanted</span><span class="si">}</span><span class="s2">, not text (got </span><span class="si">{</span><span class="n">v</span><span class="si">!r:</span><span class="s2">.40</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">lower</span> <span class="o">-</span> <span class="n">BOUND_TOLERANCE</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="n">upper</span> <span class="o">+</span> <span class="n">BOUND_TOLERANCE</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">signal</span><span class="si">}</span><span class="s2"> reads </span><span class="si">{</span><span class="n">wanted</span><span class="si">}</span><span class="s2">, which lie in [</span><span class="si">{</span><span class="n">lower</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">upper</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">]; got </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="n">n_numbers</span> <span class="o">+=</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">n_numbers</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">signal</span><span class="si">}</span><span class="s2"> got no </span><span class="si">{</span><span class="n">wanted</span><span class="si">}</span><span class="s2">, so it has nothing to score."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
+
+
 <div class="viewcode-block" id="LogprobSignal">
 <a class="viewcode-back" href="../../../_autosummary/ek.qe.signals.html#ek.LogprobSignal">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -854,13 +883,26 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            callable). Defaults to :func:`geo_mean`.</span>
 <span class="sd">        alpha: Length penalty passed to :func:`length_normalized` only.</span>
 <span class="sd">        cost_tier: ``2`` -- free intrinsic signal (already computed at inference).</span>
+
+<span class="sd">    Text, an empty sequence and positive numbers are refused: they are not</span>
+<span class="sd">    log-probabilities, and would score as certainty.</span>
 <span class="sd">    """</span>
 
     <span class="n">aggregator</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">geo_mean</span>
     <span class="n">alpha</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">DEFAULT_LENGTH_ALPHA</span>
     <span class="n">cost_tier</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="c1"># Read by estimate_quality (class attributes, not fields: a subclass overrides them).</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"logprob"</span>
+    <span class="n">wants_value</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">token_logps</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="n">token_logps</span> <span class="o">=</span> <span class="n">_numbers</span><span class="p">(</span>
+            <span class="n">token_logps</span><span class="p">,</span>
+            <span class="n">signal</span><span class="o">=</span><span class="s2">"LogprobSignal"</span><span class="p">,</span>
+            <span class="n">wanted</span><span class="o">=</span><span class="s2">"log-probabilities"</span><span class="p">,</span>
+            <span class="n">lower</span><span class="o">=-</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span>
+            <span class="n">upper</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="n">agg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">aggregator</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">agg</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">..registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get</span>
@@ -924,6 +966,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            per-unit confidences (already probabilities in ``[0, 1]``).</span>
 <span class="sd">        cost_tier: ``2`` -- free (the posteriors are emitted at inference).</span>
 
+<span class="sd">    A plain sequence must hold numbers in ``[0, 1]``: text, an empty sequence and other</span>
+<span class="sd">    numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.</span>
+
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; IntrinsicConfidenceSignal(pool="min")([0.99, 0.4, 0.95])</span>
 <span class="sd">        0.4</span>
@@ -931,11 +976,22 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">pool</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"min"</span>
     <span class="n">cost_tier</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span>
+    <span class="c1"># Read by estimate_quality (class attributes, not fields: a subclass overrides them).</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"intrinsic"</span>
+    <span class="n">wants_value</span> <span class="o">=</span> <span class="kc">True</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pool</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_CONF_POOLS</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"pool must be one of </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_CONF_POOLS</span><span class="p">)</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">pool</span><span class="si">!r}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">hasattr</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"blocks"</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="s2">"mean_confidence"</span><span class="p">)):</span>
+            <span class="n">source</span> <span class="o">=</span> <span class="n">_numbers</span><span class="p">(</span>
+                <span class="n">source</span><span class="p">,</span>
+                <span class="n">signal</span><span class="o">=</span><span class="s2">"IntrinsicConfidenceSignal"</span><span class="p">,</span>
+                <span class="n">wanted</span><span class="o">=</span><span class="s2">"per-unit confidences"</span><span class="p">,</span>
+                <span class="n">lower</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+                <span class="n">upper</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="n">confs</span> <span class="o">=</span> <span class="n">_confidences_of</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">confs</span><span class="p">:</span>

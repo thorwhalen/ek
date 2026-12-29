@@ -293,6 +293,12 @@ A reference-free quality signal: extractor output -> raw scalar score.
 The `cost_tier` attribute (lower is cheaper) lets an escalation policy run
 cheap signals first and pay for expensive ones only on residual uncertainty.
 
+[`ek.estimate_quality()`](ek.html.md#ek.estimate_quality) records the score under the signal’s `name` (optional;
+a function’s own name otherwise). It calls the signal on what it has: a bare value,
+or a [`FieldEstimate`](#ek.base.FieldEstimate). Set `wants_value = True` on a signal that reads the
+value only, and `wants_spec = True` on one that takes the field’s
+[`FieldSpec`](#ek.base.FieldSpec) as `spec=` (a subclass with its own `__call__` sets them again).
+
 ### *class* ek.base.TypeRef(kind, name, field=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)

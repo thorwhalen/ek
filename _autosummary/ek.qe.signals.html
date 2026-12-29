@@ -44,7 +44,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=dc233e31"></script>
+    <script src="../_static/documentation_options.js?v=34399df3"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.27" />
+  <meta name="docsearch:version" content="0.1.28" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -471,6 +471,9 @@ third party) can swap pooling by name.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#ek.qe.signals.DEFAULT_PROB_FLOOR" title="ek.qe.signals.DEFAULT_PROB_FLOOR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_PROB_FLOOR</span></code></a></p></td>
 <td><p>Smallest probability treated as non-zero.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ek.qe.signals.BOUND_TOLERANCE" title="ek.qe.signals.BOUND_TOLERANCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BOUND_TOLERANCE</span></code></a></p></td>
+<td><p>How far past its bound a log-probability or a confidence may be and still be rounding.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -505,6 +508,12 @@ third party) can swap pooling by name.</p>
 </table>
 </div>
 <dl class="py data">
+<dt class="sig sig-object py" id="ek.qe.signals.BOUND_TOLERANCE">
+<span class="sig-prename descclassname"><span class="pre">ek.qe.signals.</span></span><span class="sig-name descname"><span class="pre">BOUND_TOLERANCE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-06</span></span><a class="headerlink" href="#ek.qe.signals.BOUND_TOLERANCE" title="Link to this definition">#</a></dt>
+<dd><p>How far past its bound a log-probability or a confidence may be and still be rounding.</p>
+</dd></dl>
+
+<dl class="py data">
 <dt class="sig sig-object py" id="ek.qe.signals.DEFAULT_LENGTH_ALPHA">
 <span class="sig-prename descclassname"><span class="pre">ek.qe.signals.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_LENGTH_ALPHA</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.6</span></span><a class="headerlink" href="#ek.qe.signals.DEFAULT_LENGTH_ALPHA" title="Link to this definition">#</a></dt>
 <dd><p>Length-penalty exponent for <a class="reference internal" href="#ek.qe.signals.length_normalized" title="ek.qe.signals.length_normalized"><code class="xref py py-func docutils literal notranslate"><span class="pre">length_normalized()</span></code></a> (Wu et al. 2016 found
@@ -533,6 +542,8 @@ per-unit confidences (already probabilities in <code class="docutils literal not
 </ul>
 </dd>
 </dl>
+<p>A plain sequence must hold numbers in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code>: text, an empty sequence and other
+numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">IntrinsicConfidenceSignal</span><span class="p">(</span><span class="n">pool</span><span class="o">=</span><span class="s2">"min"</span><span class="p">)([</span><span class="mf">0.99</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span>
 <span class="go">0.4</span>
@@ -555,6 +566,8 @@ callable). Defaults to <a class="reference internal" href="#ek.qe.signals.geo_me
 </ul>
 </dd>
 </dl>
+<p>Text, an empty sequence and positive numbers are refused: they are not
+log-probabilities, and would score as certainty.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="ek.qe.signals.LogprobSignal.aggregator">
 <span class="sig-name descname"><span class="pre">aggregator</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ek.qe.signals.LogprobSignal.aggregator" title="Link to this definition">#</a></dt>
@@ -661,6 +674,7 @@ callable). Defaults to <a class="reference internal" href="#ek.qe.signals.geo_me
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.qe.signals.BOUND_TOLERANCE"><code class="docutils literal notranslate"><span class="pre">BOUND_TOLERANCE</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.qe.signals.DEFAULT_LENGTH_ALPHA"><code class="docutils literal notranslate"><span class="pre">DEFAULT_LENGTH_ALPHA</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.qe.signals.DEFAULT_PROB_FLOOR"><code class="docutils literal notranslate"><span class="pre">DEFAULT_PROB_FLOOR</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.qe.signals.IntrinsicConfidenceSignal"><code class="docutils literal notranslate"><span class="pre">IntrinsicConfidenceSignal</span></code></a></li>

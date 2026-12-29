@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-29 19:13 UTC** from commit 4a721eb on branch main, for **ek 0.1.27** (from pyproject.toml).
+This documentation was built on **2026-12-29 19:17 UTC** from commit a70b861 on branch main, for **ek 0.1.28** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install ek` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4a721eb45738852384518d665940c0e83d5cacb5 |
+| Commit              | a70b861251acaae38f8cbae6f94e152b1897d98f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ek                                                                 |
-| Run          | 52593697103                                                                   |
+| Run          | 52594274004                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 4a721eb45738852384518d665940c0e83d5cacb5 (in the history of the built commit) |
+| Event commit | a70b861251acaae38f8cbae6f94e152b1897d98f (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.28, newer than the documented version (0.1.27).
+Latest release: 0.1.28, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 4a721eb45738852384518d665940c0e83d5cacb5
+git checkout a70b861251acaae38f8cbae6f94e152b1897d98f
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
