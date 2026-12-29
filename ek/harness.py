@@ -21,6 +21,7 @@ IAA conventions, golden-set CI).
 
 from __future__ import annotations
 
+import json
 import math
 import numbers
 from collections.abc import Mapping
@@ -130,12 +131,45 @@ def evaluate_store(
 # ---------------------------------------------------------------------------
 
 
+def _slice_key(label: Any) -> str:
+    """The text a slice label has in a stored baseline (JSON keys are text).
+
+    >>> _slice_key("easy"), _slice_key(2024), _slice_key(True)
+    ('easy', '2024', 'true')
+    """
+    if isinstance(label, str):
+        return str.__str__(label)  # a str Enum counts as its value, as in JSON
+    if label is None or isinstance(label, (bool, int, float)):
+        return json.dumps(label)
+    return str(label)
+
+
+def _by_slice_key(per_slice: Mapping) -> dict:
+    """``{slice key: (label, score)}``; two labels that share a key are refused."""
+    out: dict = {}
+    for label, value in per_slice.items():
+        key = _slice_key(label)
+        if key in out:
+            raise ValueError(
+                f"slice labels {out[key][0]!r} and {label!r} are both stored as "
+                f"{key!r}, so a baseline cannot tell them apart; rename one."
+            )
+        out[key] = (label, value)
+    return out
+
+
 def save_baseline(report, name: str, *, rootdir: Optional[str] = None) -> dict:
-    """Freeze a report's aggregate + per-slice scores as a named baseline."""
+    """Freeze a report's aggregate + per-slice scores as a named baseline.
+
+    Slice labels are stored as text (``2024`` as ``"2024"``); :func:`regression_gate`
+    compares them that way.
+    """
     record = {
         "metric": report.metric,
         "aggregate": report.aggregate,
-        "per_slice": dict(report.per_slice),
+        "per_slice": {
+            key: value for key, (_, value) in _by_slice_key(report.per_slice).items()
+        },
         "n": report.n,
     }
     json_store("baselines", rootdir=rootdir)[name] = record
@@ -167,9 +201,10 @@ class GateResult:
 def _is_regression(
     current: float, baseline: float, *, higher_is_better: bool, tol: float
 ) -> bool:
-    if current is None or baseline is None:
+    if baseline is None:
         return False
-    if math.isnan(current):  # an unknown score is not known to be as good as before
+    if current is None or math.isnan(current):
+        # an unknown score is not known to be as good as before
         return not math.isnan(baseline)
     return (
         (baseline - current) > tol if higher_is_better else (current - baseline) > tol
@@ -196,8 +231,10 @@ def regression_gate(
         rootdir: data root (when ``baseline`` is a name).
 
     Returns:
-        A :class:`GateResult` (falsy if any regression was found). A current score that is
-        ``nan`` where the baseline has a number counts as a regression.
+        A :class:`GateResult` (falsy if any regression was found). Where the baseline has
+        a number, a current score that is ``nan`` or absent counts as a regression: a slice
+        the new run did not measure is listed with ``"current": None``. To gate on fewer
+        slices on purpose, save a baseline of those slices.
     """
     base = (
         load_baseline(baseline, rootdir=rootdir)
@@ -235,15 +272,13 @@ def regression_gate(
             "current": report.aggregate,
             "baseline": base.get("aggregate"),
         }
-    base_slices = base.get("per_slice", {})
-    for slice_label, cur in report.per_slice.items():
-        if slice_label in base_slices and _is_regression(
-            cur, base_slices[slice_label], higher_is_better=hib, tol=tolerance
-        ):
-            regressions[slice_label] = {
-                "current": cur,
-                "baseline": base_slices[slice_label],
-            }
+    current_slices = _by_slice_key(report.per_slice)
+    for key, (base_label, base_score) in _by_slice_key(
+        base.get("per_slice") or {}
+    ).items():
+        label, cur = current_slices.get(key, (base_label, None))
+        if _is_regression(cur, base_score, higher_is_better=hib, tol=tolerance):
+            regressions[label] = {"current": cur, "baseline": base_score}
 
     return GateResult(
         passed=not regressions,
