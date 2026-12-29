@@ -147,8 +147,9 @@ def evaluate(
     """
     canon = resolve_canonicalizer(normalize)
     cases = list(cases)
-    if not cases:
-        return Report(metric=metric if isinstance(metric, str) else "", n=0)
+    if not cases:  # named as a run with cases would be, so that a gate compares them
+        m = metric and _resolve_metric(metric, None, None, canon, weights)
+        return Report(metric=_metric_label(m) if m else "", n=0)
     p0, g0 = cases[0][0], cases[0][1]
     m = _resolve_metric(metric, p0, g0, canon, weights)
 

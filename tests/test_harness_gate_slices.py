@@ -60,11 +60,27 @@ def test_a_slice_without_a_baseline_score_is_not_required(unknown, tmp_path):
     assert _gate(_report({}), _report({"empty": unknown}), tmp_path)
 
 
-def test_an_empty_run_does_not_pass(tmp_path):
-    empty = evaluate([], metric="cer")
-    gate = _gate(empty, _report({}), tmp_path)
+@pytest.mark.parametrize(
+    "metric, name",
+    [
+        ("cer", "cer"),
+        ("grits", "grits_con"),
+        ("span_f1.strict", "span_f1[strict]"),
+        (GritsMetric(structure_only=True), "grits_top"),
+        (None, "cer"),
+    ],
+)
+def test_an_empty_run_does_not_pass(metric, name, tmp_path):
+    empty = evaluate([], metric=metric)
+    gate = _gate(empty, _report({}, metric=name), tmp_path)
     assert not gate
     assert gate.regressions == {"__aggregate__": {"current": None, "baseline": 0.1}}
+
+
+def test_a_numpy_label_is_the_plain_one(tmp_path):
+    np = pytest.importorskip("numpy")
+    baseline = _report({np.True_: 0.1, np.int64(2024): 0.1})
+    assert _gate(_report({True: 0.1, 2024: 0.1}), baseline, tmp_path)
 
 
 def test_two_labels_with_the_same_stored_text_are_refused(tmp_path):
