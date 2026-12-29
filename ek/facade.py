@@ -629,9 +629,7 @@ def _estimate_annotated(
         if per_family is not None:
             calibrated_signals[path] = per_family
         any_calibrated = any_calibrated or did_calibrate
-        decision = _flag_if_check_failed(
-            _decide(policy, calibrated, group), findings
-        )
+        decision = _flag_if_check_failed(_decide(policy, calibrated, group), findings)
 
         # Build a fresh FieldEstimate rather than mutate the input, so re-running
         # estimate_quality on the same extraction is idempotent (no accumulation).
