@@ -1,4 +1,4 @@
-> built 2026-12-27 13:01 UTC from da1dc04 (main) · ek 0.1.25. Details: build_info.json
+> built 2026-12-29 19:00 UTC from 6885b59 (main) · ek 0.1.27. Details: build_info.json
 
 # index.html.md
 
@@ -140,7 +140,7 @@ ek check tesseract                    # what an OCR engine needs to run
 ## For contributors
 
 The architecture, conventions, and the research behind the design are documented for
-agents and humans in **[AGENTS.md]()**, the dev skills under `skills/`, and
+agents and humans in **[AGENTS.md](AGENTS.md)**, the dev skills under `skills/`, and
 the research reports under `misc/docs/`.
 
 
@@ -2218,8 +2218,10 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](_autosummary/ek.html.md#ek.GateResult) (falsy if any regression was found). A current score that is
-  `nan` where the baseline has a number counts as a regression.
+  A [`GateResult`](_autosummary/ek.html.md#ek.GateResult) (falsy if any regression was found). Where the baseline has
+  a number, a current score that is `nan` or absent counts as a regression: a slice
+  the new run did not measure is listed with `"current": None`. To gate on fewer
+  slices on purpose, save a baseline of those slices.
 
 ### ek.reliability_curve(probs, correct, `*`, n_bins=10)
 
@@ -2347,6 +2349,9 @@ Run `agent` over a task suite, `k` trials per task, and report reliability + cos
 ### ek.save_baseline(report, name, `*`, rootdir=None)
 
 Freeze a report’s aggregate + per-slice scores as a named baseline.
+
+Slice labels are stored as text (`2024` as `"2024"`); [`regression_gate()`](_autosummary/ek.html.md#ek.regression_gate)
+compares them that way.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -9281,12 +9286,17 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult) (falsy if any regression was found). A current score that is
-  `nan` where the baseline has a number counts as a regression.
+  A [`GateResult`](_autosummary/ek.harness.html.md#ek.harness.GateResult) (falsy if any regression was found). Where the baseline has
+  a number, a current score that is `nan` or absent counts as a regression: a slice
+  the new run did not measure is listed with `"current": None`. To gate on fewer
+  slices on purpose, save a baseline of those slices.
 
 ### ek.harness.save_baseline(report, name, `*`, rootdir=None)
 
 Freeze a report’s aggregate + per-slice scores as a named baseline.
+
+Slice labels are stored as text (`2024` as `"2024"`); [`regression_gate()`](_autosummary/ek.harness.html.md#ek.harness.regression_gate)
+compares them that way.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -10093,20 +10103,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-27 13:01 UTC** from commit da1dc04 on branch main, for **ek 0.1.25** (from pyproject.toml).
+This documentation was built on **2026-12-29 19:00 UTC** from commit 6885b59 on branch main, for **ek 0.1.27** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install ek` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | da1dc042b40d1ea1347acc1492a633f1df7aa71f |
+| Commit              | 6885b59d22b158d261004d3853d42b168024bd3f |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.1.27                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/ek         |
 
@@ -10115,15 +10123,15 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ek                                                                 |
-| Run          | 52112194347                                                                   |
+| Run          | 52591268630                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | da1dc042b40d1ea1347acc1492a633f1df7aa71f (in the history of the built commit) |
+| Event commit | 3ffd656f0f84b49dea2a9af2738a61867bc6e325 (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.32  |
+| epythet  | 0.2.36  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -10142,14 +10150,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.26, newer than the documented version (0.1.25).
+Latest release: 0.1.27, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout da1dc042b40d1ea1347acc1492a633f1df7aa71f
-pip install "epythet==0.2.32"
+git checkout 6885b59d22b158d261004d3853d42b168024bd3f
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

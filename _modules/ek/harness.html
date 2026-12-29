@@ -26,22 +26,22 @@
     </style>
   </noscript>
   
-  <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+  
+  <link href="../../_static/styles/theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=366ec14ee10bffa6bf17" rel=stylesheet>
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=6dc7e26d" />
   
-  <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
-  <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+  
+  <script defer src="../../_static/scripts/fontawesome.js?digest=366ec14ee10bffa6bf17"></script>
+  
+  <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
+<link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=4fa33042"></script>
+    <script src="../../_static/documentation_options.js?v=dc233e31"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.25" />
+  <meta name="docsearch:version" content="0.1.27" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -433,7 +433,8 @@ window.runMermaid = runMermaid;</script>
   
   
   
-  <dialog id="pst-search-dialog">
+  
+  <dialog id="pst-search-dialog" tabindex="-1">
     
 <form class="bd-search d-flex align-items-center"
       action="../../search.html"
@@ -448,7 +449,7 @@ window.runMermaid = runMermaid;</script>
          autocorrect="off"
          autocapitalize="off"
          spellcheck="false"/>
-  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+  <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
 </form>
   </dialog>
 
@@ -517,10 +518,10 @@ window.runMermaid = runMermaid;</script>
         <div class="navbar-item navbar-persistent--container">
           
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
         </div>
       
@@ -562,10 +563,10 @@ window.runMermaid = runMermaid;</script>
   
     <div class="navbar-persistent--mobile">
 
-<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-keyshortcuts="Control+K" data-bs-placement="bottom" data-bs-toggle="tooltip">
  <i class="fa-solid fa-magnifying-glass"></i>
  <span class="search-button__default-text">Search</span>
- <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+ <span class="search-button__kbd-shortcut" aria-hidden="true"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
 </button>
     </div>
   
@@ -735,6 +736,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numbers</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
@@ -847,14 +849,49 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># ---------------------------------------------------------------------------</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_slice_key</span><span class="p">(</span><span class="n">label</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The text a slice label has in a stored baseline (JSON keys are text).</span>
+
+<span class="sd">    &gt;&gt;&gt; _slice_key("easy"), _slice_key(2024), _slice_key(True)</span>
+<span class="sd">    ('easy', '2024', 'true')</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">str</span><span class="o">.</span><span class="fm">__str__</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>  <span class="c1"># a str Enum counts as its value, as in JSON</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="vm">__module__</span> <span class="o">==</span> <span class="s2">"numpy"</span> <span class="ow">and</span> <span class="nb">type</span><span class="p">(</span><span class="n">label</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"bool"</span><span class="p">,</span> <span class="s2">"bool_"</span><span class="p">):</span>
+        <span class="n">label</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>  <span class="c1"># numpy's own is no bool, and prints as "True"</span>
+    <span class="k">if</span> <span class="n">label</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="p">(</span><span class="nb">bool</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">)):</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_by_slice_key</span><span class="p">(</span><span class="n">per_slice</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``{slice key: (label, score)}``; two labels that share a key are refused."""</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">per_slice</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">_slice_key</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">out</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"slice labels </span><span class="si">{</span><span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> and </span><span class="si">{</span><span class="n">label</span><span class="si">!r}</span><span class="s2"> are both stored as "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">, so a baseline cannot tell them apart; rename one."</span>
+            <span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
 <div class="viewcode-block" id="save_baseline">
 <a class="viewcode-back" href="../../_autosummary/ek.harness.html#ek.save_baseline">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">save_baseline</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">rootdir</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Freeze a report's aggregate + per-slice scores as a named baseline."""</span>
+<span class="w">    </span><span class="sd">"""Freeze a report's aggregate + per-slice scores as a named baseline.</span>
+
+<span class="sd">    Slice labels are stored as text (``2024`` as ``"2024"``); :func:`regression_gate`</span>
+<span class="sd">    compares them that way.</span>
+<span class="sd">    """</span>
     <span class="n">record</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"metric"</span><span class="p">:</span> <span class="n">report</span><span class="o">.</span><span class="n">metric</span><span class="p">,</span>
         <span class="s2">"aggregate"</span><span class="p">:</span> <span class="n">report</span><span class="o">.</span><span class="n">aggregate</span><span class="p">,</span>
-        <span class="s2">"per_slice"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">per_slice</span><span class="p">),</span>
+        <span class="s2">"per_slice"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="n">key</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="n">_</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_by_slice_key</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">per_slice</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">},</span>
         <span class="s2">"n"</span><span class="p">:</span> <span class="n">report</span><span class="o">.</span><span class="n">n</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="n">json_store</span><span class="p">(</span><span class="s2">"baselines"</span><span class="p">,</span> <span class="n">rootdir</span><span class="o">=</span><span class="n">rootdir</span><span class="p">)[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">record</span>
@@ -893,9 +930,10 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_regression</span><span class="p">(</span>
     <span class="n">current</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">baseline</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">higher_is_better</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span> <span class="n">tol</span><span class="p">:</span> <span class="nb">float</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">current</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">baseline</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">baseline</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">False</span>
-    <span class="k">if</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">current</span><span class="p">):</span>  <span class="c1"># an unknown score is not known to be as good as before</span>
+    <span class="k">if</span> <span class="n">current</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">current</span><span class="p">):</span>
+        <span class="c1"># an unknown score is not known to be as good as before</span>
         <span class="k">return</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">baseline</span><span class="p">)</span>
     <span class="k">return</span> <span class="p">(</span>
         <span class="p">(</span><span class="n">baseline</span> <span class="o">-</span> <span class="n">current</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tol</span> <span class="k">if</span> <span class="n">higher_is_better</span> <span class="k">else</span> <span class="p">(</span><span class="n">current</span> <span class="o">-</span> <span class="n">baseline</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tol</span>
@@ -924,8 +962,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        rootdir: data root (when ``baseline`` is a name).</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        A :class:`GateResult` (falsy if any regression was found). A current score that is</span>
-<span class="sd">        ``nan`` where the baseline has a number counts as a regression.</span>
+<span class="sd">        A :class:`GateResult` (falsy if any regression was found). Where the baseline has</span>
+<span class="sd">        a number, a current score that is ``nan`` or absent counts as a regression: a slice</span>
+<span class="sd">        the new run did not measure is listed with ``"current": None``. To gate on fewer</span>
+<span class="sd">        slices on purpose, save a baseline of those slices.</span>
 <span class="sd">    """</span>
     <span class="n">base</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">load_baseline</span><span class="p">(</span><span class="n">baseline</span><span class="p">,</span> <span class="n">rootdir</span><span class="o">=</span><span class="n">rootdir</span><span class="p">)</span>
@@ -949,7 +989,9 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
 
     <span class="n">base_metric</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metric"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="n">base_metric</span> <span class="ow">and</span> <span class="n">base_metric</span> <span class="o">!=</span> <span class="n">metric</span><span class="p">:</span>
+    <span class="c1"># A run without cases has no name when its metric goes by the type of the cases.</span>
+    <span class="n">no_run</span> <span class="o">=</span> <span class="ow">not</span> <span class="p">(</span><span class="n">metric</span> <span class="ow">or</span> <span class="n">report</span><span class="o">.</span><span class="n">n</span> <span class="ow">or</span> <span class="n">report</span><span class="o">.</span><span class="n">per_slice</span><span class="p">)</span> <span class="ow">and</span> <span class="n">report</span><span class="o">.</span><span class="n">aggregate</span> <span class="ow">is</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="n">base_metric</span> <span class="ow">and</span> <span class="n">base_metric</span> <span class="o">!=</span> <span class="n">metric</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">no_run</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"baseline metric </span><span class="si">{</span><span class="n">base_metric</span><span class="si">!r}</span><span class="s2"> != report metric </span><span class="si">{</span><span class="n">metric</span><span class="si">!r}</span><span class="s2">; refusing "</span>
             <span class="s2">"to compare incomparable scores (re-baseline against the new metric)."</span>
@@ -963,15 +1005,13 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"current"</span><span class="p">:</span> <span class="n">report</span><span class="o">.</span><span class="n">aggregate</span><span class="p">,</span>
             <span class="s2">"baseline"</span><span class="p">:</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"aggregate"</span><span class="p">),</span>
         <span class="p">}</span>
-    <span class="n">base_slices</span> <span class="o">=</span> <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"per_slice"</span><span class="p">,</span> <span class="p">{})</span>
-    <span class="k">for</span> <span class="n">slice_label</span><span class="p">,</span> <span class="n">cur</span> <span class="ow">in</span> <span class="n">report</span><span class="o">.</span><span class="n">per_slice</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="k">if</span> <span class="n">slice_label</span> <span class="ow">in</span> <span class="n">base_slices</span> <span class="ow">and</span> <span class="n">_is_regression</span><span class="p">(</span>
-            <span class="n">cur</span><span class="p">,</span> <span class="n">base_slices</span><span class="p">[</span><span class="n">slice_label</span><span class="p">],</span> <span class="n">higher_is_better</span><span class="o">=</span><span class="n">hib</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">tolerance</span>
-        <span class="p">):</span>
-            <span class="n">regressions</span><span class="p">[</span><span class="n">slice_label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"current"</span><span class="p">:</span> <span class="n">cur</span><span class="p">,</span>
-                <span class="s2">"baseline"</span><span class="p">:</span> <span class="n">base_slices</span><span class="p">[</span><span class="n">slice_label</span><span class="p">],</span>
-            <span class="p">}</span>
+    <span class="n">current_slices</span> <span class="o">=</span> <span class="n">_by_slice_key</span><span class="p">(</span><span class="n">report</span><span class="o">.</span><span class="n">per_slice</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="n">base_label</span><span class="p">,</span> <span class="n">base_score</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_by_slice_key</span><span class="p">(</span>
+        <span class="n">base</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"per_slice"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">label</span><span class="p">,</span> <span class="n">cur</span> <span class="o">=</span> <span class="n">current_slices</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="n">base_label</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">_is_regression</span><span class="p">(</span><span class="n">cur</span><span class="p">,</span> <span class="n">base_score</span><span class="p">,</span> <span class="n">higher_is_better</span><span class="o">=</span><span class="n">hib</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="n">tolerance</span><span class="p">):</span>
+            <span class="n">regressions</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"current"</span><span class="p">:</span> <span class="n">cur</span><span class="p">,</span> <span class="s2">"baseline"</span><span class="p">:</span> <span class="n">base_score</span><span class="p">}</span>
 
     <span class="k">return</span> <span class="n">GateResult</span><span class="p">(</span>
         <span class="n">passed</span><span class="o">=</span><span class="ow">not</span> <span class="n">regressions</span><span class="p">,</span>
@@ -1106,9 +1146,9 @@ window.runMermaid = runMermaid;</script>
     </div>
   </div>
   
-  <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+  
+  <script defer src="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1120,7 +1160,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.26.0.
 </p></div>
       
     </div>

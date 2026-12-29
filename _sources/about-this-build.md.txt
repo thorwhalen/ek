@@ -5,21 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-27 13:01 UTC** from commit <a href="https://github.com/thorwhalen/ek/commit/da1dc042b40d1ea1347acc1492a633f1df7aa71f"><code>da1dc04</code></a> on branch <code>main</code>, for **ek 0.1.25** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-29 19:00 UTC** from commit <a href="https://github.com/thorwhalen/ek/commit/6885b59d22b158d261004d3853d42b168024bd3f"><code>6885b59</code></a> on branch <code>main</code>, for **ek 0.1.27** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.25) is behind the latest release on PyPI (0.1.26): `pip install ek` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/ek/commit/da1dc042b40d1ea1347acc1492a633f1df7aa71f"><code>da1dc042b40d1ea1347acc1492a633f1df7aa71f</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/ek/commit/6885b59d22b158d261004d3853d42b168024bd3f"><code>6885b59d22b158d261004d3853d42b168024bd3f</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.1.27</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/ek</code> |
 
@@ -28,15 +26,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/ek</code> |
-| Run | <a href="https://github.com/thorwhalen/ek/actions/runs/52112194347">52112194347</a> |
+| Run | <a href="https://github.com/thorwhalen/ek/actions/runs/52591268630">52591268630</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>da1dc042b40d1ea1347acc1492a633f1df7aa71f</code> (in the history of the built commit) |
+| Event commit | <code>3ffd656f0f84b49dea2a9af2738a61867bc6e325</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.32 |
+| epythet | 0.2.36 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/ek/0.1.26/">0.1.26</a>, newer than the documented version (0.1.25).
+Latest release: <a href="https://pypi.org/project/ek/0.1.27/">0.1.27</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout da1dc042b40d1ea1347acc1492a633f1df7aa71f
-pip install "epythet==0.2.32"
+git checkout 6885b59d22b158d261004d3853d42b168024bd3f
+pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

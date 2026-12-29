@@ -2062,8 +2062,10 @@ Fail if `report` regresses beyond `tolerance` vs a baseline, per slice.
 * **Return type:**
   [`GateResult`](ek.harness.html.md#ek.harness.GateResult)
 * **Returns:**
-  A [`GateResult`](#ek.GateResult) (falsy if any regression was found). A current score that is
-  `nan` where the baseline has a number counts as a regression.
+  A [`GateResult`](#ek.GateResult) (falsy if any regression was found). Where the baseline has
+  a number, a current score that is `nan` or absent counts as a regression: a slice
+  the new run did not measure is listed with `"current": None`. To gate on fewer
+  slices on purpose, save a baseline of those slices.
 
 ### ek.reliability_curve(probs, correct, `*`, n_bins=10)
 
@@ -2191,6 +2193,9 @@ Run `agent` over a task suite, `k` trials per task, and report reliability + cos
 ### ek.save_baseline(report, name, `*`, rootdir=None)
 
 Freeze a report’s aggregate + per-slice scores as a named baseline.
+
+Slice labels are stored as text (`2024` as `"2024"`); [`regression_gate()`](#ek.regression_gate)
+compares them that way.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
