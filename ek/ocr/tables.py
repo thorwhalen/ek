@@ -273,11 +273,21 @@ def _looks_like_html_table(text: str) -> bool:
 
 def _is_2d_grid(obj: Any) -> bool:
     """Whether ``obj`` is a 2-D grid: a non-empty non-string sequence whose items are
-    all non-string sequences (rows). Empty rows are allowed; an empty outer sequence is
-    not a grid (nothing to score)."""
+    all non-string sequences (rows) of cells. A cell is a single value (text, a number,
+    ``None``); a row that holds a container is a record, such as the
+    ``(box, text, confidence)`` of a text line, not a table row. Empty rows are allowed;
+    an empty outer sequence is not a grid (nothing to score)."""
     if not _is_sequence(obj) or not obj:
         return False
-    return all(_is_sequence(row) for row in obj)
+    return all(
+        _is_sequence(row) and not any(_is_container(cell) for cell in row)
+        for row in obj
+    )
+
+
+def _is_container(cell: Any) -> bool:
+    """Whether ``cell`` holds several values (a sequence, mapping, set or array)."""
+    return hasattr(cell, "__len__") and not isinstance(cell, (str, bytes))
 
 
 def _is_list_of_tables(obj: Any) -> bool:
