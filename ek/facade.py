@@ -203,28 +203,123 @@ def _decide(policy, confidence: Optional[float], group: Any):
     return policy(confidence)
 
 
+def _flag_if_check_failed(decision: Optional[Decision], findings: Iterable):
+    """Turn ACCEPT into FLAG when a check failed: confidence never outranks a hard check."""
+    if decision is Decision.ACCEPT and any(
+        f.severity is Severity.FLAG for f in findings
+    ):
+        return Decision.FLAG
+    return decision
+
+
 def _run_signals(
-    signals: Iterable, target: Any, raw_signals: dict, failures: list
+    signals: Iterable,
+    target: Any,
+    raw_signals: dict,
+    failures: list,
+    *,
+    spec: Any = None,
+    reserved: Iterable[str] = (),
 ) -> None:
-    """Call each injected signal on ``target``; merge output, *recording* any failure.
+    """Call each injected signal; merge its output, *recording* any failure.
+
+    A signal is called on ``target`` as given: a bare value, or the
+    :class:`~ek.base.FieldEstimate`. One that says ``wants_value = True``, as ek's own
+    do, always receives the value, and one that says ``wants_spec = True`` also the
+    field's :class:`~ek.base.FieldSpec`, as ``spec=``.
+
+    The score of a signal that wants the value is never replaced by another signal, nor
+    replaces one: the later of two is recorded as ``<name>_2`` (``reserved`` holds names
+    the caller fills in itself). Between other signals the last of a name counts. A
+    signal replaces a score of its name that ``raw_signals`` came with (so that running
+    again adds nothing), and warns when the two differ.
 
     A failing signal must not abort the pipeline (the others still run), but it is
     not swallowed silently: its name and error are appended to ``failures`` (surfaced
     in the report's provenance) and a warning is emitted.
     """
+    value = target.value if isinstance(target, FieldEstimate) else target
+    given = dict(raw_signals)
+    taken = set(reserved)  # by any signal of this run, or by the caller
+    kept: set = set()  # by a signal that wants the value
     for i, sig in enumerate(signals):
-        name = getattr(sig, "name", getattr(sig, "__name__", f"signal_{i}"))
+        name = _signal_name(sig, default=f"signal_{i}")
+        wants_value = _asks(sig, "wants_value")
         try:
-            out = sig(target)
-            if isinstance(out, Mapping):
-                raw_signals.update(out)
-            else:
-                raw_signals[name] = float(out)
+            arg = value if wants_value else target
+            out = sig(arg, spec=spec) if _asks(sig, "wants_spec") else sig(arg)
+            out = dict(out) if isinstance(out, Mapping) else {name: float(out)}
+            avoid = taken if wants_value else kept
+            out = {
+                _unused_name(key, avoid | (out.keys() - {key})): score
+                for key, score in out.items()
+            }
         except Exception as exc:  # keep the pipeline alive, but leave a trace
             failures.append({"signal": name, "error": repr(exc)})
             warnings.warn(
                 f"estimate_quality: signal {name!r} failed: {exc!r}", stacklevel=2
             )
+            continue
+        raw_signals.update(out)
+        taken.update(out)
+        if wants_value:
+            kept.update(out)
+        came_with = given.get(name)
+        if name in out and came_with is not None and came_with == came_with:  # no nan
+            if came_with != out[name]:
+                warnings.warn(
+                    f"estimate_quality: signal {name!r} gave {out[name]} and replaces "
+                    f"the {came_with} the estimate came with. Give one of them another "
+                    "name to keep both.",
+                    stacklevel=2,
+                )
+
+
+def _own_attribute(signal: Any, attribute: str) -> Any:
+    """``attribute`` as set for the ``__call__`` that ``signal`` has, else ``None``.
+
+    A subclass that writes its own ``__call__`` does not inherit what its base class
+    says of the call it replaced, and a proxy does not pass it on.
+    """
+    if attribute in getattr(signal, "__dict__", {}):
+        return signal.__dict__[attribute]
+    for cls in type(signal).__mro__:
+        if attribute in vars(cls):
+            return getattr(signal, attribute)
+        if "__call__" in vars(cls):
+            return None
+    return None
+
+
+def _asks(signal: Any, flag: str) -> bool:
+    """Whether ``signal`` sets ``flag`` (``wants_value``, ``wants_spec``)."""
+    return _own_attribute(signal, flag) is True
+
+
+#: The names of ek's own signals.
+_EK_SIGNAL_NAMES = ("verifier", "logprob", "intrinsic", "agreement", "uqlm_consistency")
+
+
+def _signal_name(signal: Any, *, default: str) -> Any:
+    """The name a signal's score is recorded under.
+
+    A custom signal derived from one of ek's own (its ``__call__`` replaced, or behind a
+    proxy) is not named after it.
+    """
+    name = getattr(signal, "name", getattr(signal, "__name__", default))
+    derived = getattr(signal, "wants_value", False) is True
+    if derived and not _asks(signal, "wants_value") and name in _EK_SIGNAL_NAMES:
+        return _own_attribute(signal, "name") or default
+    return name
+
+
+def _unused_name(name: str, taken: set) -> str:
+    """``name``, or ``name_2``, ``name_3``, ... when it is already taken."""
+    candidate, n = name, 1
+    while candidate in taken:
+        n += 1
+        candidate = f"{name}_{n}"
+    return candidate
 
 
 def _run_validators(
@@ -365,7 +460,11 @@ def estimate_quality(
             ``OcrResult``-shaped objects) to fuse with ROVER -- their mean agreement
             becomes a ``raw_signals["agreement"]`` entry (the flagship online signal).
         signals: Explicit :class:`~ek.base.Signal` callables ``target -> float |
-            Mapping`` producing further raw signals.
+            Mapping`` producing further raw signals, recorded under the signal's
+            ``name``. The target is the bare value, or the
+            :class:`~ek.base.FieldEstimate` when there is one; a signal with an
+            attribute ``wants_value = True``, as ek's own have, always receives the
+            value.
         calibrator: A :class:`~ek.base.Calibrator` mapping raw score -> probability,
             applied to the field's confidence (else the mean of its raw signals).
             When the signals are *heterogeneous* (e.g. an LLM-judge score next to a
@@ -385,7 +484,8 @@ def estimate_quality(
             :func:`~ek.qe.verifiers.schema_validator`). For per-field scoping pass a
             ``Mapping`` keyed by field name or node type (``"*"`` runs on all).
         policy: A :class:`~ek.base.DecisionPolicy` producing accept/flag/block from
-            the *calibrated* confidence.
+            the *calibrated* confidence. A failed check (a FLAG finding) turns accept
+            into flag, however high the confidence.
         agreement: Auto-run ROVER over ``sources`` when any are given (default true).
         assume_calibrated: Treat the incoming confidence as already calibrated
             (silences the uncalibrated-gating warning). With a per-family
@@ -430,8 +530,15 @@ def estimate_quality(
     value = extraction.value if isinstance(extraction, FieldEstimate) else extraction
     raw_signals = dict(getattr(extraction, "raw_signals", {}) or {})
     failures: list = []
-    _run_signals(signals, extraction, raw_signals, failures)
-    if agreement and sources:
+    fuse_sources = bool(agreement and sources)
+    _run_signals(
+        signals,
+        extraction,
+        raw_signals,
+        failures,
+        reserved=("agreement",) if fuse_sources else (),
+    )
+    if fuse_sources:
         # The value plus the alternative hypotheses are the engines ROVER fuses.
         raw_signals["agreement"] = _agreement_score([value, *sources])
 
@@ -445,7 +552,7 @@ def estimate_quality(
         None,
         gating=policy is not None and not assume_calibrated,
     )
-    decision = _decide(policy, calibrated, None)
+    decision = _flag_if_check_failed(_decide(policy, calibrated, None), findings)
 
     provenance = {"n_signals": len(raw_signals), "calibrated": did_calibrate}
     if per_family is not None:
@@ -495,7 +602,14 @@ def _estimate_annotated(
     for path, fe in extraction.estimates.items():
         spec = _field_spec(grammar, path)
         raw_signals = dict(fe.raw_signals or {})
-        _run_signals(signals, fe, raw_signals, failures)
+        _run_signals(
+            signals,
+            fe,
+            raw_signals,
+            failures,
+            spec=spec,
+            reserved=() if extraction_agreement is None else ("agreement",),
+        )
         if extraction_agreement is not None:
             raw_signals.setdefault("agreement", extraction_agreement)
 
@@ -515,12 +629,9 @@ def _estimate_annotated(
         if per_family is not None:
             calibrated_signals[path] = per_family
         any_calibrated = any_calibrated or did_calibrate
-        decision = _decide(policy, calibrated, group)
-        # A hard verifier failure forces at least a flag even if confidence is high.
-        if decision is Decision.ACCEPT and any(
-            f.severity is Severity.FLAG for f in findings
-        ):
-            decision = Decision.FLAG
+        decision = _flag_if_check_failed(
+            _decide(policy, calibrated, group), findings
+        )
 
         # Build a fresh FieldEstimate rather than mutate the input, so re-running
         # estimate_quality on the same extraction is idempotent (no accumulation).

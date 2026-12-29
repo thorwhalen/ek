@@ -341,6 +341,10 @@ class VerifierSignal:
 
     validators: List[Callable[..., Iterable[Finding]]] = field(default_factory=list)
     cost_tier: int = 1
+    # Read by estimate_quality (class attributes, not fields: a subclass overrides them).
+    name = "verifier"
+    wants_value = True
+    wants_spec = True
 
     def _by_validator(
         self, value: Any, *, spec: Optional[FieldSpec] = None
@@ -362,4 +366,6 @@ class VerifierSignal:
         if not self.validators:
             return 1.0
         failed = sum(1 for fs in self._by_validator(value, spec=spec) if fs)
+        if value is None and not failed:  # checks skip an absent value: none looked
+            raise ValueError("VerifierSignal got no value to check.")
         return 1.0 - failed / len(self.validators)

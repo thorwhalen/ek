@@ -137,16 +137,24 @@ A Signal returns raw evidence into `FieldEstimate.raw_signals`; it must NOT emit
 final probability or a decision.
 
 ```python
-from typing import Protocol, Mapping
-from collections.abc import Iterable
+from typing import Any, Protocol
 
 
 class Signal(Protocol):
-    def __call__(
-        self, extraction: "AnnotatedExtraction", *, sources: tuple = ()
-    ) -> Mapping["NodePath", float]:
-        """Map each field NodePath to a RAW (uncalibrated) score. No decisions."""
+    cost_tier: int  # and, by convention, name: str
+
+    def __call__(self, value: Any) -> float:
+        """One field's value to a RAW (uncalibrated) score. No decisions."""
 ```
+
+`estimate_quality()` calls each signal once per field and records the score under the
+signal's `name`: give the class one, since a per-family calibrator looks it up. By default a signal receives the
+`FieldEstimate` (or the bare value, when that is all there is). Set the class attribute
+`wants_value = True` to always receive the value, as ek's own signals do (a second one of
+the same name is then recorded as `<name>_2`), and
+`wants_spec = True` to receive the field's `FieldSpec` too, as `spec=`; a subclass that
+writes its own `__call__` sets both again. A signal refuses
+input that is no evidence for it (text, nothing, numbers out of range): it must not score 1.0.
 
 #### LogprobSignal: aggregation is a pluggable `Aggregator`
 

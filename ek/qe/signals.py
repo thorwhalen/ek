@@ -31,7 +31,7 @@ Example:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -116,6 +116,35 @@ def mean_prob(logps: Sequence[float]) -> float:
     return sum(math.exp(lp) for lp in logps) / len(logps)
 
 
+#: How far past its bound a log-probability or a confidence may be and still be rounding.
+BOUND_TOLERANCE = 1e-6
+
+
+def _numbers(values: Any, *, signal: str, wanted: str, upper: float, lower: float):
+    """``values`` as a list, refusing what is no evidence: text, no number at all, or a
+    number outside ``[lower, upper]`` (single ``None`` and ``nan`` entries are let by,
+    for the caller to drop)."""
+    if isinstance(values, (str, bytes, bytearray, Mapping)):
+        raise TypeError(
+            f"{signal} reads {wanted}, not {type(values).__name__} (got {values!r:.40})."
+        )
+    values, n_numbers = list(values), 0
+    for v in values:
+        if v is None:
+            continue
+        if isinstance(v, (str, bytes, bytearray)):
+            raise TypeError(f"{signal} reads {wanted}, not text (got {v!r:.40}).")
+        v = float(v)
+        if v < lower - BOUND_TOLERANCE or v > upper + BOUND_TOLERANCE:
+            raise ValueError(
+                f"{signal} reads {wanted}, which lie in [{lower:g}, {upper:g}]; got {v}."
+            )
+        n_numbers += not math.isnan(v)
+    if not n_numbers:
+        raise ValueError(f"{signal} got no {wanted}, so it has nothing to score.")
+    return values
+
+
 @dataclass
 class LogprobSignal:
     """Aggregate token log-probabilities into one field score (a :class:`~ek.base.Signal`).
@@ -125,13 +154,26 @@ class LogprobSignal:
             callable). Defaults to :func:`geo_mean`.
         alpha: Length penalty passed to :func:`length_normalized` only.
         cost_tier: ``2`` -- free intrinsic signal (already computed at inference).
+
+    Text, an empty sequence and positive numbers are refused: they are not
+    log-probabilities, and would score as certainty.
     """
 
     aggregator: Any = geo_mean
     alpha: float = DEFAULT_LENGTH_ALPHA
     cost_tier: int = 2
+    # Read by estimate_quality (class attributes, not fields: a subclass overrides them).
+    name = "logprob"
+    wants_value = True
 
     def __call__(self, token_logps: Sequence[float]) -> float:
+        token_logps = _numbers(
+            token_logps,
+            signal="LogprobSignal",
+            wanted="log-probabilities",
+            lower=-math.inf,
+            upper=0.0,
+        )
         agg = self.aggregator
         if isinstance(agg, str):
             from ..registry import get
@@ -192,6 +234,9 @@ class IntrinsicConfidenceSignal:
             per-unit confidences (already probabilities in ``[0, 1]``).
         cost_tier: ``2`` -- free (the posteriors are emitted at inference).
 
+    A plain sequence must hold numbers in ``[0, 1]``: text, an empty sequence and other
+    numbers are refused. An OcrResult-shaped object that carries no confidence scores 1.0.
+
     Example:
         >>> IntrinsicConfidenceSignal(pool="min")([0.99, 0.4, 0.95])
         0.4
@@ -199,11 +244,22 @@ class IntrinsicConfidenceSignal:
 
     pool: str = "min"
     cost_tier: int = 2
+    # Read by estimate_quality (class attributes, not fields: a subclass overrides them).
+    name = "intrinsic"
+    wants_value = True
 
     def __call__(self, source: Any) -> float:
         if self.pool not in _CONF_POOLS:
             raise ValueError(
                 f"pool must be one of {sorted(_CONF_POOLS)}, got {self.pool!r}"
+            )
+        if not (hasattr(source, "blocks") or hasattr(source, "mean_confidence")):
+            source = _numbers(
+                source,
+                signal="IntrinsicConfidenceSignal",
+                wanted="per-unit confidences",
+                lower=0.0,
+                upper=1.0,
             )
         confs = _confidences_of(source)
         if not confs:
