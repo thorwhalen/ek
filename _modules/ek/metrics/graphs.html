@@ -754,6 +754,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">zip_longest</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..base</span><span class="w"> </span><span class="kn">import</span> <span class="n">CostWeight</span><span class="p">,</span> <span class="n">GraphGrammar</span><span class="p">,</span> <span class="n">Score</span><span class="p">,</span> <span class="n">TypeRef</span>
@@ -800,20 +801,49 @@ window.runMermaid = runMermaid;</script>
     <span class="n">nodes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">TypedNode</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
     <span class="n">edges</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">TypedEdge</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
 
+<div class="viewcode-block" id="TypedGraph.undeclared_nodes">
+<a class="viewcode-back" href="../../../_autosummary/ek.metrics.graphs.html#ek.TypedGraph.undeclared_nodes">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">undeclared_nodes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The node ids that an edge names and ``nodes`` does not, in order.</span>
+
+<span class="sd">        &gt;&gt;&gt; TypedGraph([TypedNode("a", "t")], [TypedEdge("a", "b")]).undeclared_nodes()</span>
+<span class="sd">        ['b']</span>
+<span class="sd">        """</span>
+        <span class="n">declared</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="o">.</span><span class="n">node_id</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">}</span>
+        <span class="n">ends</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">end</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">edges</span> <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">src</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">dst</span><span class="p">))</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">end</span> <span class="k">for</span> <span class="n">end</span> <span class="ow">in</span> <span class="n">ends</span> <span class="k">if</span> <span class="n">end</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">declared</span><span class="p">]</span></div>
+
+
 <div class="viewcode-block" id="TypedGraph.to_networkx">
 <a class="viewcode-back" href="../../../_autosummary/ek.metrics.graphs.html#ek.TypedGraph.to_networkx">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_networkx</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Build a ``networkx.DiGraph`` carrying type/fields as node/edge attrs."""</span>
+<span class="w">        </span><span class="sd">"""Build a ``networkx.DiGraph`` carrying type/fields as node/edge attrs.</span>
+
+<span class="sd">        All relations from one node to another share one edge: its ``types`` attribute</span>
+<span class="sd">        is the tuple of their distinct types, in order (``type`` is the last of them).</span>
+<span class="sd">        A node that only an edge names is there too, with type ``""``, no fields and</span>
+<span class="sd">        ``declared=False``.</span>
+<span class="sd">        """</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
 
         <span class="n">g</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
             <span class="n">g</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">node_id</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">n</span><span class="o">.</span><span class="n">node_type</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">n</span><span class="o">.</span><span class="n">fields</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">node_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">undeclared_nodes</span><span class="p">():</span>
+            <span class="n">g</span><span class="o">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node_id</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">fields</span><span class="o">=</span><span class="p">{},</span> <span class="n">declared</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">types</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>  <span class="c1"># (src, dst) -&gt; its relation types, as an ordered set</span>
         <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">edges</span><span class="p">:</span>
-            <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">src</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">dst</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">e</span><span class="o">.</span><span class="n">edge_type</span><span class="p">)</span>
+            <span class="n">types</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">e</span><span class="o">.</span><span class="n">src</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">dst</span><span class="p">),</span> <span class="p">{})[</span><span class="n">e</span><span class="o">.</span><span class="n">edge_type</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">dst</span><span class="p">),</span> <span class="n">ts</span> <span class="ow">in</span> <span class="n">types</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">g</span><span class="o">.</span><span class="n">add_edge</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">dst</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">ts</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">types</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">ts</span><span class="p">))</span>
         <span class="k">return</span> <span class="n">g</span></div>
 </div>
 
+
+
+<span class="c1">#: What a predicted node costs that an edge names and the graph does not declare. It</span>
+<span class="c1">#: has no type, so neither the schema nor a ``weights`` callable is asked.</span>
+<span class="n">UNDECLARED_NODE_COST</span> <span class="o">=</span> <span class="mf">1.0</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_cost_resolvers</span><span class="p">(</span><span class="n">grammar</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">GraphGrammar</span><span class="p">],</span> <span class="n">weights</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">CostWeight</span><span class="p">]):</span>
@@ -842,6 +872,18 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">node_cost</span><span class="p">,</span> <span class="n">edge_cost</span><span class="p">,</span> <span class="n">field_cost</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_self_relations_to_nodes</span><span class="p">(</span><span class="n">g</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Move each relation of a node to itself onto the node, as ``self_types``.</span>
+
+<span class="sd">    networkx's edit distance does not look at every self-loop (that of a lone node is</span>
+<span class="sd">    skipped), so these relations are compared with their node.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">attrs</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">nodes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">loop</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">node</span><span class="p">,</span> <span class="n">node</span><span class="p">][</span><span class="s2">"types"</span><span class="p">]</span> <span class="k">if</span> <span class="n">g</span><span class="o">.</span><span class="n">has_edge</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">node</span><span class="p">)</span> <span class="k">else</span> <span class="p">()</span>
+        <span class="n">attrs</span><span class="p">[</span><span class="s2">"self_types"</span><span class="p">]</span> <span class="o">=</span> <span class="n">loop</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">remove_edges_from</span><span class="p">([(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">nodes</span> <span class="k">if</span> <span class="n">g</span><span class="o">.</span><span class="n">has_edge</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">)])</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_graph_field_norms</span><span class="p">(</span><span class="n">grammar</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">GraphGrammar</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""``(node-type, field) -&gt; resolved canonicalizer`` from each ``FieldSpec.normalizer``."""</span>
     <span class="k">if</span> <span class="n">grammar</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -857,6 +899,20 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">out</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_relabel_cost</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">b</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">float</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Cheapest way to turn relations costing ``a`` into relations costing ``b``.</span>
+
+<span class="sd">    One relation becomes another at the larger of the two costs, and what is left over</span>
+<span class="sd">    is deleted or inserted at its own. Pairing both lists from the largest down is the</span>
+<span class="sd">    cheapest pairing.</span>
+
+<span class="sd">    &gt;&gt;&gt; _relabel_cost([3.0], [1.0]), _relabel_cost([1.0, 5.0], [4.0]), _relabel_cost([], [2.0])</span>
+<span class="sd">    (3.0, 6.0, 2.0)</span>
+<span class="sd">    """</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">zip_longest</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="n">fillvalue</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">))</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_apply</span><span class="p">(</span><span class="n">norm</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Apply a canonicalizer to a string value (pass non-strings/sentinels through)."""</span>
     <span class="k">return</span> <span class="n">norm</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="p">(</span><span class="n">norm</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">))</span> <span class="k">else</span> <span class="n">value</span>
@@ -866,6 +922,11 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../../_autosummary/ek.metrics.graphs.html#ek.TypedGraphMetric">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TypedGraphMetric</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Cost-weighted, type-aware typed-graph edit distance as a :class:`~ek.base.Metric`.</span>
+
+<span class="sd">    Several relations of different types between the same two nodes each count. An edge</span>
+<span class="sd">    to a node the *prediction* never declares is scored as a mistake: an extra node that</span>
+<span class="sd">    matches none, at :data:`UNDECLARED_NODE_COST`. In the *gold* graph it is an error in</span>
+<span class="sd">    the reference and raises ``ValueError``.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        grammar: Layer-A :class:`~ek.base.GraphGrammar` supplying cost weights (may</span>
@@ -918,35 +979,52 @@ window.runMermaid = runMermaid;</script>
             <span class="n">norm</span> <span class="o">=</span> <span class="n">field_norms</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">t</span><span class="p">,</span> <span class="n">f</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">canonicalizer</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">_apply</span><span class="p">(</span><span class="n">norm</span><span class="p">,</span> <span class="n">va</span><span class="p">)</span> <span class="o">==</span> <span class="n">_apply</span><span class="p">(</span><span class="n">norm</span><span class="p">,</span> <span class="n">vb</span><span class="p">)</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">node_mass</span><span class="p">(</span><span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">bare_mass</span><span class="p">(</span><span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"declared"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">UNDECLARED_NODE_COST</span>
             <span class="n">t</span> <span class="o">=</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span>
             <span class="k">return</span> <span class="n">node_cost</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">field_cost</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">])</span>
 
+        <span class="k">def</span><span class="w"> </span><span class="nf">node_mass</span><span class="p">(</span><span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">bare_mass</span><span class="p">(</span><span class="n">attrs</span><span class="p">)</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"self_types"</span><span class="p">])</span>
+
         <span class="k">def</span><span class="w"> </span><span class="nf">node_subst</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
             <span class="n">ta</span><span class="p">,</span> <span class="n">tb</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"type"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"type"</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">ta</span> <span class="o">!=</span> <span class="n">tb</span><span class="p">:</span>  <span class="c1"># incompatible types: a full relabel (delete + insert)</span>
-                <span class="k">return</span> <span class="n">node_mass</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="n">node_mass</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+            <span class="n">own</span> <span class="o">=</span> <span class="n">relations_subst</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"self_types"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"self_types"</span><span class="p">])</span>
+            <span class="n">declared</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"declared"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span> <span class="ow">and</span> <span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"declared"</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">ta</span> <span class="o">!=</span> <span class="n">tb</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">declared</span><span class="p">:</span>  <span class="c1"># a full relabel (delete + insert)</span>
+                <span class="k">return</span> <span class="n">own</span> <span class="o">+</span> <span class="n">bare_mass</span><span class="p">(</span><span class="n">a</span><span class="p">)</span> <span class="o">+</span> <span class="n">bare_mass</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
             <span class="n">fa</span><span class="p">,</span> <span class="n">fb</span> <span class="o">=</span> <span class="n">a</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]</span>
-            <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span>
+            <span class="k">return</span> <span class="n">own</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span>
                 <span class="n">field_cost</span><span class="p">(</span><span class="n">ta</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
                 <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">set</span><span class="p">(</span><span class="n">fa</span><span class="p">)</span> <span class="o">|</span> <span class="nb">set</span><span class="p">(</span><span class="n">fb</span><span class="p">)</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">_field_eq</span><span class="p">(</span><span class="n">ta</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">fa</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">_MISSING</span><span class="p">),</span> <span class="n">fb</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">_MISSING</span><span class="p">))</span>
             <span class="p">)</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">edge_subst</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-            <span class="k">return</span> <span class="p">(</span>
-                <span class="mf">0.0</span>
-                <span class="k">if</span> <span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="o">==</span> <span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span>
-                <span class="k">else</span> <span class="nb">max</span><span class="p">(</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span> <span class="n">edge_cost</span><span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)))</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">edge_mass</span><span class="p">(</span><span class="n">attrs</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">attrs</span><span class="p">[</span><span class="s2">"types"</span><span class="p">])</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">relations_subst</span><span class="p">(</span><span class="n">ta</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">tb</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">_relabel_cost</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">ta</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">tb</span><span class="p">],</span>
+                <span class="p">[</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tb</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ta</span><span class="p">],</span>
             <span class="p">)</span>
 
+        <span class="n">undeclared</span> <span class="o">=</span> <span class="n">gold</span><span class="o">.</span><span class="n">undeclared_nodes</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">undeclared</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"TypedGraphMetric: the gold graph has edges to nodes it does not "</span>
+                <span class="sa">f</span><span class="s2">"declare: </span><span class="si">{</span><span class="n">undeclared</span><span class="p">[:</span><span class="mi">5</span><span class="p">]</span><span class="si">}</span><span class="s2">. Add them to its nodes, or drop the edges."</span>
+            <span class="p">)</span>
         <span class="n">gp</span><span class="p">,</span> <span class="n">gg</span> <span class="o">=</span> <span class="n">pred</span><span class="o">.</span><span class="n">to_networkx</span><span class="p">(),</span> <span class="n">gold</span><span class="o">.</span><span class="n">to_networkx</span><span class="p">()</span>
+        <span class="n">_self_relations_to_nodes</span><span class="p">(</span><span class="n">gp</span><span class="p">)</span>
+        <span class="n">_self_relations_to_nodes</span><span class="p">(</span><span class="n">gg</span><span class="p">)</span>
 
         <span class="n">denom</span> <span class="o">=</span> <span class="p">(</span>
             <span class="nb">sum</span><span class="p">(</span><span class="n">node_mass</span><span class="p">(</span><span class="n">gg</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">gg</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
-            <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">gg</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">e</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">gg</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span>
+            <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">edge_mass</span><span class="p">(</span><span class="n">gg</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">e</span><span class="p">])</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">gg</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span>
             <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">node_mass</span><span class="p">(</span><span class="n">gp</span><span class="o">.</span><span class="n">nodes</span><span class="p">[</span><span class="n">n</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">gp</span><span class="o">.</span><span class="n">nodes</span><span class="p">)</span>
-            <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">edge_cost</span><span class="p">(</span><span class="n">gp</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">e</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">gp</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span>
+            <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">edge_mass</span><span class="p">(</span><span class="n">gp</span><span class="o">.</span><span class="n">edges</span><span class="p">[</span><span class="n">e</span><span class="p">])</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">gp</span><span class="o">.</span><span class="n">edges</span><span class="p">)</span>
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">denom</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># both graphs empty -&gt; identical</span>
@@ -981,9 +1059,9 @@ window.runMermaid = runMermaid;</script>
             <span class="n">node_subst_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">node_subst</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span>
             <span class="n">node_del_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">node_mass</span><span class="p">(</span><span class="n">a</span><span class="p">),</span>
             <span class="n">node_ins_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">node_mass</span><span class="p">(</span><span class="n">a</span><span class="p">),</span>
-            <span class="n">edge_subst_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">edge_subst</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span>
-            <span class="n">edge_del_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">edge_cost</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
-            <span class="n">edge_ins_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">:</span> <span class="n">edge_cost</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
+            <span class="n">edge_subst_cost</span><span class="o">=</span><span class="k">lambda</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="n">relations_subst</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="s2">"types"</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="s2">"types"</span><span class="p">]),</span>
+            <span class="n">edge_del_cost</span><span class="o">=</span><span class="n">edge_mass</span><span class="p">,</span>
+            <span class="n">edge_ins_cost</span><span class="o">=</span><span class="n">edge_mass</span><span class="p">,</span>
             <span class="n">timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span> <span class="o">-</span> <span class="n">started</span>

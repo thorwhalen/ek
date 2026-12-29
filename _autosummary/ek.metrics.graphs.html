@@ -472,6 +472,9 @@ distance (<code class="docutils literal notranslate"><span class="pre">Score.val
 <tr class="row-odd"><td><p><a class="reference internal" href="#ek.metrics.graphs.DEFAULT_MAX_NODES" title="ek.metrics.graphs.DEFAULT_MAX_NODES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_MAX_NODES</span></code></a></p></td>
 <td><p>graph edit distance is NP-hard, so a larger pair is rejected (raise) rather than silently spinning.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ek.metrics.graphs.UNDECLARED_NODE_COST" title="ek.metrics.graphs.UNDECLARED_NODE_COST"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNDECLARED_NODE_COST</span></code></a></p></td>
+<td><p>What a predicted node costs that an edge names and the graph does not declare.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -526,6 +529,25 @@ on <a class="reference internal" href="#ek.metrics.graphs.TypedGraphMetric" titl
 <dt class="sig sig-object py" id="ek.metrics.graphs.TypedGraph.to_networkx">
 <span class="sig-name descname"><span class="pre">to_networkx</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/metrics/graphs.html#TypedGraph.to_networkx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.metrics.graphs.TypedGraph.to_networkx" title="Link to this definition">#</a></dt>
 <dd><p>Build a <code class="docutils literal notranslate"><span class="pre">networkx.DiGraph</span></code> carrying type/fields as node/edge attrs.</p>
+<p>All relations from one node to another share one edge: its <code class="docutils literal notranslate"><span class="pre">types</span></code> attribute
+is the tuple of their distinct types, in order (<code class="docutils literal notranslate"><span class="pre">type</span></code> is the last of them).
+A node that only an edge names is there too, with type <code class="docutils literal notranslate"><span class="pre">&quot;&quot;</span></code>, no fields and
+<code class="docutils literal notranslate"><span class="pre">declared=False</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ek.metrics.graphs.TypedGraph.undeclared_nodes">
+<span class="sig-name descname"><span class="pre">undeclared_nodes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/metrics/graphs.html#TypedGraph.undeclared_nodes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.metrics.graphs.TypedGraph.undeclared_nodes" title="Link to this definition">#</a></dt>
+<dd><p>The node ids that an edge names and <code class="docutils literal notranslate"><span class="pre">nodes</span></code> does not, in order.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">TypedGraph</span><span class="p">([</span><span class="n">TypedNode</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">)],</span> <span class="p">[</span><span class="n">TypedEdge</span><span class="p">(</span><span class="s2">"a"</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)])</span><span class="o">.</span><span class="n">undeclared_nodes</span><span class="p">()</span>
+<span class="go">['b']</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -535,6 +557,10 @@ on <a class="reference internal" href="#ek.metrics.graphs.TypedGraphMetric" titl
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ek.metrics.graphs.</span></span><span class="sig-name descname"><span class="pre">TypedGraphMetric</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grammar</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">canonicalizer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_nodes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/ek/metrics/graphs.html#TypedGraphMetric"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ek.metrics.graphs.TypedGraphMetric" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Cost-weighted, type-aware typed-graph edit distance as a <a class="reference internal" href="ek.base.html#ek.base.Metric" title="ek.base.Metric"><code class="xref py py-class docutils literal notranslate"><span class="pre">Metric</span></code></a>.</p>
+<p>Several relations of different types between the same two nodes each count. An edge
+to a node the <em>prediction</em> never declares is scored as a mistake: an extra node that
+matches none, at <a class="reference internal" href="#ek.metrics.graphs.UNDECLARED_NODE_COST" title="ek.metrics.graphs.UNDECLARED_NODE_COST"><code class="xref py py-data docutils literal notranslate"><span class="pre">UNDECLARED_NODE_COST</span></code></a>. In the <em>gold</em> graph it is an error in
+the reference and raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -569,6 +595,13 @@ cost found so far is used (an approximation). Default 10.0.</p></li>
 <p>A node in a typed graph: an id, a node-type tag, and its field values.</p>
 <dl class="field-list simple">
 </dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="ek.metrics.graphs.UNDECLARED_NODE_COST">
+<span class="sig-prename descclassname"><span class="pre">ek.metrics.graphs.</span></span><span class="sig-name descname"><span class="pre">UNDECLARED_NODE_COST</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1.0</span></span><a class="headerlink" href="#ek.metrics.graphs.UNDECLARED_NODE_COST" title="Link to this definition">#</a></dt>
+<dd><p>What a predicted node costs that an edge names and the graph does not declare. It
+has no type, so neither the schema nor a <code class="docutils literal notranslate"><span class="pre">weights</span></code> callable is asked.</p>
 </dd></dl>
 
 </section>
@@ -624,6 +657,7 @@ cost found so far is used (an approximation). Default 10.0.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.TypedEdge"><code class="docutils literal notranslate"><span class="pre">TypedEdge</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.TypedGraph"><code class="docutils literal notranslate"><span class="pre">TypedGraph</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.TypedGraph.to_networkx"><code class="docutils literal notranslate"><span class="pre">TypedGraph.to_networkx()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.TypedGraph.undeclared_nodes"><code class="docutils literal notranslate"><span class="pre">TypedGraph.undeclared_nodes()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.TypedGraphMetric"><code class="docutils literal notranslate"><span class="pre">TypedGraphMetric</span></code></a><ul class="nav section-nav flex-column">
@@ -631,6 +665,7 @@ cost found so far is used (an approximation). Default 10.0.</p></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.TypedNode"><code class="docutils literal notranslate"><span class="pre">TypedNode</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ek.metrics.graphs.UNDECLARED_NODE_COST"><code class="docutils literal notranslate"><span class="pre">UNDECLARED_NODE_COST</span></code></a></li>
 </ul>
   </nav></div>
 

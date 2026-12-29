@@ -9,6 +9,7 @@ ek.metrics.graphs
    .. autosummary::
    
       DEFAULT_MAX_NODES
+      UNDECLARED_NODE_COST
    
    .. rubric:: Classes
 

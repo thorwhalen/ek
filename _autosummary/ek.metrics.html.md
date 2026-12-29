@@ -306,11 +306,33 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
+All relations from one node to another share one edge: its `types` attribute
+is the tuple of their distinct types, in order (`type` is the last of them).
+A node that only an edge names is there too, with type `""`, no fields and
+`declared=False`.
+
+#### undeclared_nodes()
+
+The node ids that an edge names and `nodes` does not, in order.
+
+```pycon
+>>> TypedGraph([TypedNode("a", "t")], [TypedEdge("a", "b")]).undeclared_nodes()
+['b']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
 ### *class* ek.metrics.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Cost-weighted, type-aware typed-graph edit distance as a [`Metric`](ek.base.html.md#ek.base.Metric).
+
+Several relations of different types between the same two nodes each count. An edge
+to a node the *prediction* never declares is scored as a mistake: an extra node that
+matches none, at `UNDECLARED_NODE_COST`. In the *gold* graph it is an error in
+the reference and raises `ValueError`.
 
 * **Parameters:**
   * **grammar** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`GraphGrammar`](ek.base.html.md#ek.base.GraphGrammar)]) – Layer-A [`GraphGrammar`](ek.base.html.md#ek.base.GraphGrammar) supplying cost weights (may

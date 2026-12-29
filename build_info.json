@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-29T19:00:41Z",
+  "built_at": "2026-12-29T19:13:56Z",
   "package": {
     "name": "ek",
     "version": "0.1.27",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "6885b59d22b158d261004d3853d42b168024bd3f",
-    "short_commit": "6885b59",
+    "commit": "4a721eb45738852384518d665940c0e83d5cacb5",
+    "short_commit": "4a721eb",
     "branch": "main",
-    "tags": [
-      "0.1.27"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/ek",
-    "commit_url": "https://github.com/thorwhalen/ek/commit/6885b59d22b158d261004d3853d42b168024bd3f",
+    "commit_url": "https://github.com/thorwhalen/ek/commit/4a721eb45738852384518d665940c0e83d5cacb5",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/ek",
-    "sha": "3ffd656f0f84b49dea2a9af2738a61867bc6e325",
+    "sha": "4a721eb45738852384518d665940c0e83d5cacb5",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "52591268630",
-    "run_url": "https://github.com/thorwhalen/ek/actions/runs/52591268630",
+    "run_id": "52593697103",
+    "run_url": "https://github.com/thorwhalen/ek/actions/runs/52593697103",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -58,18 +56,20 @@
   },
   "site": {
     "modules_documented": 36,
-    "objects_documented": 645
+    "objects_documented": 649
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.27",
-    "relation": "same",
+    "latest": "0.1.28",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/ek && cd ek\ngit checkout 6885b59d22b158d261004d3853d42b168024bd3f\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/ek && cd ek\ngit checkout 4a721eb45738852384518d665940c0e83d5cacb5\npip install \"epythet==0.2.36\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install ek` gives newer code than these docs describe."
+    ]
   }
 }

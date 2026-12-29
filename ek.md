@@ -1,4 +1,4 @@
-> built 2026-12-29 19:00 UTC from 6885b59 (main) · ek 0.1.27. Details: build_info.json
+> built 2026-12-29 19:13 UTC from 4a721eb (main) · ek 0.1.27. Details: build_info.json
 
 # index.html.md
 
@@ -1264,11 +1264,33 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
+All relations from one node to another share one edge: its `types` attribute
+is the tuple of their distinct types, in order (`type` is the last of them).
+A node that only an edge names is there too, with type `""`, no fields and
+`declared=False`.
+
+#### undeclared_nodes()
+
+The node ids that an edge names and `nodes` does not, in order.
+
+```pycon
+>>> TypedGraph([TypedNode("a", "t")], [TypedEdge("a", "b")]).undeclared_nodes()
+['b']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
 ### *class* ek.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Cost-weighted, type-aware typed-graph edit distance as a [`Metric`](_autosummary/ek.base.html.md#ek.base.Metric).
+
+Several relations of different types between the same two nodes each count. An edge
+to a node the *prediction* never declares is scored as a mistake: an extra node that
+matches none, at `UNDECLARED_NODE_COST`. In the *gold* graph it is an error in
+the reference and raises `ValueError`.
 
 * **Parameters:**
   * **grammar** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`GraphGrammar`](_autosummary/ek.base.html.md#ek.base.GraphGrammar)]) – Layer-A [`GraphGrammar`](_autosummary/ek.base.html.md#ek.base.GraphGrammar) supplying cost weights (may
@@ -6362,11 +6384,33 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
+All relations from one node to another share one edge: its `types` attribute
+is the tuple of their distinct types, in order (`type` is the last of them).
+A node that only an edge names is there too, with type `""`, no fields and
+`declared=False`.
+
+#### undeclared_nodes()
+
+The node ids that an edge names and `nodes` does not, in order.
+
+```pycon
+>>> TypedGraph([TypedNode("a", "t")], [TypedEdge("a", "b")]).undeclared_nodes()
+['b']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
 ### *class* ek.metrics.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Cost-weighted, type-aware typed-graph edit distance as a [`Metric`](_autosummary/ek.base.html.md#ek.base.Metric).
+
+Several relations of different types between the same two nodes each count. An edge
+to a node the *prediction* never declares is scored as a mistake: an extra node that
+matches none, at `UNDECLARED_NODE_COST`. In the *gold* graph it is an error in
+the reference and raises `ValueError`.
 
 * **Parameters:**
   * **grammar** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`GraphGrammar`](_autosummary/ek.base.html.md#ek.base.GraphGrammar)]) – Layer-A [`GraphGrammar`](_autosummary/ek.base.html.md#ek.base.GraphGrammar) supplying cost weights (may
@@ -6562,8 +6606,9 @@ distance (`Score.value`; lower is better) and the derived similarity.
 
 ### Module Attributes
 
-| [`DEFAULT_MAX_NODES`](_autosummary/ek.metrics.graphs.html.md#ek.metrics.graphs.DEFAULT_MAX_NODES)   | graph edit distance is NP-hard, so a larger pair is rejected (raise) rather than silently spinning.   |
-|----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| [`DEFAULT_MAX_NODES`](_autosummary/ek.metrics.graphs.html.md#ek.metrics.graphs.DEFAULT_MAX_NODES)    | graph edit distance is NP-hard, so a larger pair is rejected (raise) rather than silently spinning.   |
+|-----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| [`UNDECLARED_NODE_COST`](_autosummary/ek.metrics.graphs.html.md#ek.metrics.graphs.UNDECLARED_NODE_COST) | What a predicted node costs that an edge names and the graph does not declare.                        |
 
 ### Classes
 
@@ -6598,11 +6643,33 @@ A typed graph: typed nodes plus directed typed edges between them.
 
 Build a `networkx.DiGraph` carrying type/fields as node/edge attrs.
 
+All relations from one node to another share one edge: its `types` attribute
+is the tuple of their distinct types, in order (`type` is the last of them).
+A node that only an edge names is there too, with type `""`, no fields and
+`declared=False`.
+
+#### undeclared_nodes()
+
+The node ids that an edge names and `nodes` does not, in order.
+
+```pycon
+>>> TypedGraph([TypedNode("a", "t")], [TypedEdge("a", "b")]).undeclared_nodes()
+['b']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
+
 ### *class* ek.metrics.graphs.TypedGraphMetric(grammar=None, weights=None, `*`, canonicalizer=None, timeout=10.0, max_nodes=60)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Cost-weighted, type-aware typed-graph edit distance as a [`Metric`](_autosummary/ek.base.html.md#ek.base.Metric).
+
+Several relations of different types between the same two nodes each count. An edge
+to a node the *prediction* never declares is scored as a mistake: an extra node that
+matches none, at [`UNDECLARED_NODE_COST`](_autosummary/ek.metrics.graphs.html.md#ek.metrics.graphs.UNDECLARED_NODE_COST). In the *gold* graph it is an error in
+the reference and raises `ValueError`.
 
 * **Parameters:**
   * **grammar** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`GraphGrammar`](_autosummary/ek.base.html.md#ek.base.GraphGrammar)]) – Layer-A [`GraphGrammar`](_autosummary/ek.base.html.md#ek.base.GraphGrammar) supplying cost weights (may
@@ -6626,6 +6693,11 @@ Corpus normalized distance = total raw distance / total max-distance.
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 A node in a typed graph: an id, a node-type tag, and its field values.
+
+### ek.metrics.graphs.UNDECLARED_NODE_COST *= 1.0*
+
+What a predicted node costs that an edge names and the graph does not declare. It
+has no type, so neither the schema nor a `weights` callable is asked.
 
 
 # _autosummary/ek.metrics.spans.html.md
@@ -10103,18 +10175,20 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-29 19:00 UTC** from commit 6885b59 on branch main, for **ek 0.1.27** (from pyproject.toml).
+This documentation was built on **2026-12-29 19:13 UTC** from commit 4a721eb on branch main, for **ek 0.1.27** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.27) is behind the latest release on PyPI (0.1.28): `pip install ek` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6885b59d22b158d261004d3853d42b168024bd3f |
+| Commit              | 4a721eb45738852384518d665940c0e83d5cacb5 |
 | Branch              | main                                     |
-| Tags at this commit | 0.1.27                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/ek         |
 
@@ -10123,9 +10197,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/ek                                                                 |
-| Run          | 52591268630                                                                   |
+| Run          | 52593697103                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3ffd656f0f84b49dea2a9af2738a61867bc6e325 (in the history of the built commit) |
+| Event commit | 4a721eb45738852384518d665940c0e83d5cacb5 (in the history of the built commit) |
 
 ## Tools
 
@@ -10150,13 +10224,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.27, the same as the documented version.
+Latest release: 0.1.28, newer than the documented version (0.1.27).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/ek && cd ek
-git checkout 6885b59d22b158d261004d3853d42b168024bd3f
+git checkout 4a721eb45738852384518d665940c0e83d5cacb5
 pip install "epythet==0.2.36"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
