@@ -225,11 +225,11 @@ def _run_signals(
     do, always receives the value, and one that says ``wants_spec = True`` also the
     field's :class:`~ek.base.FieldSpec`, as ``spec=``.
 
-    A second signal that wants the value under a name already taken is recorded as
-    ``<name>_2`` (``reserved`` holds names the caller fills in itself); for other
-    signals the last of a name counts. A signal replaces a score of its name that
-    ``raw_signals`` came with (so that running again adds nothing), and warns when the
-    two differ.
+    The score of a signal that wants the value is never replaced by another signal, nor
+    replaces one: the later of two is recorded as ``<name>_2`` (``reserved`` holds names
+    the caller fills in itself). Between other signals the last of a name counts. A
+    signal replaces a score of its name that ``raw_signals`` came with (so that running
+    again adds nothing), and warns when the two differ.
 
     A failing signal must not abort the pipeline (the others still run), but it is
     not swallowed silently: its name and error are appended to ``failures`` (surfaced
@@ -237,16 +237,17 @@ def _run_signals(
     """
     value = target.value if isinstance(target, FieldEstimate) else target
     given = dict(raw_signals)
-    taken = set(reserved)
+    taken = set(reserved)  # by any signal of this run, or by the caller
+    kept: set = set()  # by a signal that wants the value
     for i, sig in enumerate(signals):
-        name = getattr(sig, "name", getattr(sig, "__name__", f"signal_{i}"))
+        name = _signal_name(sig, default=f"signal_{i}")
+        wants_value = _asks(sig, "wants_value")
         try:
-            arg = value if _asks(sig, "wants_value") else target
+            arg = value if wants_value else target
             out = sig(arg, spec=spec) if _asks(sig, "wants_spec") else sig(arg)
-            if not isinstance(out, Mapping):
-                if _asks(sig, "wants_value"):
-                    name = _unused_name(name, taken)
-                out = {name: float(out)}
+            out = dict(out) if isinstance(out, Mapping) else {name: float(out)}
+            avoid = taken if wants_value else kept
+            out = {_unused_name(key, avoid): score for key, score in out.items()}
         except Exception as exc:  # keep the pipeline alive, but leave a trace
             failures.append({"signal": name, "error": repr(exc)})
             warnings.warn(
@@ -255,29 +256,50 @@ def _run_signals(
             continue
         raw_signals.update(out)
         taken.update(out)
-        if name in out and name in given and given[name] != out[name]:
-            warnings.warn(
-                f"estimate_quality: signal {name!r} gave {out[name]} and replaces the "
-                f"{given[name]} the estimate came with. Give one of them another name "
-                "to keep both.",
-                stacklevel=2,
-            )
+        if wants_value:
+            kept.update(out)
+        came_with = given.get(name)
+        if name in out and came_with is not None and came_with == came_with:  # no nan
+            if came_with != out[name]:
+                warnings.warn(
+                    f"estimate_quality: signal {name!r} gave {out[name]} and replaces "
+                    f"the {came_with} the estimate came with. Give one of them another "
+                    "name to keep both.",
+                    stacklevel=2,
+                )
+
+
+def _own_attribute(signal: Any, attribute: str) -> Any:
+    """``attribute`` as set for the ``__call__`` that ``signal`` has, else ``None``.
+
+    A subclass that writes its own ``__call__`` does not inherit what its base class
+    says of the call it replaced, and a proxy does not pass it on.
+    """
+    if attribute in getattr(signal, "__dict__", {}):
+        return signal.__dict__[attribute]
+    for cls in type(signal).__mro__:
+        if attribute in vars(cls):
+            return getattr(signal, attribute)
+        if "__call__" in vars(cls):
+            return None
+    return None
 
 
 def _asks(signal: Any, flag: str) -> bool:
-    """Whether ``signal`` sets ``flag`` for the ``__call__`` it has.
+    """Whether ``signal`` sets ``flag`` (``wants_value``, ``wants_spec``)."""
+    return _own_attribute(signal, flag) is True
 
-    A subclass that writes its own ``__call__`` does not inherit the flags: it receives
-    what a custom signal receives, unless it sets them again.
+
+def _signal_name(signal: Any, *, default: str) -> Any:
+    """The name a signal's score is recorded under.
+
+    A custom signal derived from one of ek's own is not named after it.
     """
-    if getattr(signal, "__dict__", {}).get(flag) is True:
-        return True
-    for cls in type(signal).__mro__:
-        if flag in vars(cls):
-            return vars(cls)[flag] is True
-        if "__call__" in vars(cls):
-            return False
-    return False
+    derived = getattr(signal, "wants_value", False) is True
+    if derived and not _asks(signal, "wants_value"):
+        name = _own_attribute(signal, "name")
+        return default if name is None else name
+    return getattr(signal, "name", getattr(signal, "__name__", default))
 
 
 def _unused_name(name: str, taken: set) -> str:

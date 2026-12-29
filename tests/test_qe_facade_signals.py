@@ -2,6 +2,7 @@
 
 import functools
 import math
+from collections.abc import Mapping
 
 import pytest
 
@@ -157,8 +158,46 @@ class _Proxy:
 
 @pytest.mark.parametrize("signal", [_OwnCall([]), _Proxy(VerifierSignal([]))])
 def test_a_signal_with_its_own_call_does_not_inherit_the_flags(signal):
-    report = estimate_quality(FieldEstimate("79927398710"), signals=[signal])
-    assert report.raw_signals == {"verifier": 0.0}
+    report = estimate_quality(FieldEstimate("79927398710"), signals=[signal, signal])
+    assert report.raw_signals == {"signal_0": 0.0, "signal_1": 0.0}
+
+
+def _verifier_function(estimate):
+    return 1.0
+
+
+_verifier_function.name = "verifier"
+
+
+@pytest.mark.parametrize("other", [_verifier_function, lambda e: {"verifier": 1.0}])
+@pytest.mark.parametrize("custom_first", [True, False])
+def test_a_custom_score_does_not_hide_that_of_a_shipped_signal(other, custom_first):
+    signals = [VerifierSignal([checksum_validator("luhn")]), other]
+    signals = signals[::-1] if custom_first else signals
+    report = estimate_quality(FieldEstimate("79927398710"), signals=signals)
+    assert sorted(report.raw_signals) == ["verifier", "verifier_2"]
+    assert sorted(report.raw_signals.values()) == [0.0, 1.0]
+
+
+def test_a_mapping_that_cannot_be_read_is_a_recorded_failure():
+    class Broken(Mapping):
+        def __len__(self):
+            return 1
+
+        def __iter__(self):
+            return iter("a")
+
+        def __getitem__(self, key):
+            raise RuntimeError("no score")
+
+    with pytest.warns(UserWarning, match="no score"):
+        report = estimate_quality("x", signals=[lambda value: Broken()])
+    assert report.provenance["failures"]
+
+
+def test_a_token_of_probability_zero_is_evidence():
+    report = estimate_quality(FieldEstimate([-math.inf]), signals=[LogprobSignal()])
+    assert report.raw_signals["logprob"] < 1e-6
 
 
 def test_custom_signals_of_one_name_keep_the_last_as_before():
