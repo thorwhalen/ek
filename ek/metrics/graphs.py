@@ -142,6 +142,18 @@ def _cost_resolvers(grammar: Optional[GraphGrammar], weights: Optional[CostWeigh
     return node_cost, edge_cost, field_cost
 
 
+def _self_relations_to_nodes(g) -> None:
+    """Move each relation of a node to itself onto the node, as ``self_types``.
+
+    networkx's edit distance does not look at every self-loop (that of a lone node is
+    skipped), so these relations are compared with their node.
+    """
+    for node, attrs in g.nodes.items():
+        loop = g.edges[node, node]["types"] if g.has_edge(node, node) else ()
+        attrs["self_types"] = loop
+    g.remove_edges_from([(n, n) for n in g.nodes if g.has_edge(n, n)])
+
+
 def _graph_field_norms(grammar: Optional[GraphGrammar]) -> dict:
     """``(node-type, field) -> resolved canonicalizer`` from each ``FieldSpec.normalizer``."""
     if grammar is None:
@@ -236,10 +248,11 @@ class TypedGraphMetric:
             return _apply(norm, va) == _apply(norm, vb)
 
         def node_mass(attrs: Mapping) -> float:
+            own = sum(edge_cost(t) for t in attrs["self_types"])
             if not attrs.get("declared", True):
-                return UNDECLARED_NODE_COST
+                return own + UNDECLARED_NODE_COST
             t = attrs["type"]
-            return node_cost(t) + sum(field_cost(t, f) for f in attrs["fields"])
+            return own + node_cost(t) + sum(field_cost(t, f) for f in attrs["fields"])
 
         def node_subst(a: Mapping, b: Mapping) -> float:
             ta, tb = a["type"], b["type"]
@@ -247,7 +260,7 @@ class TypedGraphMetric:
             if ta != tb or not declared:  # a full relabel (delete + insert)
                 return node_mass(a) + node_mass(b)
             fa, fb = a["fields"], b["fields"]
-            return sum(
+            return relations_subst(a["self_types"], b["self_types"]) + sum(
                 field_cost(ta, f)
                 for f in set(fa) | set(fb)
                 if not _field_eq(ta, f, fa.get(f, _MISSING), fb.get(f, _MISSING))
@@ -256,8 +269,7 @@ class TypedGraphMetric:
         def edge_mass(attrs: Mapping) -> float:
             return sum(edge_cost(t) for t in attrs["types"])
 
-        def edge_subst(a: Mapping, b: Mapping) -> float:
-            ta, tb = a["types"], b["types"]
+        def relations_subst(ta: Sequence[str], tb: Sequence[str]) -> float:
             return _relabel_cost(
                 [edge_cost(t) for t in ta if t not in tb],
                 [edge_cost(t) for t in tb if t not in ta],
@@ -270,6 +282,8 @@ class TypedGraphMetric:
                 f"declare: {undeclared[:5]}. Add them to its nodes, or drop the edges."
             )
         gp, gg = pred.to_networkx(), gold.to_networkx()
+        _self_relations_to_nodes(gp)
+        _self_relations_to_nodes(gg)
 
         denom = (
             sum(node_mass(gg.nodes[n]) for n in gg.nodes)
@@ -310,7 +324,7 @@ class TypedGraphMetric:
             node_subst_cost=lambda a, b: node_subst(a, b),
             node_del_cost=lambda a: node_mass(a),
             node_ins_cost=lambda a: node_mass(a),
-            edge_subst_cost=lambda a, b: edge_subst(a, b),
+            edge_subst_cost=lambda a, b: relations_subst(a["types"], b["types"]),
             edge_del_cost=edge_mass,
             edge_ins_cost=edge_mass,
             timeout=self.timeout,

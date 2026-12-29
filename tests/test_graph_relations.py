@@ -41,6 +41,25 @@ def test_each_relation_between_two_nodes_counts(pred, gold, expected):
     assert _distance(_graph(*pred), _graph(*gold)) == expected
 
 
+@pytest.mark.parametrize("nodes", [NODES[:1], NODES])
+@pytest.mark.parametrize(
+    "pred, gold, expected",
+    [
+        (["owns"], ["owns"], 0.0),
+        (["owns"], ["founded"], 5.0),
+        ([], ["owns"], 2.0),
+        (["owns", "works_at"], ["works_at"], 2.0),
+    ],
+)
+def test_a_relation_of_a_node_to_itself_counts(pred, gold, expected, nodes):
+    pred, gold = (
+        TypedGraph(nodes, [TypedEdge("a", "a", t) for t in types])
+        for types in (pred, gold)
+    )
+    assert _distance(pred, gold) == expected
+    assert _distance(gold, pred) == expected
+
+
 def test_missing_every_relation_and_node_is_the_maximum():
     score = TypedGraphMetric(grammar=GRAMMAR)(TypedGraph(), _graph("founded", "owns"))
     assert score.value == 1.0
