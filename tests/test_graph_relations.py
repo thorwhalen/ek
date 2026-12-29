@@ -60,6 +60,12 @@ def test_a_relation_of_a_node_to_itself_counts(pred, gold, expected, nodes):
     assert _distance(gold, pred) == expected
 
 
+def test_a_retyped_node_keeps_its_relation_to_itself():
+    loop = [TypedEdge("a", "a", "owns")]
+    person, firm = (TypedGraph([TypedNode("a", t)], loop) for t in ("person", "firm"))
+    assert _distance(person, firm) == 2.0  # a node out and one in; the relation stays
+
+
 def test_missing_every_relation_and_node_is_the_maximum():
     score = TypedGraphMetric(grammar=GRAMMAR)(TypedGraph(), _graph("founded", "owns"))
     assert score.value == 1.0

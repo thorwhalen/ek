@@ -247,20 +247,23 @@ class TypedGraphMetric:
             norm = field_norms.get((t, f), self.canonicalizer)
             return _apply(norm, va) == _apply(norm, vb)
 
-        def node_mass(attrs: Mapping) -> float:
-            own = sum(edge_cost(t) for t in attrs["self_types"])
+        def bare_mass(attrs: Mapping) -> float:
             if not attrs.get("declared", True):
-                return own + UNDECLARED_NODE_COST
+                return UNDECLARED_NODE_COST
             t = attrs["type"]
-            return own + node_cost(t) + sum(field_cost(t, f) for f in attrs["fields"])
+            return node_cost(t) + sum(field_cost(t, f) for f in attrs["fields"])
+
+        def node_mass(attrs: Mapping) -> float:
+            return bare_mass(attrs) + sum(edge_cost(t) for t in attrs["self_types"])
 
         def node_subst(a: Mapping, b: Mapping) -> float:
             ta, tb = a["type"], b["type"]
+            own = relations_subst(a["self_types"], b["self_types"])
             declared = a.get("declared", True) and b.get("declared", True)
             if ta != tb or not declared:  # a full relabel (delete + insert)
-                return node_mass(a) + node_mass(b)
+                return own + bare_mass(a) + bare_mass(b)
             fa, fb = a["fields"], b["fields"]
-            return relations_subst(a["self_types"], b["self_types"]) + sum(
+            return own + sum(
                 field_cost(ta, f)
                 for f in set(fa) | set(fb)
                 if not _field_eq(ta, f, fa.get(f, _MISSING), fb.get(f, _MISSING))
